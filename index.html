@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>镇魔小传 · 第一章 — 致敬伏魔记的原创小 RPG</title>
+<style>
+  :root{
+    --ink:#2b2118; --paper:#f6eeda; --paper2:#efe0c3; --accent:#9d3b2e; --accent2:#3e6b4f;
+    --lcd:#c9d6ae; --dark:#141f18;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Serif SC","Songti SC","SimSun",serif;background:var(--dark);color:var(--ink);
+    background-image:radial-gradient(ellipse at 50% -10%,#2e4a38 0%,var(--dark) 60%);min-height:100vh;padding:18px 14px 40px}
+  header{text-align:center;color:#f0e6cf;margin-bottom:14px}
+  header h1{margin:0;font-size:30px;letter-spacing:6px;text-shadow:0 2px 0 #000}
+  header h1 .seal{display:inline-block;background:var(--accent);color:#fff;font-size:13px;letter-spacing:2px;
+    padding:3px 8px;border-radius:4px;vertical-align:middle;margin-left:10px;transform:rotate(-3deg)}
+  header p{margin:6px 0 0;color:#b9c8ae;font-size:13px;letter-spacing:1px}
+  #app{max-width:1180px;margin:0 auto;display:flex;gap:14px;align-items:flex-start}
+  #gameCol{flex:1;min-width:0}
+  .frame{background:var(--paper);border:3px solid #6d543a;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:10px}
+  canvas{display:block;width:100%;height:auto;background:#7fa05c;border-radius:6px;border:2px solid #54402a}
+  /* ------- 对话框 ------- */
+  #dialog{margin-top:10px;background:#fffdf4;border:2px solid #8a6d4b;border-radius:8px;min-height:92px;padding:10px 14px;position:relative;cursor:pointer}
+  #dialogSpeaker{font-weight:bold;color:var(--accent);font-size:14px;margin-bottom:4px}
+  #dialogText{font-size:16px;line-height:1.65;min-height:52px}
+  #dialogHint{text-align:right;color:#a08b66;font-size:12px;animation:blink 1.2s infinite}
+  #dialogOptions{display:none;gap:8px;flex-wrap:wrap;margin-top:8px}
+  #dialogOptions button,.optBtn{background:var(--paper2);border:1.5px solid #8a6d4b;border-radius:6px;padding:6px 14px;
+    font-family:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+  #dialogOptions button:hover,.optBtn:hover{background:#e3cfa3}
+  @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+  /* ------- 侧栏 ------- */
+  aside{width:296px;flex:none;display:flex;flex-direction:column;gap:12px}
+  .panel{background:var(--paper);border:3px solid #6d543a;border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .panel h3{margin:0 0 8px;font-size:15px;border-bottom:2px solid #c9b18a;padding-bottom:6px;color:var(--accent);letter-spacing:2px}
+  .bar{height:12px;background:#ddd2b8;border:1.5px solid #8a6d4b;border-radius:6px;overflow:hidden;margin:3px 0 8px}
+  .bar>div{height:100%;transition:width .35s}
+  .hpbar{background:linear-gradient(#e2604d,#b23a2a)} .mpbar{background:linear-gradient(#5b8fd6,#3565ab)} .expbar{background:linear-gradient(#8fbf6f,#5d9247)}
+  .statRow{display:flex;justify-content:space-between;font-size:13.5px;margin:2px 0}
+  .statGrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:13.5px;margin-top:6px}
+  #questText{font-size:14.5px;line-height:1.7}
+  .btnRow{display:flex;gap:8px;flex-wrap:wrap}
+  .sbtn{flex:1;background:var(--accent2);color:#fff;border:none;border-radius:7px;padding:9px 4px;font-family:inherit;
+    font-size:14px;cursor:pointer;letter-spacing:1px}
+  .sbtn:hover{filter:brightness(1.15)} .sbtn.red{background:var(--accent)} .sbtn.ghost{background:#fffdf4;color:var(--ink);border:1.5px solid #8a6d4b}
+  #logPanel{font-size:12.5px;line-height:1.6;color:#5c4c35;max-height:150px;overflow-y:auto}
+  #bagPanel{display:none}
+  .bagItem{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed #c9b18a;font-size:13.5px}
+  .bagItem button{background:var(--paper2);border:1.5px solid #8a6d4b;border-radius:5px;padding:2px 10px;cursor:pointer;font-family:inherit}
+  .bagItem button:disabled{opacity:.45;cursor:default}
+  details.devNotes{font-size:12.5px;line-height:1.7;color:#4c3d2a}
+  details.devNotes summary{cursor:pointer;font-weight:bold;color:var(--accent)}
+  details.devNotes code{background:#e8dcc0;padding:0 4px;border-radius:3px}
+  #dpad{display:none;margin-top:10px;justify-content:space-between;align-items:center}
+  #dpad .pad{display:grid;grid-template-columns:44px 44px 44px;gap:4px}
+  #dpad button{width:44px;height:44px;border-radius:10px;border:2px solid #6d543a;background:var(--paper2);font-size:18px;cursor:pointer;font-family:inherit}
+  #dpad .act{width:64px;height:64px;border-radius:50%;background:var(--accent);color:#fff;border:2px solid #6d301f;font-size:15px}
+  footer{max-width:1180px;margin:16px auto 0;color:#93a98b;font-size:12.5px;text-align:center;line-height:1.8}
+  kbd{background:#efe0c3;border:1px solid #8a6d4b;border-bottom-width:2.5px;border-radius:4px;padding:0 6px;font-family:inherit;font-size:12px;color:var(--ink)}
+  /* ------- 战斗界面 ------- */
+  #battle{position:fixed;inset:0;background:rgba(10,14,10,.72);display:none;align-items:center;justify-content:center;z-index:50}
+  #battleCard{background:var(--paper);border:3px solid #6d543a;border-radius:12px;width:min(640px,94vw);max-height:94vh;overflow-y:auto;padding:18px 22px;box-shadow:0 16px 50px rgba(0,0,0,.6)}
+  #bStage{text-align:center;background:linear-gradient(#dce8c8,#b5c99a);border:2px solid #8a6d4b;border-radius:10px;padding:14px 10px 10px}
+  #bEnemyEmoji{font-size:76px;line-height:1;display:inline-block;animation:floaty 2.2s ease-in-out infinite}
+  #bEnemySprite{animation:floaty 2.2s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .shake{animation:shk .35s} @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+  #bEnemyName{font-size:19px;font-weight:bold;margin-top:4px}
+  .bHpWrap{height:14px;background:#d8cab0;border:1.5px solid #8a6d4b;border-radius:7px;overflow:hidden;margin:8px auto 2px;max-width:380px}
+  .bHpWrap>div{height:100%;background:linear-gradient(#e2604d,#b23a2a);transition:width .35s}
+  #bParty{display:flex;gap:10px;margin-top:12px}
+  .bMember{flex:1;background:#fffdf4;border:1.5px solid #c9b18a;border-radius:8px;padding:8px 12px;font-size:13.5px}
+  .bMember .bar{margin-bottom:4px}
+  #bLog{background:#fffdf4;border:1.5px solid #c9b18a;border-radius:8px;padding:10px 14px;height:150px;overflow-y:auto;
+    font-size:14.5px;line-height:1.75;margin-top:12px}
+  #bActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  #bActions button{padding:11px 6px;font-size:15px;font-family:inherit;border-radius:8px;border:2px solid #6d543a;cursor:pointer;background:#fffdf4;color:var(--ink)}
+  #bActions button:hover:not(:disabled){background:var(--paper2)}
+  #bActions button:disabled{opacity:.4;cursor:default}
+  #bActions button .cost{font-size:11.5px;color:var(--accent);display:block}
+  /* ------- 商店 ------- */
+  #shop{position:fixed;inset:0;background:rgba(10,14,10,.66);display:none;align-items:center;justify-content:center;z-index:60}
+  #shopCard{background:var(--paper);border:3px solid #6d543a;border-radius:12px;width:min(520px,94vw);max-height:90vh;overflow-y:auto;padding:18px 22px}
+  #shopCard h3{margin:0 0 4px;color:var(--accent);letter-spacing:2px}
+  #shopMoney{font-size:14px;color:#6d543a;margin-bottom:8px}
+  #shopTabs{display:flex;gap:8px;margin-bottom:10px}
+  #shopTabs button{flex:1;padding:7px;font-family:inherit;font-size:14px;border-radius:7px;border:1.5px solid #8a6d4b;background:#fffdf4;cursor:pointer}
+  #shopTabs button.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+  .shopItem{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px dashed #c9b18a;font-size:14.5px}
+  .shopItem .desc{display:block;font-size:12px;color:#8a7350}
+  .shopItem button{background:var(--accent2);color:#fff;border:none;border-radius:6px;padding:6px 14px;cursor:pointer;font-family:inherit;font-size:13.5px;white-space:nowrap}
+  .shopItem button:disabled{background:#b3a284;cursor:default}
+  #mapBanner{position:fixed;top:16%;left:50%;transform:translateX(-50%);background:rgba(20,31,24,.88);color:#f0e6cf;
+    padding:10px 34px;border-radius:8px;font-size:20px;letter-spacing:6px;z-index:40;opacity:0;pointer-events:none;transition:opacity .4s;border:1.5px solid #c9d6ae}
+  @media (max-width:900px){
+    #app{flex-direction:column} aside{width:100%}
+    #dpad{display:flex}
+  }
+  /* ===== v2 精修覆盖：现代国风 ===== */
+  body{background-image:radial-gradient(ellipse at 50% -10%,#35543f 0%,var(--dark) 62%)}
+  .panel{background:linear-gradient(#f9f0dc,#f0e1bf);border-color:#7b5c39;
+    box-shadow:inset 0 0 0 2px #f9f0dc,inset 0 0 0 4px #c9ab7d,0 10px 30px rgba(0,0,0,.5)}
+  .panel h3{color:#8a3527}
+  .frame{background:linear-gradient(#86653c,#54402a);border-color:#3f2d1b;padding:12px}
+  #screenWrap{position:relative}
+  #screenWrap canvas{box-shadow:inset 0 0 40px rgba(40,30,10,.35)}
+  #glass{position:absolute;inset:0;pointer-events:none;border-radius:6px;z-index:2;
+    background:linear-gradient(115deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 30%),
+               radial-gradient(ellipse at center,rgba(0,0,0,0) 62%,rgba(50,35,15,.16) 100%)}
+  #fade{position:absolute;inset:0;background:#0d150f;opacity:0;pointer-events:none;transition:opacity .22s;border-radius:6px;z-index:3}
+  #dialog{display:flex;gap:12px;align-items:flex-start}
+  #dialogMain{flex:1;min-width:0}
+  #dialogAvatar{width:54px;height:54px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:30px;background:radial-gradient(circle at 35% 30%,#fff8e7,#e6cf9f);border:2px solid #8a6d4b;
+    box-shadow:inset 0 0 0 3px #f9f0dc,0 2px 6px rgba(80,60,30,.3)}
+  #dialogSpeaker{color:#8a3527}
+  .dmgFloat{position:absolute;font-weight:bold;font-size:27px;pointer-events:none;z-index:6;opacity:0;
+    text-shadow:0 2px 0 rgba(60,40,10,.45),0 0 6px rgba(255,240,200,.6);animation:dmgUp .95s ease-out forwards}
+  @keyframes dmgUp{0%{transform:translate(-50%,0) scale(.6);opacity:0}18%{opacity:1;transform:translate(-50%,-10px) scale(1.18)}100%{transform:translate(-50%,-56px) scale(1);opacity:0}}
+  .slashFx{position:absolute;left:50%;top:36%;font-size:68px;pointer-events:none;z-index:7;opacity:0;
+    transform:translate(-50%,-50%) rotate(-35deg) scale(.5);animation:slashA .4s ease-out forwards}
+  @keyframes slashA{0%{opacity:0}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(18deg) scale(1.3)}}
+  #bStage{position:relative;overflow:hidden;background:linear-gradient(rgba(226,238,204,.52),rgba(198,219,173,.64)),url('assets/battle-bg.jpg') center 62%/cover no-repeat}
+  .itemIcon{width:22px;height:22px;object-fit:contain;vertical-align:-5px;image-rendering:pixelated;margin-right:2px}
+  #battleCard{animation:battleIn .38s cubic-bezier(.2,1.35,.4,1)}
+  @keyframes battleIn{from{transform:scale(.92) translateY(16px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+  .lunge{animation:lungeA .32s ease-out}
+  @keyframes lungeA{35%{transform:translateX(11px)}}
+  .partyShake{animation:shk .3s}
+  #titleScreen{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(rgba(10,18,12,.34),rgba(8,13,10,.76)),url('assets/title-keyart.jpg') center 30%/cover no-repeat #14201a}
+  .titleCard{text-align:center;color:#f6eeda;animation:titleIn .55s cubic-bezier(.2,1.3,.4,1);padding:26px 44px;border-radius:16px;
+    background:rgba(10,18,12,.42);backdrop-filter:blur(2px);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+  @keyframes titleIn{from{transform:translateY(22px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .titleSeal{display:inline-block;background:var(--accent);color:#fff;font-size:14px;letter-spacing:3px;
+    padding:5px 14px;border-radius:4px;transform:rotate(-3deg);box-shadow:0 3px 10px rgba(0,0,0,.4)}
+  .titleCard h2{font-size:56px;margin:14px 0 6px;letter-spacing:16px;text-shadow:0 3px 0 #14201a,0 8px 26px rgba(0,0,0,.6)}
+  .titleCard p{color:#cfdcc2;letter-spacing:2px;font-size:14px}
+  .titleBtns{display:flex;gap:12px;justify-content:center;margin:24px 0 12px;flex-wrap:wrap}
+  .titleBtns button{font-family:inherit;font-size:17px;letter-spacing:3px;padding:12px 34px;border-radius:9px;cursor:pointer;
+    border:2px solid #8a6d4b;background:linear-gradient(#f9f0dc,#ecd9ae);color:var(--ink);box-shadow:0 5px 16px rgba(0,0,0,.45);
+    transition:transform .15s,filter .15s}
+  .titleBtns button:hover{transform:translateY(-2px);filter:brightness(1.06)}
+  .titleHint{font-size:12.5px!important;color:#93a98b!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>镇 魔 小 传<span class="seal">第一章 · 伏魔剑</span></h1>
+  <p>致敬步步高《伏魔记》的原创小 RPG —— 单文件、零依赖，改起来方便，玩起来顺手</p>
+</header>
+
+<div id="app">
+  <div id="gameCol">
+    <div class="frame">
+      <div id="screenWrap">
+        <canvas id="cv" width="800" height="560"></canvas>
+        <div id="glass"></div><div id="fade"></div>
+      </div>
+      <div id="dialog">
+        <div id="dialogAvatar">📜</div>
+        <div id="dialogMain">
+          <div id="dialogSpeaker"></div>
+          <div id="dialogText">正在翻开旧词典……</div>
+          <div id="dialogOptions"></div>
+          <div id="dialogHint">▼ 点击 / 按 Enter 继续</div>
+        </div>
+      </div>
+      <div id="dpad">
+        <div class="pad">
+          <span></span><button data-dir="up">▲</button><span></span>
+          <button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
+        </div>
+        <button class="act" id="btnInteractTouch">E<br>交互</button>
+      </div>
+    </div>
+  </div>
+
+  <aside>
+    <div class="panel">
+      <h3 id="pName" style="display:flex;align-items:center;gap:10px"><img id="heroAvatarImg" src="assets/hero-sprite.png" alt="陆青云" style="width:38px;height:38px;object-fit:cover;object-position:top center;border-radius:50%;border:2px solid #8a6d4b;background:#fdf6e3">陆青云</h3>
+      <div class="statRow"><span>等级 <b id="pLv">5</b></span><span>💰 <b id="pMoney">0</b> 文</span></div>
+      <div class="statRow"><span>❤ 生命</span><span id="pHpText"></span></div>
+      <div class="bar"><div class="hpbar" id="pHpBar"></div></div>
+      <div class="statRow"><span>✦ 真气</span><span id="pMpText"></span></div>
+      <div class="bar"><div class="mpbar" id="pMpBar"></div></div>
+      <div class="statRow"><span>经验</span><span id="pExpText"></span></div>
+      <div class="bar"><div class="expbar" id="pExpBar"></div></div>
+      <div class="statGrid" id="pStats"></div>
+      <div id="pCompanion" style="font-size:13px;margin-top:6px;color:var(--accent2)"></div>
+    </div>
+
+    <div class="panel">
+      <h3>当前目标</h3>
+      <div id="questText"></div>
+    </div>
+
+    <div class="panel">
+      <div class="btnRow">
+        <button class="sbtn" id="btnBag">🎒 背包 (I)</button>
+        <button class="sbtn ghost" id="btnSave">💾 存档</button>
+        <button class="sbtn ghost" id="btnSound">🎵 音乐开</button>
+      </div>
+      <div class="btnRow" style="margin-top:8px">
+        <button class="sbtn ghost" id="btnLoad">📂 读档</button>
+        <button class="sbtn red" id="btnNew">↺ 新游戏</button>
+      </div>
+    </div>
+
+    <div class="panel" id="bagPanel">
+      <h3>🎒 背包</h3>
+      <div id="bagList"></div>
+      <p style="font-size:12px;color:#8a7350;margin:8px 0 0">消耗品在战斗里按按钮使用；装备可在此换下。带去当铺的东西另说……</p>
+    </div>
+
+    <div class="panel">
+      <h3>见闻</h3>
+      <div id="logPanel"></div>
+    </div>
+
+    <div class="panel">
+      <details class="devNotes">
+        <summary>🛠 给开发者：这个原型怎么扩</summary>
+        <p>单文件 <code>index.html</code>，无依赖。核心数据都在脚本顶部的常量里：</p>
+        <p><code>ITEMS</code> 物品/装备 · <code>ENEMIES</code> 敌人数值 · <code>MAPS</code> 地图（用辅助函数 <code>rect()</code> 画房子、草丛、墙；<code>npcs</code>/<code>objects</code> 按坐标放人放物，<code>exits</code> 连通地图）· <code>handleNPC()</code> 写对话与任务。</p>
+        <p>想加一章：新建一张地图 + 一个出口 + 一个 NPC 对话分支即可，战斗/背包/存档系统都复用。</p>
+      </details>
+    </div>
+  </aside>
+</div>
+
+<footer>
+  操作：<kbd>WASD</kbd>/<kbd>↑↓←→</kbd> 移动 · <kbd>E</kbd> 对话/搜寻 · <kbd>I</kbd> 背包 · <kbd>Enter</kbd> 继续对话 · 方向键踩到地图边缘箭头可前往别处<br>
+  原型致敬对象：《伏魔记》（2004 · 步步高电子词典）｜ 本作人物与地名均为原创，玩法向经典老电子词典 RPG 致敬
+</footer>
+
+<div id="mapBanner"></div>
+
+<!-- 标题画面 -->
+<div id="titleScreen">
+  <div class="titleCard">
+    <div class="titleSeal">第一章 · 伏魔剑</div>
+    <h2>镇魔小传</h2>
+    <p>致敬步步高《伏魔记》 · 原创仙侠小 RPG</p>
+    <div class="titleBtns">
+      <button id="btnTitleMain">开始冒险</button>
+      <button id="btnTitleNew" style="display:none">新的开始</button>
+    </div>
+    <p class="titleHint">WASD 移动 · E 交谈搜寻 · I 背包　|　建议开声音 🎵</p>
+  </div>
+</div>
+
+<!-- 战斗 -->
+<div id="battle">
+  <div id="battleCard">
+    <div id="bStage">
+      <div id="bEnemyEmoji">👹</div>
+      <img id="bEnemySprite" alt="" style="display:none;height:128px;image-rendering:pixelated">
+      <div id="bEnemyName"></div>
+      <div class="bHpWrap"><div id="bEnemyHpBar"></div></div>
+      <div id="bEnemyHpText" style="font-size:13px"></div>
+    </div>
+    <div id="bParty"></div>
+    <div id="bLog"></div>
+    <div id="bActions"></div>
+  </div>
+</div>
+
+<!-- 商店 / 当铺 -->
+<div id="shop">
+  <div id="shopCard">
+    <h3 id="shopTitle">商店</h3>
+    <div id="shopMoney"></div>
+    <div id="shopTabs">
+      <button id="shopTabBuy">买入</button>
+      <button id="shopTabSell">卖出</button>
+    </div>
+    <div id="shopList"></div>
+    <div style="text-align:right;margin-top:14px"><button class="optBtn" id="shopClose">离开 (Esc)</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   《镇魔小传》第一章 —— 致敬《伏魔记》的原创小 RPG 原型
+   单文件 · 零依赖 · 数据都在下面常量里，方便扩写
+   ============================================================ */
+const W = 20, H = 14, TS = 40;
+const $ = id => document.getElementById(id);
+const rnd = (a,b) => a + Math.random()*(b-a);
+const ri  = (a,b) => Math.floor(rnd(a,b+1));
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ===== v2 精修基础设施：平滑走位 / 粒子 / 合成音频 ===== */
+function hash2(x,y){ const h = Math.sin(x*127.1 + y*311.7)*43758.5453; return h - Math.floor(h); }
+const STEP_MS = 135;
+const STEP_SPEED = 1000/STEP_MS;
+let view = { x:9, y:11, fx:9, fy:11, tx:9, ty:11, t:1, moving:false, bob:0, dusted:false, dist:0, queue:[], speed:0, dustMark:0 };
+let follower = { x:9, y:11, dist:0 };
+const heldDirs = [];
+function pressDir(dir){ if(!heldDirs.includes(dir)) heldDirs.push(dir); }
+function releaseDir(dir){ const i=heldDirs.indexOf(dir); if(i>=0) heldDirs.splice(i,1); }
+function currentHeldDir(){ return heldDirs[heldDirs.length-1]; }
+window.addEventListener("blur", ()=>{ heldDirs.length=0; });
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) heldDirs.length=0; });
+function syncView(instant){
+  if(instant){ view.x=view.fx=view.tx=P.x; view.y=view.fy=view.ty=P.y; view.t=1; view.moving=false; view.dusted=false; view.queue.length=0; view.speed=0; view.dustMark=Math.floor(view.dist*2); follower.x=P.x; follower.y=P.y; }
+}
+const particles = [];
+function spawnParticle(x,y,vx,vy,life,type,color,size){
+  if(particles.length>=120) return;
+  particles.push({x,y,vx,vy,life,max:life,type:type||"petal",color:color||"#ffd7e6",size:size||4,rot:rnd(0,6.28),vr:rnd(-2.4,2.4),seed:rnd(0,100)});
+}
+function burstAtTile(tx,ty,colors,n,speed){
+  const cx=tx*TS+TS/2, cy=ty*TS+TS/2;
+  for(let i=0;i<(n||14);i++){
+    spawnParticle(cx+rnd(-8,8), cy+rnd(-8,8), rnd(-(speed||55),(speed||55)), rnd(-75,-12), rnd(.45,1.05), "spark", colors[ri(0,colors.length-1)], rnd(2,4.5));
+  }
+}
+function updateParticles(dt, now){
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i]; p.life-=dt;
+    if(p.life<=0){ particles.splice(i,1); continue; }
+    if(p.type==="petal"||p.type==="leaf"){ p.x += (p.vx + Math.sin(now/500+p.seed)*22)*dt; p.y += p.vy*dt; p.rot += p.vr*dt; }
+    else if(p.type==="spark"){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=130*dt; }
+    else { p.x+=p.vx*dt; p.y+=p.vy*dt; }
+  }
+}
+function drawParticles(){
+  for(const p of particles){
+    const a = clamp(p.life/p.max,0,1);
+    ctx.save(); ctx.globalAlpha = a;
+    if(p.type==="spark"){
+      ctx.fillStyle=p.color; ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.beginPath(); ctx.moveTo(0,-p.size); ctx.lineTo(p.size*.35,0); ctx.lineTo(0,p.size); ctx.lineTo(-p.size*.35,0); ctx.closePath(); ctx.fill();
+    } else if(p.type==="dust"){
+      ctx.globalAlpha=a*.5; ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,7); ctx.fill();
+    } else {
+      ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.color;
+      ctx.beginPath(); ctx.ellipse(0,0,p.size,p.size*.55,0,0,7); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+let ambientAcc = 0;
+function spawnAmbient(dt){
+  ambientAcc += dt;
+  if(ambientAcc < 0.22) return; ambientAcc = 0;
+  const th = MAPS[P.map] ? MAPS[P.map].theme : "village";
+  if(th==="cave"){
+    spawnParticle(rnd(0,W*TS), rnd(0,H*TS), rnd(-6,6), rnd(-4,8), rnd(2,4), "dust", "#cbb98a", rnd(1,2.4));
+  } else if(th==="forest"){
+    if(Math.random()<.6) spawnParticle(rnd(-10,W*TS), rnd(0,H*TS*.7), rnd(8,26), rnd(6,18), rnd(2.5,4.5), "leaf", Math.random()<.5?"#9fd07e":"#7fb069", rnd(3,5));
+    else spawnParticle(rnd(0,W*TS), rnd(H*TS*.4,H*TS), rnd(-8,8), rnd(-3,3), rnd(2,3.5), "dust", "#c3a6e8", rnd(4,9));
+  } else {
+    spawnParticle(rnd(-10,W*TS), rnd(0,H*TS*.6), rnd(10,28), rnd(10,24), rnd(2.5,4.5), "petal", Math.random()<.6?"#ffd7e6":"#fff3cf", rnd(2.5,4.5));
+  }
+}
+/* 合成音频：五声音阶 BGM + 音效，零音频文件 */
+let AC=null, muted=false, bgmTimer=null, bgmIdx=0;
+const VILLAGE_NOTES=[523,659,784,659, 880,784,659,587, 523,587,659,784, 659,587,523,392];
+const CAVE_NOTES   =[196,0,220,0, 262,0,220,196, 165,0,196,0, 220,0,165,0];
+const FOREST_NOTES =[440,0,523,659, 0,587,523,440, 392,0,440,523, 0,494,440,392];
+const BATTLE_NOTES =[220,330,262,392, 330,440,392,330, 262,330,294,392, 440,392,330,262];
+function initAudio(){
+  try{
+    if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended") AC.resume();
+    if(!bgmTimer) bgmTimer = setInterval(bgmTick, 330);
+  }catch(e){}
+}
+function tone(freq,dur,type,vol,delay,slide){
+  if(!AC||muted||!freq) return;
+  type=type||"triangle"; vol=vol||0.06; delay=delay||0;
+  const t=AC.currentTime+delay;
+  const o=AC.createOscillator(), g=AC.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(25,slide),t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function sfx(name){
+  if(!AC||muted) return;
+  switch(name){
+    case "step": tone(150,.045,"triangle",.011); break;
+    case "blip": tone(680,.05,"sine",.04); break;
+    case "coin": tone(988,.07,"square",.035); tone(1319,.13,"square",.035,.06); break;
+    case "pickup": [523,659,784,1047].forEach((f,i)=>tone(f,.17,"triangle",.065,i*.07)); break;
+    case "hit": tone(185,.12,"sawtooth",.085,0,60); tone(95,.1,"triangle",.07,.01); break;
+    case "hurt": tone(240,.16,"sawtooth",.06,0,80); break;
+    case "throw": tone(920,.18,"sine",.045,0,280); break;
+    case "heal": [659,784,988].forEach((f,i)=>tone(f,.18,"sine",.05,i*.08)); break;
+    case "encounter": tone(196,.14,"square",.055); tone(294,.2,"square",.055,.12); break;
+    case "levelup": [523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,"triangle",.06,i*.09)); break;
+    case "win": [523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.24,"triangle",.065,i*.11)); break;
+    case "lose": [392,330,262,196].forEach((f,i)=>tone(f,.3,"sawtooth",.045,i*.16)); break;
+    case "combo": [784,988,1175,1568].forEach((f,i)=>tone(f,.16,"triangle",.06,i*.06)); break;
+  }
+}
+function bgmTick(){
+  if(!AC||muted) return;
+  let pat=VILLAGE_NOTES, vol=.03;
+  try{
+    if(typeof B!=="undefined" && B && !B.over){ pat=BATTLE_NOTES; vol=.042; }
+    else { const th=MAPS[P.map].theme; if(th==="cave"){pat=CAVE_NOTES;vol=.048;} else if(th==="forest") pat=FOREST_NOTES; }
+  }catch(e){}
+  const n=pat[bgmIdx%pat.length]; bgmIdx++;
+  if(n) tone(n,.44,"triangle",vol);
+  if(bgmIdx%16===0 && n) tone(n/2,.9,"sine",.016);
+}
+
+/* ---------------- 物品 ---------------- */
+const ITEMS = {
+  woodSword:{name:"木剑",   type:"weapon", atk:12, sell:10,  desc:"微生师父的练功木剑"},
+  tungLong: {name:"钨龙剑", type:"weapon", atk:60, sell:500, desc:"百草地西北角的绝世好剑！攻击大涨"},
+  zhenmo:   {name:"镇魔剑", type:"weapon", atk:120,sell:1500,desc:"伏魔洞镇守多年的神剑"},
+  cloth:    {name:"粗布衣", type:"armor", def:8,  sell:10,  desc:"清风居的家常衣服"},
+  bronze:   {name:"青铜铠", type:"armor", def:28, spd:-3, sell:300, desc:"防御高，但身法 -3（慎穿）"},
+  silk:     {name:"月丝衣", type:"armor", def:22, spd:4,  sell:700, desc:"轻盈的丝衣，防御 +22，身法 +4"},
+  qingyin:  {name:"青阴君", type:"heal", heal:280, price:80, sell:40, desc:"恢复 280 点生命"},
+  huitan:   {name:"回神丹", type:"healMp", healMp:90, price:120, sell:60, desc:"恢复 90 点真气"},
+  feihuang: {name:"飞蝗石", type:"throw", dmg:380, price:150, sell:75, desc:"投掷暗器：固定 380+ 伤害"},
+  lingzhi:  {name:"灵芝草", type:"mat", price:222, sell:40, pawn:444, desc:"普通药材。当铺似乎收价很高……"},
+  zhuxian:  {name:"珠仙草", type:"permHp", price:0, sell:100, desc:"使用：生命上限 +30（永久）"},
+  jincan:   {name:"金蝉蜕", type:"permSpd", price:0, sell:100, desc:"使用：身法 +2（永久）"},
+};
+const BUY_LISTS = {
+  medicine:["qingyin","huitan","feihuang","lingzhi"],
+  general: ["qingyin","huitan","feihuang","lingzhi","bronze","silk"],
+};
+
+/* ---------------- 敌人 ---------------- */
+const ENEMIES = {
+  bee:      {name:"怒目蜜蜂", emoji:"🐝", lv:3,  hp:95,   atk:24, def:3,  spd:23, spi:5,  exp:50,  money:16,  skill:"叮刺"},
+  wolf:     {name:"饿狼",     emoji:"🐺", lv:6,  hp:240,  atk:40, def:8,  spd:18, spi:4,  exp:95,  money:32,  skill:"猛扑"},
+  bandit:   {name:"拦路山贼", emoji:"🥷", lv:9,  hp:400,  atk:54, def:12, spd:16, spi:6,  exp:160, money:85,  skill:"黑虎刀"},
+  caveRat:  {name:"洞穴巨鼠", emoji:"🐀", lv:7,  hp:270,  atk:44, def:10, spd:20, spi:5,  exp:120, money:45,  skill:"啃咬"},
+  smallSnake:{name:"小蛇妖",  emoji:"🐍", lv:13, hp:680,  atk:72, def:16, spd:20, spi:14, exp:320, money:150, skill:"喷毒"},
+  lightBeast:{name:"护灯兽",  emoji:"👹", lv:10, hp:580,  atk:60, def:14, spd:17, spi:10, exp:280, money:130, skill:"灯火灼烧"},
+  guardian: {name:"护剑神",   emoji:"😈", lv:14, hp:1750, atk:80, def:20, spd:19, spi:18, exp:950, money:650, skill:"镇魔剑气", boss:true},
+  snake:    {name:"瘴气蛇妖", emoji:"🐲", lv:17, hp:2750, atk:98, def:24, spd:21, spi:26, exp:1900,money:1600,skill:"万毒噬心", boss:true},
+};
+const RANDOM_POOLS = {
+  village1:["bee","bee","wolf"],
+  village2:["wolf","bandit","bee"],
+  forest:  ["smallSnake","bandit","wolf"],
+  cave:    [],
+};
+
+/* ---------------- 地图 ---------------- */
+function newGrid(fill){
+  const g = Array.from({length:H}, () => Array(W).fill(fill));
+  for(let x=0;x<W;x++){ g[0][x]="#"; g[H-1][x]="#"; }
+  for(let y=0;y<H;y++){ g[y][0]="#"; g[y][W-1]="#"; }
+  return g;
+}
+function rect(g,x,y,w,h,c){ for(let j=y;j<y+h;j++) for(let i=x;i<x+w;i++) if(i>=0&&i<W&&j>=0&&j<H) g[j][i]=c; }
+function tile(g,x,y,c){ if(x>=0&&x<W&&y>=0&&y<H) g[y][x]=c; }
+
+const MAPS = {};
+(function buildMaps(){
+  /* ---- 云来村 ---- */
+  let g = newGrid(".");
+  rect(g,1,1,3,2,","); rect(g,1,5,2,3,","); rect(g,1,11,3,2,","); rect(g,16,10,3,2,",");
+  rect(g,8,1,2,12,"="); rect(g,1,6,16,1,"=");
+  rect(g,10,1,3,2,"H"); rect(g,15,1,4,2,"H");   // 观房
+  rect(g,11,8,4,2,"H");                          // 客栈
+  rect(g,14,11,4,2,"H");                         // 民居
+  tile(g,0,6,"<"); tile(g,9,13,"v");
+  MAPS.village1 = { name:"云 来 村", theme:"village", grid:g,
+    npcs:[
+      {x:16,y:3,emoji:"👴",name:"云谷真人",id:"master"},
+      {x:12,y:6,emoji:"🧑",name:"王婶",id:"villager1"},
+      {x:7, y:10,emoji:"👵",name:"药婆",id:"medicine"},
+      {x:12,y:10,emoji:"🧔",name:"店小二",id:"inn1"},
+      {x:4, y:12,emoji:"👦",name:"小石头",id:"child1"},
+    ],
+    objects:[
+      {x:1,y:1,emoji:"✨",kind:"swordSpot",id:"swordSpot",solid:false},
+      {x:6,y:3,emoji:"🏺",kind:"pot",id:"pot1a",solid:true},
+      {x:7,y:3,emoji:"🏺",kind:"pot",id:"pot1b",solid:true},
+      {x:3,y:9,emoji:"🪣",kind:"well",id:"well1",solid:true},
+      {x:2,y:5,emoji:"🪧",kind:"sign",id:"signCave",solid:true},
+    ],
+    exits:[{x:0,y:6,to:"cave",tx:18,ty:7},{x:9,y:13,to:"village2",tx:9,ty:1}],
+  };
+
+  /* ---- 伏魔洞 ---- */
+  g = newGrid(".");
+  rect(g,5,2,3,1,"#"); rect(g,12,2,3,1,"#"); rect(g,5,11,3,1,"#"); rect(g,12,11,3,1,"#");
+  rect(g,3,6,1,3,"#"); rect(g,16,6,1,3,"#"); rect(g,9,9,2,1,"#");
+  tile(g,19,7,">");
+  MAPS.cave = { name:"伏 魔 洞", theme:"cave", grid:g,
+    npcs:[
+      {x:2, y:2, emoji:"👹",name:"护灯兽",id:"light1",enemy:"lightBeast"},
+      {x:17,y:2, emoji:"👹",name:"护灯兽",id:"light2",enemy:"lightBeast"},
+      {x:2, y:11,emoji:"👹",name:"护灯兽",id:"light3",enemy:"lightBeast"},
+      {x:10,y:7, emoji:"😈",name:"护剑神",id:"guardian",enemy:"guardian"},
+      {x:5, y:8, emoji:"🐀",name:"洞穴巨鼠",id:"rat1",enemy:"caveRat"},
+      {x:15,y:9, emoji:"🐀",name:"洞穴巨鼠",id:"rat2",enemy:"caveRat"},
+    ],
+    objects:[
+      {x:18,y:12,emoji:"💎",kind:"crystal",id:"crystal1",solid:true},
+      {x:1, y:12,emoji:"🍖",kind:"bones",id:"bones1",solid:false},
+    ],
+    exits:[{x:19,y:7,to:"village1",tx:1,ty:6}],
+  };
+
+  /* ---- 安宁村 ---- */
+  g = newGrid(".");
+  rect(g,1,1,3,2,","); rect(g,16,1,3,2,","); rect(g,1,6,2,3,","); rect(g,16,11,3,2,",");
+  rect(g,8,1,2,12,"="); rect(g,1,7,18,1,"=");
+  rect(g,2,2,4,2,"H"); rect(g,13,2,4,2,"H"); rect(g,2,10,4,2,"H"); rect(g,13,10,4,2,"H");
+  tile(g,9,0,"^"); tile(g,9,13,"v");
+  MAPS.village2 = { name:"安 宁 村", theme:"village", grid:g,
+    npcs:[
+      {x:4, y:4, emoji:"👵",name:"周婆婆",id:"grandma"},
+      {x:15,y:4, emoji:"👨",name:"林村长",id:"chief"},
+      {x:14,y:4, emoji:"👧",name:"林小月",id:"xiaoyue"},
+      {x:10,y:8, emoji:"🧑‍💼",name:"杂货掌柜",id:"shop2"},
+      {x:12,y:8, emoji:"🧔",name:"当铺掌柜",id:"pawn"},
+      {x:4, y:12,emoji:"👩",name:"陈大婶",id:"inn2"},
+      {x:7, y:7, emoji:"🧑",name:"阿牛",id:"villager2"},
+    ],
+    objects:[
+      {x:17,y:6, emoji:"🪣",kind:"well2",id:"well2",solid:true},
+      {x:18,y:2, emoji:"🏺",kind:"pot",id:"pot2",solid:true},
+      {x:2, y:12,emoji:"🌳",kind:"herbTree",id:"herbTree2",solid:true},
+    ],
+    exits:[{x:9,y:0,to:"village1",tx:9,ty:12},{x:9,y:13,to:"forest",tx:9,ty:1}],
+  };
+
+  /* ---- 瘴气林 · 蛇窟 ---- */
+  g = newGrid(".");
+  rect(g,2,2,3,3,"#"); rect(g,15,2,3,3,"#"); rect(g,2,8,3,2,"#"); rect(g,15,8,3,2,"#");
+  rect(g,6,5,2,2,"#"); rect(g,12,5,2,2,"#");
+  rect(g,4,3,3,3,","); rect(g,13,7,3,2,","); rect(g,4,10,2,2,",");
+  rect(g,9,1,2,12,"="); rect(g,5,11,10,1,"=");
+  tile(g,9,0,"^");
+  MAPS.forest = { name:"瘴 气 林 · 蛇 窟", theme:"forest", grid:g,
+    npcs:[
+      {x:10,y:11,emoji:"🐲",name:"瘴气蛇妖",id:"snakeBoss",enemy:"snake"},
+      {x:13,y:11,emoji:"👧",name:"被困的少女",id:"girl",enemy:null},
+      {x:5, y:6, emoji:"🐍",name:"小蛇妖",id:"snakeMinion",enemy:"smallSnake"},
+    ],
+    objects:[
+      {x:1, y:12,emoji:"🌿",kind:"roots",id:"rootsF",solid:false},
+      {x:18,y:1, emoji:"🌳",kind:"herbTreeF",id:"herbTreeF",solid:true},
+    ],
+    exits:[{x:9,y:0,to:"village2",tx:9,ty:12}],
+  };
+})();
+
+/* ---------------- 玩家状态 ---------------- */
+function defaultState(){
+  return {
+    P:{ name:"陆青云", lv:5, exp:0, expNext:5*70,
+        hp:340, maxhp:340, mp:110, maxmp:110,
+        atkBase:22, defBase:10, spdBase:16, spiBase:12,
+        money:180, map:"village1", x:9, y:11, dir:"up",
+        weapon:"woodSword", armor:"cloth", compHp:0 },
+    inv:{ qingyin:3, huitan:1, feihuang:2, lingzhi:0 },
+    owned:["woodSword","cloth"],
+    flags:{ gotTungLong:false, metMaster:false, gotZhenmo:false, reported:false,
+            metGrandma:false, xiaoyue:false, snakeDead:false, girlRescued:false,
+            endingShown:false, searched:{}, defeated:[], pawnHint:false },
+  };
+}
+let S = defaultState();
+let P = S.P;
+const flags = () => S.flags;
+const defeatedSet = () => new Set(S.flags.defeated);
+function markDefeated(id){ if(!S.flags.defeated.includes(id)) S.flags.defeated.push(id); }
+
+function getStats(){
+  const w = ITEMS[P.weapon]||{}, a = ITEMS[P.armor]||{};
+  return { atk:P.atkBase+(w.atk||0), def:P.defBase+(a.def||0),
+           spd:P.spdBase+(a.spd||0), spi:P.spiBase+(a.spi||0) };
+}
+function companionStats(){
+  const lv = P.lv;
+  return { name:"林小月", lv, maxhp:230+lv*42, atk:16+lv*7, def:8+lv*3, spd:21+lv, spi:10+lv*3 };
+}
+const hasCompanion = () => flags().xiaoyue;
+
+/* ---------------- 日志与目标 ---------------- */
+const logLines = [];
+function log(msg){
+  logLines.unshift(msg);
+  if(logLines.length>30) logLines.pop();
+  $("logPanel").innerHTML = logLines.map(m=>"· "+m).join("<br>");
+}
+function lightsDone(){ return ["light1","light2","light3"].filter(id=>S.flags.defeated.includes(id)).length; }
+function currentObjective(){
+  const f = flags();
+  if(!f.gotTungLong)  return "🌱 去云来村<b>西北角</b>的草丛里，找找亮晶晶的东西（面对它按 E 搜寻）。";
+  if(!f.metMaster)    return "👴 去村子<b>东北角的清风观</b>拜见云谷真人。";
+  if(lightsDone()<3)  return `👹 去西边的<b>伏魔洞</b>，击败三盏灯洞里的<b>护灯兽</b>（${lightsDone()}/3）。记得先买药！`;
+  if(!f.gotZhenmo)    return "⚔ 洞窟中央的<b>护剑神</b>现身了——带足青阴君与飞蝗石，拔走<b>镇魔剑</b>！";
+  if(!f.reported)     return "👴 回清风观向师父复命。";
+  if(!f.metGrandma)   return "🚶 沿村南小路下山，往<b>南边的安宁村</b>走，拜访村西的<b>周婆婆</b>。";
+  if(!f.xiaoyue)      return "👧 去安宁村<b>村长家</b>，邀请林小月同行（「双人合璧」很强）。";
+  if(!f.snakeDead)    return "🐲 往南穿过<b>瘴气林</b>，在深处蛇窟打倒<b>瘴气蛇妖</b>，救出周婆婆的女儿。";
+  return "🎉 第一章·完！江湖还长——可以继续在野外刷怪练级、搜寻仙药，或读档重走一遍。";
+}
+function updateHUD(){
+  const st = getStats();
+  $("pLv").textContent = P.lv;
+  $("pMoney").textContent = P.money;
+  $("pHpText").textContent = `${Math.max(0,P.hp)} / ${P.maxhp}`;
+  $("pMpText").textContent = `${Math.max(0,P.mp)} / ${P.maxmp}`;
+  $("pExpText").textContent = `${P.exp} / ${P.expNext}`;
+  $("pHpBar").style.width = clamp(P.hp/P.maxhp*100,0,100)+"%";
+  $("pMpBar").style.width = clamp(P.mp/P.maxmp*100,0,100)+"%";
+  $("pExpBar").style.width = clamp(P.exp/P.expNext*100,0,100)+"%";
+  $("pStats").innerHTML =
+    `<span>攻击 <b>${st.atk}</b></span><span>防御 <b>${st.def}</b></span>`+
+    `<span>身法 <b>${st.spd}</b></span><span>灵力 <b>${st.spi}</b></span>`+
+    `<span>武器 ${ITEMS[P.weapon].name}</span><span>防具 ${ITEMS[P.armor].name}</span>`;
+  if(hasCompanion()){
+    const c = companionStats();
+    $("pCompanion").textContent = `👧 林小月 Lv.${c.lv}（生命 ${Math.max(0,P.compHp)}/${c.maxhp}）— 双人合璧已就绪`;
+  } else $("pCompanion").textContent = "";
+  const avImg = $("heroAvatarImg"); if(avImg) avImg.src = P.weapon==="zhenmo" ? "assets/hero-zhenmo.png" : "assets/hero-sprite.png";
+  $("questText").innerHTML = currentObjective();
+  renderBag();
+}
+
+/* ---------------- 背包 ---------------- */
+function renderBag(){
+  const el = $("bagList"); if(!el) return;
+  let html = "";
+  const addEq = id => {
+    const it = ITEMS[id];
+    const equipped = (it.type==="weapon" && P.weapon===id) || (it.type==="armor" && P.armor===id);
+    html += `<div class="bagItem"><span>${itemIcon(id)} ${it.name} ${equipped?"<b style='color:var(--accent)'>已装备</b>":""}</span>`+
+            `<button data-eq="${id}" ${equipped?"disabled":""}>装备</button></div>`;
+  };
+  S.owned.forEach(addEq);
+  Object.keys(S.inv).forEach(id=>{
+    const n = S.inv[id]; if(!n) return;
+    const it = ITEMS[id];
+    const usable = ["heal","healMp","permHp","permSpd"].includes(it.type);
+    html += `<div class="bagItem"><span>${itemIcon(id)} ${it.name} ×${n}<br><small style="color:#8a7350">${it.desc}</small></span>`+
+            (usable?`<button data-use="${id}">使用</button>`:"<span></span>")+"</div>";
+  });
+  el.innerHTML = html || "<div style='font-size:13px;color:#8a7350'>空空如也。</div>";
+  el.querySelectorAll("[data-eq]").forEach(b=>b.onclick=()=>equip(b.dataset.eq));
+  el.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>useItemOutside(b.dataset.use));
+}
+function itemIcon(id){
+  return `<img class="itemIcon" src="assets/icons/${id}.png" alt="" onerror="this.remove()">`;
+}
+const iconsFor = itemIcon;
+function equip(id){
+  const it = ITEMS[id]; if(!it) return;
+  if(it.type==="weapon") P.weapon = id;
+  if(it.type==="armor")  P.armor = id;
+  log(`换上【${it.name}】。`); updateHUD(); draw(); saveGame(true);
+}
+function useItemOutside(id){
+  const it = ITEMS[id];
+  if(it.type==="heal"){
+    if(P.hp>=P.maxhp){ log("生命已满，不必浪费。"); return; }
+    P.hp = Math.min(P.maxhp, P.hp+it.heal); S.inv[id]--;
+    log(`服下青阴君，生命 +${it.heal}。`);
+  } else if(it.type==="healMp"){
+    if(P.mp>=P.maxmp){ log("真气已满。"); return; }
+    P.mp = Math.min(P.maxmp, P.mp+it.healMp); S.inv[id]--;
+    log(`服下回神丹，真气 +${it.healMp}。`);
+  } else if(it.type==="permHp"){
+    P.maxhp+=30; P.hp+=30; S.inv[id]--;
+    log("🌱 珠仙草下肚：生命上限永久 +30！");
+  } else if(it.type==="permSpd"){
+    P.spdBase+=2; S.inv[id]--;
+    log("🦗 金蝉蜕入体：身法永久 +2！");
+  }
+  updateHUD(); saveGame(true);
+}
+
+/* ---------------- 存档 ---------------- */
+const SAVE_KEY = "zhenmo_save_v1";
+function saveGame(silent){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); if(!silent) log("💾 已存档。"); }
+  catch(e){ if(!silent) log("存档失败：浏览器存储不可用。"); }
+}
+function loadGameData(){
+  try{ const raw = localStorage.getItem(SAVE_KEY); return raw?JSON.parse(raw):null; }
+  catch(e){ return null; }
+}
+function applyState(s){ S = s; P = S.P; }
+
+/* ---------------- 地图渲染 ---------------- */
+const cv = $("cv"), ctx = cv.getContext("2d");
+/* AI 生成素材（assets/）：主角精灵 + 瓦块切图，加载失败时自动回退程序绘制 */
+const IMG = {};
+for(const [k,p] of Object.entries({
+  hero:"assets/hero-sprite.png", house:"assets/tiles/house.png", pine:"assets/tiles/pine.png",
+  well:"assets/tiles/well.png", sign:"assets/tiles/sign.png",
+  grass:"assets/tiles/grass.png", tallgrass:"assets/tiles/tallgrass.png", dirtpath:"assets/tiles/dirtpath.png",
+  xiaoyue:"assets/npc-xiaoyue.png", master:"assets/npc-master.png", elder:"assets/npc-elder.png",
+  man:"assets/npc-man.png", boy:"assets/npc-boy.png",
+  cavefloor:"assets/tiles/cavefloor.png", cavewall:"assets/tiles/cavewall.png",
+  crystal:"assets/tiles/crystal.png", torch:"assets/tiles/torch.png", chest:"assets/tiles/chest.png", bones:"assets/tiles/bones.png",
+  poisongrass:"assets/tiles/poisongrass.png",
+  mushrooms:"assets/tiles/mushrooms.png", caveentrance:"assets/tiles/caveentrance.png",
+  guardian:"assets/enemy-guardian.png", snake:"assets/enemy-snake.png", light:"assets/enemy-light.png",
+  bee:"assets/enemy-bee.png", wolf:"assets/enemy-wolf.png", bandit:"assets/enemy-bandit.png",
+  rat:"assets/enemy-rat.png", snakeling:"assets/enemy-snakeling.png",
+  heroZhenmo:"assets/hero-zhenmo.png", pot:"assets/tiles/pot.png", cavehole:"assets/tiles/cavehole.png",
+  heroBack:"assets/hero-back.png", heroSide:"assets/hero-side.png",
+  heroZhenmoBack:"assets/hero-zhenmo-back.png", heroZhenmoSide:"assets/hero-zhenmo-side.png",
+  xiaoyueBack:"assets/npc-xiaoyue-back.png", xiaoyueSide:"assets/npc-xiaoyue-side.png",
+  heroFrontF1:"assets/hero-front-f1.png", heroFrontF2:"assets/hero-front-f2.png",
+  heroBackF1:"assets/hero-back-f1.png", heroBackF2:"assets/hero-back-f2.png",
+  heroSideF1:"assets/hero-side-f1.png", heroSideF2:"assets/hero-side-f2.png",
+  heroZhenmoFrontF1:"assets/hero-zhenmo-front-f1.png", heroZhenmoFrontF2:"assets/hero-zhenmo-front-f2.png",
+  heroZhenmoBackF1:"assets/hero-zhenmo-back-f1.png", heroZhenmoBackF2:"assets/hero-zhenmo-back-f2.png",
+  heroZhenmoSideF1:"assets/hero-zhenmo-side-f1.png", heroZhenmoSideF2:"assets/hero-zhenmo-side-f2.png",
+  xiaoyueFrontF1:"assets/npc-xiaoyue-front-f1.png", xiaoyueFrontF2:"assets/npc-xiaoyue-front-f2.png",
+  xiaoyueBackF1:"assets/npc-xiaoyue-back-f1.png", xiaoyueBackF2:"assets/npc-xiaoyue-back-f2.png",
+  xiaoyueSideF1:"assets/npc-xiaoyue-side-f1.png", xiaoyueSideF2:"assets/npc-xiaoyue-side-f2.png",
+  wangshen:"assets/npc-wangshen.png", waiter:"assets/npc-waiter.png", auntie:"assets/npc-auntie.png",
+  farmer:"assets/npc-farmer.png", merchant:"assets/npc-merchant.png", pawn:"assets/npc-pawn.png"
+})){ const im=new Image(); im.src=p; IMG[k]=im; }
+function imgReady(im){ return !!(im && im.complete && im.naturalWidth>0); }
+function houseClusters(m){
+  if(m._clusters) return m._clusters;
+  const seen=new Set(), out=[];
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    if(m.grid[y][x]!=="H"||seen.has(x+","+y)) continue;
+    let x0=x,x1=x,y0=y,y1=y; const stack=[[x,y]]; seen.add(x+","+y);
+    while(stack.length){
+      const [cx,cy]=stack.pop();
+      x0=Math.min(x0,cx); x1=Math.max(x1,cx); y0=Math.min(y0,cy); y1=Math.max(y1,cy);
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const nx=cx+dx, ny=cy+dy;
+        if(nx<0||nx>=W||ny<0||ny>=H||seen.has(nx+","+ny)||m.grid[ny][nx]!=="H") continue;
+        seen.add(nx+","+ny); stack.push([nx,ny]);
+      }
+    }
+    out.push({x0,y0,x1,y1});
+  }
+  m._clusters=out; return out;
+}
+function tileSolid(x,y){
+  const m = MAPS[P.map]; if(x<0||x>=W||y<0||y>=H) return true;
+  const c = m.grid[y][x];
+  if(c==="#"||c==="H"||c==="~") return true;
+  const def = defeatedSet();
+  for(const n of m.npcs){ if(n.x===x&&n.y===y){ if(n.enemy&&def.has(n.id)) continue; if(n.id==="xiaoyue"&&flags().xiaoyue) continue; if(n.id==="girl"&&flags().girlRescued) continue; return true; } }
+  for(const o of m.objects){ if(o.x===x&&o.y===y&&o.solid) return true; }
+  return false;
+}
+/* ===== v2 定制小人与物件（程序绘制，替代 Emoji 贴图） ===== */
+const ENEMY_SPRITE = {
+  guardian:"guardian", snake:"snake", lightBeast:"light", bee:"bee",
+  wolf:"wolf", bandit:"bandit", caveRat:"rat", smallSnake:"snakeling",
+};
+const NPC_SPRITE = {
+  master:"master", xiaoyue:"xiaoyue", medicine:"elder", grandma:"elder", inn2:"auntie",
+  chief:"man", shop2:"merchant", pawn:"pawn", inn1:"waiter", villager1:"wangshen", villager2:"farmer",
+  child1:"boy", girl:"xiaoyue",
+};
+const NPC_ART = {
+  master:   {robe:"#e9e2d2", trim:"#7d8aa0", hair:"old", beard:true},
+  villager1:{robe:"#b65c48", trim:"#e8c9a0", hair:"bun"},
+  medicine: {robe:"#6d5aa8", trim:"#cbb8e8", hair:"bunGrey"},
+  inn1:     {robe:"#4f7a68", trim:"#d9c48f", hair:"cap"},
+  child1:   {robe:"#d99a3d", trim:"#fff3cf", hair:"cap", scale:.78},
+  grandma:  {robe:"#8a7360", trim:"#d9c8b0", hair:"bunGrey"},
+  chief:    {robe:"#7a4a2f", trim:"#d9c48f", hair:"cap"},
+  xiaoyue:  {robe:"#d96a8a", trim:"#fff0f3", hair:"bun", sword:true, tassel:"#e2604d", scale:.92},
+  shop2:    {robe:"#44506b", trim:"#c8d2e0", hair:"cap"},
+  pawn:     {robe:"#4a3b2e", trim:"#c9ab7d", hair:"cap", beardShort:true},
+  inn2:     {robe:"#b65c78", trim:"#f0d0d8", hair:"bun"},
+  villager2:{robe:"#6b7d4f", trim:"#e8dfae", hair:"straw"},
+  girl:     {robe:"#d9b45c", trim:"#fff3cf", hair:"bun", scale:.9},
+};
+function drawPerson(cx, baseY, o){
+  const s=o.scale||1;
+  ctx.save(); ctx.translate(cx,baseY); ctx.scale(s,s);
+  ctx.fillStyle="rgba(30,40,25,.28)";
+  ctx.beginPath(); ctx.ellipse(0,1,11,3.6,0,0,7); ctx.fill();
+  ctx.translate(0,-(o.bob||0));
+  // 长袍身体
+  ctx.fillStyle=o.robe;
+  ctx.beginPath(); ctx.moveTo(-8,-20); ctx.lineTo(8,-20); ctx.lineTo(10.5,0); ctx.lineTo(-10.5,0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.10)";
+  ctx.beginPath(); ctx.moveTo(3,-20); ctx.lineTo(8,-20); ctx.lineTo(10.5,0); ctx.lineTo(5,0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=o.trim;
+  ctx.beginPath(); ctx.moveTo(-4.5,-20); ctx.lineTo(4.5,-20); ctx.lineTo(0,-11); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#6d4a2f"; ctx.fillRect(-8.6,-8,17.2,3);
+  ctx.fillStyle=o.trim; ctx.fillRect(-1.6,-8,3.2,3);
+  // 手
+  ctx.fillStyle="#f2c9a0";
+  ctx.beginPath(); ctx.arc(-9.5,-6,2.6,0,7); ctx.fill();
+  ctx.beginPath(); ctx.arc(9.5,-6,2.6,0,7); ctx.fill();
+  // 头
+  ctx.beginPath(); ctx.arc(0,-26,7.5,0,7); ctx.fill();
+  ctx.fillStyle="#2b2118";
+  ctx.beginPath(); ctx.arc(-2.7,-25,1.15,0,7); ctx.fill();
+  ctx.beginPath(); ctx.arc(2.7,-25,1.15,0,7); ctx.fill();
+  ctx.strokeStyle="#a8664a"; ctx.lineWidth=1.1;
+  ctx.beginPath(); ctx.arc(0,-22.6,2.4,.25*Math.PI,.75*Math.PI); ctx.stroke();
+  const grey = (o.hair==="bunGrey"||o.hair==="old");
+  const hc = grey ? "#cfc8bd" : "#3a2a1c";
+  ctx.fillStyle=hc;
+  if(o.hair==="bun"||o.hair==="bunGrey"){
+    ctx.beginPath(); ctx.arc(0,-27.5,7.5,Math.PI,0); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(5.2,-34.5,3.4,0,7); ctx.fill();
+    ctx.fillStyle= grey?"#b8b1a2":"#54402a"; ctx.fillRect(-7.5,-28.5,15,2.2);
+  } else if(o.hair==="old"){
+    ctx.beginPath(); ctx.arc(0,-27.5,7.5,Math.PI,0); ctx.closePath(); ctx.fill();
+    ctx.fillRect(-8,-28,2.6,9); ctx.fillRect(5.4,-28,2.6,9);
+    ctx.beginPath(); ctx.arc(0,-35.5,3.2,0,7); ctx.fill();
+  } else if(o.hair==="straw"){
+    ctx.fillStyle="#d9b45c";
+    ctx.beginPath(); ctx.moveTo(-11.5,-29); ctx.lineTo(11.5,-29); ctx.lineTo(0,-39); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle="rgba(120,90,40,.6)"; ctx.lineWidth=1;
+    for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(i*4,-29); ctx.lineTo(0,-38); ctx.stroke(); }
+  } else { // cap
+    ctx.fillRect(-7.5,-33.5,15,5.5);
+    ctx.fillRect(-4,-36,8,3);
+  }
+  if(o.beard){
+    ctx.fillStyle="#e6dfd2";
+    ctx.beginPath(); ctx.moveTo(-5,-21.5); ctx.lineTo(5,-21.5); ctx.lineTo(3,-8); ctx.lineTo(0,-6); ctx.lineTo(-3,-8); ctx.closePath(); ctx.fill();
+  } else if(o.beardShort){
+    ctx.fillStyle="#54402a";
+    ctx.beginPath(); ctx.arc(0,-22,5.6,.15*Math.PI,.85*Math.PI); ctx.closePath(); ctx.fill();
+  }
+  if(o.sword){
+    const sx = o.face==="left" ? -9.5 : 9.5;
+    ctx.save(); ctx.translate(sx,-9); ctx.rotate(o.face==="left" ? .45 : -.45);
+    ctx.fillStyle="#c8ccd8"; ctx.fillRect(-1.3,-16,2.6,14);
+    ctx.beginPath(); ctx.moveTo(-1.3,-16); ctx.lineTo(0,-19.5); ctx.lineTo(1.3,-16); ctx.closePath(); ctx.fillStyle="#dde2ee"; ctx.fill();
+    ctx.fillStyle="#8a6d2f"; ctx.fillRect(-3.6,-2.4,7.2,2.2);
+    ctx.fillStyle="#5c4326"; ctx.fillRect(-1.1,0,2.2,5);
+    if(o.tassel){ ctx.strokeStyle=o.tassel; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(0,5); ctx.lineTo(1.5,10); ctx.stroke(); ctx.fillStyle=o.tassel; ctx.beginPath(); ctx.arc(1.8,11.5,1.8,0,7); ctx.fill(); }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function drawSprite(key, cx, baseY, hgt, bob, flip){
+  const im = IMG[key];
+  if(!imgReady(im)) return false;
+  const w = hgt*im.naturalWidth/im.naturalHeight;
+  ctx.fillStyle="rgba(30,40,25,.28)";
+  ctx.beginPath(); ctx.ellipse(cx,baseY,Math.max(8,w*.26),3.6,0,0,7); ctx.fill();
+  ctx.save(); ctx.translate(Math.round(cx), Math.round(baseY-(bob||0)));
+  if(flip) ctx.scale(-1,1);
+  ctx.drawImage(im,-w/2,-hgt,w,hgt);
+  ctx.restore();
+  return true;
+}
+function drawObjectArt(o, t){
+  const cx=o.x*TS+20, base=o.y*TS+34;
+  ctx.save();
+  if((o.kind==="well"||o.kind==="well2") && imgReady(IMG.well)){
+    const w=54, h=w*IMG.well.naturalHeight/IMG.well.naturalWidth;
+    ctx.drawImage(IMG.well, cx-w/2, base+5-h, w, h); ctx.restore(); return;
+  }
+  if(o.kind==="sign" && imgReady(IMG.sign)){
+    const w=42, h=w*IMG.sign.naturalHeight/IMG.sign.naturalWidth;
+    ctx.drawImage(IMG.sign, cx-w/2, base+5-h, w, h); ctx.restore(); return;
+  }
+  if(o.kind==="swordSpot"){
+    const bobY=Math.sin(t/380)*2.5, R=10+Math.sin(t/300)*1.8;
+    ctx.fillStyle="rgba(255,215,110,.28)";
+    ctx.beginPath(); ctx.arc(cx,o.y*TS+19+bobY,R+7,0,7); ctx.fill();
+    ctx.translate(cx,o.y*TS+19+bobY); ctx.rotate(t/1100);
+    ctx.fillStyle="#ffd95e";
+    ctx.beginPath();
+    for(let i=0;i<8;i++){ const a=i*Math.PI/4, r=i%2?R*.38:R; ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r); }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#fff6d8"; ctx.beginPath(); ctx.arc(0,0,2.6,0,7); ctx.fill();
+  } else if((o.kind==="pot"||o.kind==="pot2") && imgReady(IMG.pot)){
+    const w=36, h=w*IMG.pot.naturalHeight/IMG.pot.naturalWidth;
+    ctx.drawImage(IMG.pot,cx-w/2,base+2-h,w,h);
+  } else if(o.kind==="pot"||o.kind==="pot2"){
+    ctx.fillStyle="rgba(30,40,25,.25)"; ctx.beginPath(); ctx.ellipse(cx,base,10,3,0,0,7); ctx.fill();
+    ctx.fillStyle="#b65c38";
+    ctx.beginPath(); ctx.moveTo(cx-8,base-14); ctx.lineTo(cx+8,base-14); ctx.lineTo(cx+6,base); ctx.lineTo(cx-6,base); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#cf7450"; ctx.fillRect(cx-9,base-17,18,4.5);
+    ctx.fillStyle="rgba(255,220,190,.5)"; ctx.fillRect(cx-5,base-12,3,9);
+    ctx.strokeStyle="#5d8a44"; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.moveTo(cx,base-16); ctx.quadraticCurveTo(cx-3,base-22,cx-6,base-24); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx,base-16); ctx.quadraticCurveTo(cx+3,base-23,cx+6,base-25); ctx.stroke();
+    ctx.fillStyle="#6fa050";
+    ctx.beginPath(); ctx.ellipse(cx-6,base-24,4,2,-.6,0,7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx+6,base-25,4,2,.6,0,7); ctx.fill();
+  } else if(o.kind==="well"||o.kind==="well2"){
+    ctx.fillStyle="rgba(30,40,25,.25)"; ctx.beginPath(); ctx.ellipse(cx,base,15,4,0,0,7); ctx.fill();
+    ctx.fillStyle="#8b8f96"; ctx.beginPath(); ctx.moveTo(cx-14,base); ctx.lineTo(cx-12,base-13); ctx.lineTo(cx+12,base-13); ctx.lineTo(cx+14,base); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle="rgba(50,52,58,.5)"; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(cx-13,base-5); ctx.lineTo(cx+13,base-5); ctx.moveTo(cx-12.5,base-9.5); ctx.lineTo(cx+12.5,base-9.5); ctx.stroke();
+    ctx.fillStyle="#2e3a44"; ctx.beginPath(); ctx.ellipse(cx,base-13,11,3.6,0,0,7); ctx.fill();
+    ctx.fillStyle="#7a5636"; ctx.fillRect(cx-14,base-28,3.4,16); ctx.fillRect(cx+10.6,base-28,3.4,16); ctx.fillRect(cx-15,base-30,30,3.4);
+    ctx.strokeStyle="#a98a5f"; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(cx,base-28); ctx.lineTo(cx,base-19); ctx.stroke();
+    ctx.fillStyle="#96703f"; ctx.beginPath(); ctx.moveTo(cx-4,base-19); ctx.lineTo(cx+4,base-19); ctx.lineTo(cx+3,base-13); ctx.lineTo(cx-3,base-13); ctx.closePath(); ctx.fill();
+  } else if(o.kind==="sign"){
+    ctx.fillStyle="#7a5636"; ctx.fillRect(cx-2,base-20,4,20);
+    ctx.fillStyle="#a9805a"; ctx.fillRect(cx-13,base-27,26,11);
+    ctx.strokeStyle="#6d4a2f"; ctx.lineWidth=1.4; ctx.strokeRect(cx-13,base-27,26,11);
+    ctx.beginPath(); ctx.moveTo(cx-9,base-21.5); ctx.lineTo(cx+5,base-21.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+2,base-24); ctx.lineTo(cx+6,base-21.5); ctx.lineTo(cx+2,base-19); ctx.stroke();
+  } else if(o.kind==="crystal" && imgReady(IMG.crystal)){
+    const w=46, h=w*IMG.crystal.naturalHeight/IMG.crystal.naturalWidth;
+    ctx.drawImage(IMG.crystal, cx-w/2, base+4-h, w, h);
+  } else if(o.kind==="crystal"){
+    ctx.fillStyle="#7fd4e8";
+    const pts=[[-10,0],[-5,-16],[0,-22],[3,-10],[8,-14],[11,0]];
+    ctx.beginPath(); pts.forEach((p,i)=> i?ctx.lineTo(cx+p[0],base+p[1]):ctx.moveTo(cx+p[0],base+p[1])); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.55)";
+    ctx.beginPath(); ctx.moveTo(cx-5,base-16); ctx.lineTo(cx,base-22); ctx.lineTo(cx+1,base-8); ctx.lineTo(cx-3,base-9); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle="rgba(40,110,140,.6)"; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(cx-5,base-16); ctx.lineTo(cx-1,base-2); ctx.moveTo(cx+3,base-10); ctx.lineTo(cx+4,base-1); ctx.stroke();
+  } else if((o.kind==="herbTree"||o.kind==="herbTreeF") && imgReady(IMG.pine)){
+    const w=46, h=w*IMG.pine.naturalHeight/IMG.pine.naturalWidth;
+    ctx.fillStyle="rgba(30,50,25,.28)"; ctx.beginPath(); ctx.ellipse(cx,base,13,3.4,0,0,7); ctx.fill();
+    ctx.drawImage(IMG.pine,cx-w/2,base+2-h,w,h);
+  } else if(o.kind==="herbTree"||o.kind==="herbTreeF"){
+    ctx.fillStyle="rgba(30,50,25,.28)"; ctx.beginPath(); ctx.ellipse(cx,base,12,3.4,0,0,7); ctx.fill();
+    ctx.fillStyle="#7a5636"; ctx.fillRect(cx-3,base-14,6,14);
+    ctx.fillStyle="#5d8f45"; ctx.beginPath(); ctx.arc(cx,base-20,10,0,7); ctx.fill();
+    ctx.fillStyle="#6da352"; ctx.beginPath(); ctx.arc(cx-6,base-15,6.5,0,7); ctx.fill(); ctx.beginPath(); ctx.arc(cx+6,base-15,6.5,0,7); ctx.fill();
+  } else if(o.kind==="roots"){
+    ctx.strokeStyle="#7a5636"; ctx.lineWidth=2.4;
+    for(let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(cx-9+i*8,base-2); ctx.quadraticCurveTo(cx-6+i*7,base-9,cx-2+i*6,base-13-hash2(i,o.x)*4); ctx.stroke(); }
+    ctx.fillStyle="#6fa050"; ctx.beginPath(); ctx.ellipse(cx-3,base-15,4.4,2.2,-.5,0,7); ctx.fill(); ctx.beginPath(); ctx.ellipse(cx+3,base-17,4.4,2.2,.5,0,7); ctx.fill();
+  } else if(o.kind==="bones" && imgReady(IMG.bones)){
+    const w=44, h=w*IMG.bones.naturalHeight/IMG.bones.naturalWidth;
+    ctx.drawImage(IMG.bones, cx-w/2, base+4-h, w, h);
+  } else {
+    ctx.font="24px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(o.emoji, cx, o.y*TS+20);
+  }
+  ctx.restore();
+}
+function draw(){
+  const m = MAPS[P.map];
+  ctx.clearRect(0,0,W*TS,H*TS);
+  ctx.imageSmoothingEnabled = false;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    const c = m.grid[y][x], px=x*TS, py=y*TS;
+    const odd = (x+y)%2===0;
+    if(m.theme==="cave") ctx.fillStyle = odd?"#3b3f46":"#34383f";
+    else if(m.theme==="forest") ctx.fillStyle = odd?"#5d7d45":"#54743e";
+    else ctx.fillStyle = odd?"#8ab066":"#82a55f";
+    ctx.fillRect(px,py,TS,TS);
+    if(c==="H" && m.theme==="village" && imgReady(IMG.grass)) ctx.drawImage(IMG.grass,px,py,TS,TS);
+    const at=(dx,dy)=>{ const gx=x+dx, gy=y+dy; return (gx>=0&&gx<W&&gy>=0&&gy<H)?m.grid[gy][gx]:"#"; };
+    const hh=hash2(x,y);
+    if(c==="="){
+      if(m.theme==="village" && imgReady(IMG.dirtpath)){
+        ctx.drawImage(IMG.dirtpath,px,py,TS,TS);
+      } else {
+        ctx.fillStyle= m.theme==="cave"?"#565c64":"#d3ba85"; ctx.fillRect(px,py,TS,TS);
+        ctx.fillStyle= m.theme==="cave"?"#626872":"#e0c996"; ctx.fillRect(px+2,py+2,TS-4,TS-4);
+      }
+      ctx.fillStyle= m.theme==="cave"?"rgba(0,0,0,.18)":"rgba(150,115,60,.35)";
+      if(at(0,-1)!=="=") ctx.fillRect(px,py,TS,3);
+      if(at(0,1)!=="=") ctx.fillRect(px,py+TS-3,TS,3);
+      if(at(-1,0)!=="=") ctx.fillRect(px,py,3,TS);
+      if(at(1,0)!=="=") ctx.fillRect(px+TS-3,py,3,TS);
+      for(let i=0;i<3;i++){ ctx.fillRect(px+6+hash2(x*3+i,y)*28, py+6+hash2(x,y*3+i)*28, 2.5, 2.5); }
+    }
+    else if(c===","){
+      if(m.theme==="village" && imgReady(IMG.tallgrass)) ctx.drawImage(IMG.tallgrass,px,py,TS,TS);
+      if(m.theme==="forest" && imgReady(IMG.poisongrass)) ctx.drawImage(IMG.poisongrass,px,py,TS,TS);
+      ctx.fillStyle= m.theme==="cave"?"rgba(0,0,0,.18)":"rgba(52,86,40,.35)"; ctx.fillRect(px+2,py+TS-12,TS-4,8);
+      for(let i=0;i<7;i++){
+        const gx=px+5+i*5+hash2(x+i,y)*2, gh=12+hash2(x,y+i)*13, lean=(hash2(i,x+y)-.5)*8;
+        ctx.strokeStyle= i%2?"#5d8a44":"#6fa050"; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.moveTo(gx,py+TS-3); ctx.quadraticCurveTo(gx+lean*.4,py+TS-gh*.6,gx+lean,py+TS-gh); ctx.stroke();
+      }
+      if(hh>.78){
+        const fx=px+8+hh*22, fy=py+12+hash2(y,x)*14;
+        ctx.strokeStyle="#4c7a3a"; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(fx,py+TS-4); ctx.lineTo(fx,fy); ctx.stroke();
+        ctx.fillStyle= hh>.9?"#f28bb4":"#ffd95e";
+        for(let p=0;p<5;p++){ const a=p/5*6.28; ctx.beginPath(); ctx.arc(fx+Math.cos(a)*3.2,fy+Math.sin(a)*3.2,2.1,0,7); ctx.fill(); }
+        ctx.fillStyle="#fff3cf"; ctx.beginPath(); ctx.arc(fx,fy,1.8,0,7); ctx.fill();
+      }
+    }
+    else if(c==="#"){
+      if(m.theme==="cave"){
+        if(imgReady(IMG.cavewall)){
+          ctx.drawImage(IMG.cavewall,px,py,TS,TS);
+        } else {
+          ctx.fillStyle="#23262c"; ctx.fillRect(px,py,TS,TS);
+          ctx.fillStyle="#4b5058"; ctx.beginPath(); ctx.moveTo(px+3,py+TS); ctx.lineTo(px+7,py+10+hh*8); ctx.lineTo(px+TS-8,py+6+hash2(y,x)*10); ctx.lineTo(px+TS-3,py+TS); ctx.closePath(); ctx.fill();
+          if(at(0,1)!=="#"){ ctx.fillStyle="rgba(190,200,215,.5)"; ctx.fillRect(px+6,py+TS-4,TS-12,2); }
+          ctx.strokeStyle="rgba(15,17,20,.65)"; ctx.lineWidth=1.4;
+          ctx.beginPath(); ctx.moveTo(px+8+hh*14,py+10); ctx.lineTo(px+14+hh*10,py+20+hh*6); ctx.lineTo(px+10+hh*16,py+30); ctx.stroke();
+        }
+      } else {
+        const sway=Math.sin(Date.now()/900 + x*1.7+y)*1.2;
+        ctx.fillStyle="rgba(30,50,25,.28)"; ctx.beginPath(); ctx.ellipse(px+20,py+35,14,4,0,0,7); ctx.fill();
+        ctx.fillStyle="#7a5636"; ctx.beginPath(); ctx.moveTo(px+17,py+34); ctx.lineTo(px+22.5,py+34); ctx.lineTo(px+21,py+18); ctx.lineTo(px+18.5,py+18); ctx.closePath(); ctx.fill();
+        ctx.fillStyle="#8f6844"; ctx.fillRect(px+19,py+22,1.8,9);
+        const greens=["#4e7d3a","#5d8f45","#6da352"];
+        const blobs=[[20+sway,15,12.5],[11+sway,21,8.5],[29+sway,21,8.5],[20+sway,9,8]];
+        blobs.forEach((b,i)=>{ ctx.fillStyle=greens[i%3]; ctx.beginPath(); ctx.arc(px+b[0],py+b[1],b[2],0,7); ctx.fill(); });
+        ctx.fillStyle="rgba(190,230,160,.5)";
+        [[16,10],[25,13],[20,6]].forEach(pt=>{ ctx.beginPath(); ctx.arc(px+pt[0]+sway,py+pt[1],2.4,0,7); ctx.fill(); });
+        if(hh>.82){ ctx.fillStyle="#e2604d"; [[14,20],[26,17],[21,25]].forEach(pt=>{ ctx.beginPath(); ctx.arc(px+pt[0]+sway,py+pt[1],2,0,7); ctx.fill(); }); }
+        /* 松树精灵在瓦片循环后统一顶层绘制，避免被相邻瓦片盖住 */
+      }
+    }
+    else if(c==="H" && !imgReady(IMG.house)){
+      const topRow = at(0,-1)!=="H", botRow = at(0,1)!=="H";
+      ctx.fillStyle="#c9a26e"; ctx.fillRect(px,py,TS,TS);
+      ctx.fillStyle="rgba(120,85,45,.35)";
+      for(let i=1;i<4;i++) ctx.fillRect(px+i*10,py+(topRow?20:2),1.4,TS-(topRow?20:2));
+      if(topRow){
+        ctx.fillStyle="#6d4a2f"; ctx.fillRect(px-1,py+19,TS+2,3);
+        ctx.fillStyle="#9d3b2e"; ctx.beginPath(); ctx.moveTo(px-2,py+20); ctx.lineTo(px+TS/2,py+3); ctx.lineTo(px+TS+2,py+20); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle="rgba(90,30,20,.55)"; ctx.lineWidth=1.2;
+        for(let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(px+6+i*4,py+18-i*4); ctx.lineTo(px+TS/2,py+5+i*1.5); ctx.stroke(); ctx.beginPath(); ctx.moveTo(px+TS-6-i*4,py+18-i*4); ctx.lineTo(px+TS/2,py+5+i*1.5); ctx.stroke(); }
+        ctx.fillStyle="#7c2d22"; ctx.fillRect(px+TS/2-5,py+2,10,3);
+      } else {
+        if(hh<.62){
+          const wx=px+11+((x%2)?3:0), wy=py+11;
+          ctx.fillStyle="#6d4a2f"; ctx.fillRect(wx-2,wy-2,20,16);
+          ctx.fillStyle="#ffe9a8"; ctx.fillRect(wx,wy,16,12);
+          ctx.strokeStyle="#6d4a2f"; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(wx+8,wy); ctx.lineTo(wx+8,wy+12); ctx.moveTo(wx,wy+6); ctx.lineTo(wx+16,wy+6); ctx.stroke();
+        }
+        if(botRow){
+          let rs=x; while(rs>0 && m.grid[y][rs-1]==="H") rs--;
+          let re=x; while(re<W-1 && m.grid[y][re+1]==="H") re++;
+          const mid=rs+Math.floor((re-rs)/2);
+          if(x===mid){
+            ctx.fillStyle="#7a5636"; ctx.fillRect(px+12,py+18,16,22);
+            ctx.fillStyle="#96703f"; ctx.fillRect(px+14,py+20,12,20);
+            ctx.fillStyle="#3f2d1b"; ctx.beginPath(); ctx.arc(px+24,py+30,1.8,0,7); ctx.fill();
+            ctx.fillStyle="rgba(255,233,168,.85)"; ctx.fillRect(px+16,py+22,8,6);
+          }
+        }
+      }
+      ctx.fillStyle="rgba(60,40,20,.18)"; ctx.fillRect(px,py+TS-3,TS,3);
+    }
+    else if(c==="."){
+      if(m.theme==="village" && imgReady(IMG.grass)) ctx.drawImage(hash2(x*7+1,y*5)>.45?IMG.grass:(imgReady(IMG.tallgrass)?IMG.tallgrass:IMG.grass),px,py,TS,TS);
+      if(m.theme==="cave"){
+        if(imgReady(IMG.cavefloor)) ctx.drawImage(IMG.cavefloor,px,py,TS,TS);
+        else if(hh<.22){ ctx.fillStyle="rgba(160,165,175,.5)"; ctx.beginPath(); ctx.ellipse(px+8+hh*120,py+10+hash2(y,x)*20,3,1.8,0,0,7); ctx.fill(); }
+        else if(hh<.3){ ctx.fillStyle="rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(px+20,py+24,7,3,0,0,7); ctx.fill(); }
+      } else if(m.theme==="forest"){
+        if(imgReady(IMG.grass)) ctx.drawImage(hash2(x*5+2,y*9)>.45?IMG.grass:(imgReady(IMG.tallgrass)?IMG.tallgrass:IMG.grass),px,py,TS,TS);
+        else if(hh<.16){ ctx.fillStyle="#c98a4b"; ctx.beginPath(); ctx.ellipse(px+10+hh*90,py+12+hash2(y,x)*16,3.2,1.7,.6,0,7); ctx.fill(); }
+        else if(hh<.3){ ctx.strokeStyle="#476b34"; ctx.lineWidth=1.6; for(let i=0;i<3;i++){ const gx=px+8+i*9+hash2(x+i,y)*3; ctx.beginPath(); ctx.moveTo(gx,py+TS-5); ctx.lineTo(gx+2,py+TS-13-hash2(i,x)*4); ctx.stroke(); } }
+      } else {
+        if(hh<.15){ ctx.strokeStyle="#5d8a44"; ctx.lineWidth=1.6; for(let i=0;i<3;i++){ const gx=px+9+i*9+hash2(x+i,y)*3; ctx.beginPath(); ctx.moveTo(gx,py+TS-6); ctx.quadraticCurveTo(gx+1,py+TS-11,gx+3,py+TS-14-hash2(i,x)*3); ctx.stroke(); } }
+        else if(hh<.21){ ctx.fillStyle="#f2ead8"; ctx.beginPath(); ctx.ellipse(px+10+hh*90,py+14+hash2(y,x)*14,3.4,2,.4,0,7); ctx.fill(); ctx.fillStyle="rgba(120,110,90,.6)"; ctx.beginPath(); ctx.ellipse(px+28-hash2(x,y)*10,py+28,2.4,1.5,0,0,7); ctx.fill(); }
+        else if(hh<.26){ const fx=px+8+hash2(y*3,x)*22, fy=py+14+hash2(x,y*3)*12; ctx.fillStyle=hh<.235?"#f28bb4":"#ffffff"; for(let p=0;p<5;p++){ const a=p/5*6.28; ctx.beginPath(); ctx.arc(fx+Math.cos(a)*2.6,fy+Math.sin(a)*2.6,1.8,0,7); ctx.fill(); } ctx.fillStyle="#ffd95e"; ctx.beginPath(); ctx.arc(fx,fy,1.6,0,7); ctx.fill(); }
+      }
+    }
+    if(c==="<"||c===">"||c==="^"||c==="v"){
+      const pulse = .72 + Math.sin(Date.now()/280)*.28;
+      ctx.save(); ctx.globalAlpha=pulse;
+      ctx.fillStyle="#f6eeda"; ctx.beginPath(); ctx.arc(px+20,py+20,11,0,7); ctx.fill();
+      ctx.strokeStyle="#8a6d4b"; ctx.lineWidth=2; ctx.stroke();
+      ctx.fillStyle="#9d3b2e"; ctx.font="bold 15px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillText({ "<":"◀",">":"▶","^":"▲","v":"▼" }[c], px+20, py+21);
+      ctx.restore();
+    }
+  }
+  // AI 松树精灵（顶层统一绘制，互相重叠成林）
+  if(imgReady(IMG.pine) && m.theme!=="cave"){
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+      if(m.grid[y][x]!=="#") continue;
+      const ph=64, pw=ph*IMG.pine.naturalWidth/IMG.pine.naturalHeight;
+      ctx.drawImage(IMG.pine, x*TS+20-pw/2, y*TS+TS+14-ph, pw, ph);
+    }
+  }
+  // AI 房屋图：整栋建筑按集群一次性绘制（底部带落影）
+  if(imgReady(IMG.house)){
+    for(const cl of houseClusters(m)){
+      const cw=(cl.x1-cl.x0+1)*TS+6, ch=cw*IMG.house.naturalHeight/IMG.house.naturalWidth;
+      const bx=cl.x0*TS-3, by=(cl.y1+1)*TS+3-ch;
+      ctx.fillStyle="rgba(30,45,25,.25)";
+      ctx.beginPath(); ctx.ellipse(bx+cw/2, by+ch-2, cw*.42, 7, 0, 0, 7); ctx.fill();
+      ctx.drawImage(IMG.house, bx, by, cw, ch);
+    }
+  }
+  // 场景装饰：洞窟壁火把 / 森林洞口与毒蘑菇
+  if(m.theme==="cave" && imgReady(IMG.torch)){
+    for(const tp of [[5,2],[13,2],[5,11],[13,11],[9,9]]){
+      const w=30, h=w*IMG.torch.naturalHeight/IMG.torch.naturalWidth;
+      ctx.drawImage(IMG.torch, tp[0]*TS+20-w/2, tp[1]*TS+34-h, w, h);
+    }
+  }
+  if(m.theme==="cave" && imgReady(IMG.cavehole)){
+    const w=58, h=w*IMG.cavehole.naturalHeight/IMG.cavehole.naturalWidth;
+    ctx.drawImage(IMG.cavehole, 16*TS+20-w/2, 12*TS+36-h, w, h);
+  }
+  if(m.theme==="cave" && imgReady(IMG.chest)){
+    const w=40, h=w*IMG.chest.naturalHeight/IMG.chest.naturalWidth;
+    ctx.drawImage(IMG.chest, 17*TS+20-w/2, 12*TS+37-h, w, h);
+  }
+  if(m.theme==="forest" && imgReady(IMG.caveentrance)){
+    const dw=210, dh=dw*IMG.caveentrance.naturalHeight/IMG.caveentrance.naturalWidth;
+    ctx.drawImage(IMG.caveentrance, 10*TS+20-dw/2, 13*TS+8-dh, dw, dh);
+  }
+  if(m.theme==="forest" && imgReady(IMG.mushrooms)){
+    for(const mp of [[5,4],[14,7],[4,10]]){
+      const w=38, h=w*IMG.mushrooms.naturalHeight/IMG.mushrooms.naturalWidth;
+      ctx.drawImage(IMG.mushrooms, mp[0]*TS+20-w/2, mp[1]*TS+36-h, w, h);
+    }
+  }
+  // 物品（定制画法；未搜过的宝物带呼吸金光提示）
+  const tNow = Date.now();
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  for(const o of m.objects){
+    if(o.kind==="swordSpot" && flags().gotTungLong) continue;
+    drawObjectArt(o, tNow);
+    const isSpot = ["swordSpot","pot","pot2","well","well2","crystal","bones","herbTree","herbTreeF","roots"].includes(o.kind);
+    const done = o.kind==="swordSpot" ? flags().gotTungLong : flags().searched[o.id];
+    if(isSpot && !done){
+      const bx=o.x*TS+31, by=o.y*TS+6+Math.sin(tNow/340+o.x)*2;
+      ctx.fillStyle="#ffd95e";
+      ctx.beginPath();
+      for(let i=0;i<8;i++){ const a=i*Math.PI/4+tNow/900, r=i%2?2.4:5.2; ctx.lineTo(bx+Math.cos(a)*r, by+Math.sin(a)*r); }
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  // NPC：近身或面朝时才显示名牌，避免满屏标签
+  const def = defeatedSet();
+  const ft = facingTile();
+  for(const n of m.npcs){
+    if(n.enemy && def.has(n.id)) continue;
+    if(n.id==="xiaoyue" && flags().xiaoyue) continue;
+    if(n.id==="girl" && flags().girlRescued) continue;
+    const cx=n.x*TS+20, baseY=n.y*TS+38;
+    if(n.enemy){
+      const ek = ENEMY_SPRITE[n.enemy];
+      const eh = (n.enemy==="guardian"||n.enemy==="snake") ? 58 : (n.enemy==="lightBeast" ? 46 : 40);
+      const drawnE = ek && drawSprite(ek, cx, n.y*TS+38, eh, Math.sin(tNow/600+n.x*2)*1.2, false);
+      if(!drawnE){
+        ctx.font="30px serif"; ctx.fillText(n.emoji, cx, n.y*TS+21);
+      }
+      ctx.fillStyle="#e2604d"; ctx.font="bold 14px serif";
+      ctx.fillText("!", cx, n.y*TS-4);
+      continue;
+    }
+    const art = NPC_ART[n.id] || {robe:"#8a7360",trim:"#e8c9a0",hair:"cap"};
+    const idleBob = Math.sin(tNow/640 + n.x*1.4 + n.y*2.1)*.9;
+    const spk = NPC_SPRITE[n.id];
+    if(!(spk && drawSprite(spk, cx, baseY, n.id==="child1"?38:52, idleBob, false)))
+      drawPerson(cx, baseY, {...art, bob:idleBob});
+    const near = Math.abs(n.x-P.x)+Math.abs(n.y-P.y)<=3;
+    const faced = (n.x===ft.x && n.y===ft.y);
+    if(near||faced){
+      ctx.font="11px serif";
+      const wpx=ctx.measureText(n.name).width+13;
+      ctx.fillStyle="rgba(249,240,220,.95)";
+      ctx.strokeStyle="#8a6d4b"; ctx.lineWidth=1.2;
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(cx-wpx/2, n.y*TS-7, wpx, 15, 6); else ctx.rect(cx-wpx/2, n.y*TS-7, wpx, 15);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle="#4c3d2a"; ctx.fillText(n.name, cx, n.y*TS+1);
+    }
+  }
+  // 面向可交互目标时头顶浮现 E 提示泡
+  if(!dlg.active){
+    const targets=[ft,{x:P.x,y:P.y}];
+    let hot=null;
+    for(const tg of targets){
+      if(tg.x<0||tg.x>=W||tg.y<0||tg.y>=H) continue;
+      const nn=m.npcs.find(n=>n.x===tg.x&&n.y===tg.y&&!(n.enemy&&def.has(n.id))&&!(n.id==="xiaoyue"&&flags().xiaoyue)&&!(n.id==="girl"&&flags().girlRescued));
+      const oo=m.objects.find(o=>o.x===tg.x&&o.y===tg.y&&!(o.kind==="swordSpot"&&flags().gotTungLong));
+      if(nn||oo){ hot={x:tg.x,y:tg.y}; break; }
+    }
+    if(hot){
+      const hx=hot.x*TS+20, hy=hot.y*TS-8+Math.sin(tNow/300)*2;
+      ctx.fillStyle="rgba(255,253,244,.96)"; ctx.strokeStyle="#8a6d4b"; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.arc(hx,hy,10,0,7); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(hx-4,hy+8); ctx.lineTo(hx,hy+14); ctx.lineTo(hx+4,hy+8); ctx.closePath();
+      ctx.fillStyle="rgba(255,253,244,.96)"; ctx.fill(); ctx.stroke();
+      ctx.fillStyle="#9d3b2e"; ctx.font="bold 12px sans-serif"; ctx.fillText("E",hx,hy+1);
+    }
+  }
+  // 同行伙伴（滞后跟随 + 独立步态）
+  if(hasCompanion()){
+    const fMoving = Math.hypot(view.x-follower.x, view.y-follower.y)>0.04;
+    const fbob = fMoving ? (0.5-0.5*Math.cos(follower.dist*Math.PI*2))*1.1 : Math.sin(tNow/700+1)*.7;
+    const fFrame = Math.floor(follower.dist*2)%2===0 ? "F1" : "F2";
+    const fkey = P.dir==="up" ? (fMoving?"xiaoyueBack"+fFrame:"xiaoyueBack") : (P.dir==="left"||P.dir==="right") ? (fMoving?"xiaoyueSide"+fFrame:"xiaoyueSide") : (fMoving?"xiaoyueFront"+fFrame:"xiaoyue");
+    let fok = drawSprite(fkey, follower.x*TS+20, follower.y*TS+39, 52, fbob, P.dir==="left");
+    if(!fok && fkey!=="xiaoyue") fok = drawSprite("xiaoyue", follower.x*TS+20, follower.y*TS+39, 52, fbob, P.dir==="left");
+    if(!fok) drawPerson(follower.x*TS+20, follower.y*TS+38, {...NPC_ART.xiaoyue, bob:fbob});
+  }
+  // 玩家（平滑位置 + 步态起伏 + 朝向剑）
+  const pbob = view.moving ? (0.5-0.5*Math.cos(view.dist*Math.PI*2))*1.3 : Math.sin(tNow/700)*.6;
+  const isZhenmo = P.weapon==="zhenmo";
+  const pSet = isZhenmo ? {
+    front:IMG.heroZhenmo, frontF1:IMG.heroZhenmoFrontF1, frontF2:IMG.heroZhenmoFrontF2,
+    back:IMG.heroZhenmoBack, backF1:IMG.heroZhenmoBackF1, backF2:IMG.heroZhenmoBackF2,
+    side:IMG.heroZhenmoSide, sideF1:IMG.heroZhenmoSideF1, sideF2:IMG.heroZhenmoSideF2,
+  } : {
+    front:IMG.hero, frontF1:IMG.heroFrontF1, frontF2:IMG.heroFrontF2,
+    back:IMG.heroBack, backF1:IMG.heroBackF1, backF2:IMG.heroBackF2,
+    side:IMG.heroSide, sideF1:IMG.heroSideF1, sideF2:IMG.heroSideF2,
+  };
+  const pWalkFrame = Math.floor(view.dist*2)%2===0;
+  let pimg, pflip = false;
+  if(P.dir==="up") pimg = view.moving ? (pWalkFrame?pSet.backF1:pSet.backF2) : pSet.back;
+  else if(P.dir==="right") pimg = view.moving ? (pWalkFrame?pSet.sideF1:pSet.sideF2) : pSet.side;
+  else if(P.dir==="left"){ pimg = view.moving ? (pWalkFrame?pSet.sideF1:pSet.sideF2) : pSet.side; pflip = true; }
+  else pimg = view.moving ? (pWalkFrame?pSet.frontF1:pSet.frontF2) : pSet.front;
+  if(!imgReady(pimg)) pimg = pSet.front;
+  if(!imgReady(pimg)) pimg = IMG.hero;
+  if(imgReady(pimg)){
+    const pcx=Math.round(view.x*TS+20), pbase=Math.round(view.y*TS+39);
+    const phh=54, pww=phh*pimg.naturalWidth/pimg.naturalHeight;
+    ctx.fillStyle="rgba(30,40,25,.28)"; ctx.beginPath(); ctx.ellipse(pcx,pbase,13,4,0,0,7); ctx.fill();
+    ctx.save(); ctx.translate(pcx, Math.round(pbase-pbob));
+    if(pflip) ctx.scale(-1,1);
+    ctx.drawImage(pimg,-pww/2,-phh,pww,phh);
+    ctx.restore();
+  } else {
+    drawPerson(view.x*TS+20, view.y*TS+38, {robe:"#3e6b4f",trim:"#d9c48f",hair:"bun",sword:true,face:P.dir==="left"?"left":"right",bob:pbob});
+  }
+  // 粒子层
+  drawParticles();
+  // 主题光影（村庄暖光 / 森林幽绿 / 洞窟火把）
+  if(m.theme==="cave"){
+    const vg=ctx.createRadialGradient(400,280,180,400,280,560);
+    vg.addColorStop(0,"rgba(5,5,12,0)"); vg.addColorStop(1,"rgba(5,5,12,.5)");
+    ctx.fillStyle=vg; ctx.fillRect(0,0,W*TS,H*TS);
+    for(const n of m.npcs){
+      if(!n.enemy||def.has(n.id)) continue;
+      if(!["light1","light2","light3","guardian"].includes(n.id)) continue;
+      const gx=n.x*TS+20, gy=n.y*TS+16, fl=86+Math.sin(tNow/130+n.x*7)*10;
+      const gl=ctx.createRadialGradient(gx,gy,4,gx,gy,fl);
+      gl.addColorStop(0,"rgba(255,170,80,.34)"); gl.addColorStop(1,"rgba(255,170,80,0)");
+      ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(gx,gy,fl,0,7); ctx.fill();
+    }
+  } else if(m.theme==="forest"){
+    const vg=ctx.createRadialGradient(400,260,200,400,280,580);
+    vg.addColorStop(0,"rgba(30,60,40,0)"); vg.addColorStop(1,"rgba(18,42,30,.42)");
+    ctx.fillStyle=vg; ctx.fillRect(0,0,W*TS,H*TS);
+  } else {
+    const vg=ctx.createRadialGradient(320,190,220,400,280,600);
+    vg.addColorStop(0,"rgba(255,214,140,.10)"); vg.addColorStop(1,"rgba(70,45,20,.16)");
+    ctx.fillStyle=vg; ctx.fillRect(0,0,W*TS,H*TS);
+  }
+}
+
+/* ---------------- 平滑走位主循环 ---------------- */
+let lastFrame = performance.now(), footAcc = 0;
+function frame(now){
+  const dt = Math.min(.05, ((now-lastFrame)/1000)||0); lastFrame = now;
+  if(heldDirs.length && !dlg.active && $("battle").style.display!=="flex" && $("shop").style.display!=="flex" && $("titleScreen").style.display==="none"){
+    if(Date.now()>=stepCooldown) tryMove(currentHeldDir());
+  }
+  if(Math.abs(P.x-view.tx)>1.5 || Math.abs(P.y-view.ty)>1.5){ syncView(true); }
+  else if(P.x!==view.tx || P.y!==view.ty){ view.queue.push({x:P.x,y:P.y}); view.tx=P.x; view.ty=P.y; }
+  let remain = 0;
+  if(view.queue.length){
+    let _qx=view.x, _qy=view.y;
+    for(const _wp of view.queue){ remain += Math.hypot(_wp.x-_qx, _wp.y-_qy); _qx=_wp.x; _qy=_wp.y; }
+  }
+  const targetRamp = view.queue.length ? Math.min(1, Math.max(0.18, remain*2.2)) : 0;
+  view.speed += (targetRamp-view.speed)*Math.min(1, dt*14);
+  const _pvx=view.x, _pvy=view.y;
+  let budget = STEP_SPEED*view.speed*dt;
+  while(budget>0 && view.queue.length){
+    const _wp=view.queue[0];
+    const _dx=_wp.x-view.x, _dy=_wp.y-view.y, _d=Math.hypot(_dx,_dy);
+    if(_d<1e-4){ view.queue.shift(); continue; }
+    const _mv=Math.min(budget,_d);
+    view.x+=_dx/_d*_mv; view.y+=_dy/_d*_mv; budget-=_mv;
+    if(_mv>=_d) view.queue.shift();
+  }
+  view.moving = view.queue.length>0 && view.speed>0.04;
+  view.dist += Math.hypot(view.x-_pvx, view.y-_pvy);
+  const _dm = Math.floor(view.dist*2);
+  if(view.moving && _dm!==view.dustMark){ view.dustMark=_dm; spawnParticle(view.x*TS+20+rnd(-4,4), view.y*TS+37, rnd(-6,6), rnd(-14,-4), .45, "dust", "#d8c9a8", rnd(1.5,3)); }
+  if(hasCompanion()){
+    const fk=Math.min(1,dt*5.2);
+    const _pfx=follower.x, _pfy=follower.y;
+    follower.x+=(view.x-follower.x)*fk;
+    follower.y+=(view.y-follower.y)*fk;
+    if(Math.hypot(view.x-follower.x,view.y-follower.y)<0.03){ follower.x=view.x; follower.y=view.y; }
+    follower.dist += Math.hypot(follower.x-_pfx, follower.y-_pfy);
+  }
+  const titleEl=$("titleScreen");
+  const titleOpen = titleEl && titleEl.style.display!=="none";
+  if(!titleOpen){ spawnAmbient(dt); updateParticles(dt,now); }
+  draw();
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- 对话系统 ---------------- */
+let dlg = { queue:[], cb:null, options:null, active:false };
+function showDialog(lines, onDone, options, speaker){
+  dlg.queue = (Array.isArray(lines)?lines:[lines]).slice();
+  dlg.cb = onDone||null; dlg.options = options||null; dlg.active = true;
+  if(speaker!==undefined) dlg.speaker = speaker;
+  renderDialog();
+}
+let dlgTimer=null;
+function speakerEmoji(sp){
+  if(!sp) return "📜";
+  const rules=[["云谷","👴"],["真人","👴"],["药婆","👵"],["周婆婆","👵"],["林小月","👧"],["小月","👧"],["王婶","🧑"],["小石头","👦"],["村长","👨"],["当铺","🧔"],["店小二","🧔"],["大婶","👩"],["阿牛","🧑"],["少女","👧"],["路牌","🪧"],["发现","✨"],["掌柜","🧑‍💼"],["客栈","🛏"],["存档","💾"],["读档","📂"],["新游戏","↺"],["顿悟","✨"],["蛇窟","🐲"]];
+  for(const r of rules) if(sp.includes(r[0])) return r[1];
+  return "📜";
+}
+function speakerImg(sp){
+  if(!sp) return null;
+  const rules=[["云谷真人","assets/npc-master.png"],["林小月","assets/npc-xiaoyue.png"],["药婆","assets/npc-elder.png"],["周婆婆","assets/npc-elder.png"],["王婶","assets/npc-wangshen.png"],["陈大婶","assets/npc-auntie.png"],["店小二","assets/npc-waiter.png"],["阿牛","assets/npc-farmer.png"],["当铺","assets/npc-pawn.png"],["杂货掌柜","assets/npc-merchant.png"],["掌柜","assets/npc-merchant.png"],["村长","assets/npc-man.png"],["小石头","assets/npc-boy.png"],["少女","assets/npc-xiaoyue.png"],["路牌","assets/tiles/sign.png"],["门牌","assets/tiles/sign.png"],["客栈","assets/npc-man.png"],["发现","assets/hero-sprite.png"],["顿悟","assets/hero-sprite.png"],["镇魔小传","assets/hero-sprite.png"],["伏魔洞","assets/enemy-light.png"],["蛇窟","assets/enemy-snake.png"],["镇魔阵","assets/tiles/crystal.png"]];
+  for(const r of rules) if(sp.includes(r[0])) return r[1];
+  return null;
+}
+function stopTyping(full){
+  if(dlgTimer){ clearInterval(dlgTimer); dlgTimer=null; }
+  if(full!==undefined) $("dialogText").innerHTML=full;
+  dlg.typing=false;
+}
+function startTyping(full){
+  stopTyping();
+  const tmp=document.createElement("div"); tmp.innerHTML=full;
+  const plain=tmp.textContent||"";
+  dlg.fullText=full; dlg.typing=true;
+  const el=$("dialogText"); el.textContent="";
+  if(!plain.length){ stopTyping(full); return; }
+  let i=0;
+  dlgTimer=setInterval(()=>{ i+=2; el.textContent=plain.slice(0,i); if(i>=plain.length) stopTyping(full); },16);
+}
+function renderDialog(){
+  const box = $("dialogOptions"); box.innerHTML=""; box.style.display="none";
+  stopTyping();
+  $("dialogSpeaker").textContent = dlg.speaker||"";
+  const avEl = $("dialogAvatar"), avImg = speakerImg(dlg.speaker);
+  if(avImg) avEl.innerHTML = `<img src="${avImg}" alt="" style="width:46px;height:46px;object-fit:cover;object-position:top center;border-radius:50%">`;
+  else avEl.textContent = speakerEmoji(dlg.speaker);
+  if(dlg.queue.length){ startTyping(dlg.queue[0]); $("dialogHint").style.visibility="visible"; }
+  else if(dlg.options){
+    $("dialogText").innerHTML = dlg.lastText||"请选择：";
+    $("dialogHint").style.visibility="hidden";
+    box.style.display="flex";
+    dlg.options.forEach(op=>{
+      const b=document.createElement("button"); b.textContent=op.label;
+      b.onclick=e=>{ e.stopPropagation(); closeDialog(); if(op.fn) op.fn(); };
+      box.appendChild(b);
+    });
+  } else closeDialog();
+}
+function advanceDialog(){
+  if(!dlg.active) return;
+  if(dlg.typing){ stopTyping(dlg.fullText); return; }
+  sfx("blip");
+  if(dlg.queue.length){ dlg.lastText = dlg.queue.shift(); }
+  renderDialog();
+}
+function closeDialog(){
+  stopTyping();
+  const cb = dlg.cb;
+  dlg.active=false; dlg.queue=[]; dlg.options=null; dlg.cb=null; dlg.speaker="";
+  $("dialogText").textContent = "（按 E 与人交谈，或在亮晶晶的东西面前搜寻）";
+  $("dialogSpeaker").textContent="";
+  $("dialogOptions").style.display="none"; $("dialogOptions").innerHTML="";
+  $("dialogHint").style.visibility="hidden";
+  if(cb) cb();
+}
+$("dialog").addEventListener("click", ()=>{ if(dlg.active) advanceDialog(); });
+
+/* ---------------- 移动 ---------------- */
+let stepCooldown = 0, encounterCooldown = 0, mapTransition = false;
+function facingTile(){
+  const d = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[P.dir];
+  return { x:P.x+d[0], y:P.y+d[1] };
+}
+function tryMove(dir){
+  if(dlg.active || $("battle").style.display==="flex" || $("shop").style.display==="flex") return;
+  P.dir = dir;
+  const now = Date.now(); if(now<stepCooldown) return; stepCooldown = now+STEP_MS;
+  const d = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];
+  const nx=P.x+d[0], ny=P.y+d[1];
+  if(tileSolid(nx,ny)){ draw(); return; }
+  P.x=nx; P.y=ny; sfx("step");
+  const m = MAPS[P.map];
+  if(encounterCooldown>0) encounterCooldown--;
+  // 出口
+  const ex = m.exits.find(e=>e.x===nx&&e.y===ny);
+  if(ex){
+    if(mapTransition) return;
+    mapTransition = true;
+    const fadeEl = $("fade"); fadeEl.style.opacity = 1;
+    setTimeout(()=>{
+      P.map=ex.to; P.x=ex.tx; P.y=ex.ty; encounterCooldown=6; syncView(true);
+      showBanner(MAPS[ex.to].name);
+      log(`来到【${MAPS[ex.to].name.replace(/\s/g,"")}】。`);
+      updateHUD(); draw(); saveGame(true);
+      fadeEl.style.opacity = 0;
+      mapTransition = false;
+    }, 230);
+    return;
+  }
+  // 随机遭遇
+  if(m.grid[ny][nx]==="," && encounterCooldown<=0){
+    const pool = RANDOM_POOLS[P.map]||[];
+    if(pool.length && Math.random()<0.11){
+      encounterCooldown=6;
+      startBattle(pool[ri(0,pool.length-1)]);
+      return;
+    }
+  }
+  draw();
+}
+function showBanner(text){
+  const b=$("mapBanner"); b.textContent=text; b.style.opacity=1;
+  setTimeout(()=>b.style.opacity=0, 1300);
+}
+
+/* ---------------- 搜寻 / 交互 ---------------- */
+function interact(){
+  if(dlg.active) return;
+  const m = MAPS[P.map];
+  const f = facingTile();
+  const targets = [f, {x:P.x,y:P.y}];
+  const def = defeatedSet();
+  for(const t of targets){
+    const npc = m.npcs.find(n=>n.x===t.x&&n.y===t.y
+      && !(n.enemy&&def.has(n.id)) && !(n.id==="xiaoyue"&&flags().xiaoyue) && !(n.id==="girl"&&flags().girlRescued));
+    if(npc){ handleNPC(npc); return; }
+    const obj = m.objects.find(o=>o.x===t.x&&o.y===t.y);
+    if(obj){ handleObject(obj); return; }
+  }
+  // 面向房屋时看一眼门牌
+  if(m.grid[f.y] && m.grid[f.y][f.x]==="H"){
+    showDialog("这户人家的门紧闭着。江湖儿女，莫要强闯民宅。", null, null, "门牌");
+  }
+}
+function takeItem(id, n, silent){
+  n = n||1;
+  const it = ITEMS[id];
+  if(it.type==="weapon"||it.type==="armor"){ if(!S.owned.includes(id)) S.owned.push(id); }
+  else S.inv[id] = (S.inv[id]||0)+n;
+  if(!silent) log(`得到【${it.name}】×${n}。`);
+}
+function handleObject(o){
+  const f = flags();
+  const once = (key, lines, fn) => {
+    if(f.searched[key]){ showDialog(lines.done, null, null, o.emoji); return; }
+    f.searched[key]=true; fn && fn(); sfx("pickup"); burstAtTile(o.x,o.y,["#ffd95e","#fff3cf","#9fd07e"],13,55);
+    showDialog(lines.first, ()=>{ updateHUD(); saveGame(true); }, null, o.emoji);
+  };
+  switch(o.kind){
+    case "swordSpot":
+      if(f.gotTungLong){ showDialog("草丛里只剩风声了。",null,null,"？"); break; }
+      f.gotTungLong=true; takeItem("tungLong",1,true);
+      P.weapon="tungLong"; saveGame(true); sfx("pickup"); burstAtTile(o.x,o.y,["#ffd95e","#fff3cf","#ffb347"],20,75);
+      showDialog([
+        "🌱 你拨开西北角的草丛，脚尖踢到一个硬邦邦的物件——一把寒光闪闪的剑！",
+        "【钨龙剑】攻击 +60，已自动装备。村里老人说，这把剑在草地里躺了不知多少年了。",
+        "拿着它去见师父吧，顺便……村子里能搜的地方，你都搜过了吗？（墙角、井边、花盆，都是老规矩）",
+      ], ()=>{ updateHUD(); saveGame(true); log("⚔ 得到钨龙剑并装备。"); }, null, "发现！");
+      break;
+    case "pot":
+      once(o.id, {first: o.id==="pot1a" ? "花盆底下压着一串铜钱，约 120 文。顺手揣进怀里。" : "另一个花盆里藏着一瓶【青阴君】。",
+                  done:"花盆已经空了，泥土味倒是挺好闻。"},
+        ()=>{ if(o.id==="pot1a"){ P.money+=120; log("💰 花盆里找到 120 文。"); } else { takeItem("qingyin",1); } });
+      break;
+    case "pot2": once(o.id,{first:"花盆里躺着一枚【回神丹】。",done:"空花盆。"},()=>takeItem("huitan",1)); break;
+    case "well": case "well2":
+      once(o.id, {first: o.id==="well" ? "井边草丛里长着一株晶莹的【珠仙草】！（使用后生命上限 +30）" : "井台上放着一枚【回神丹】，大概是清凉的井风吹来的。",
+                  done:"井水清凉，暂时没什么新发现。"},
+        ()=>{ o.id==="well" ? takeItem("zhuxian",1) : takeItem("huitan",1); });
+      break;
+    case "sign": showDialog("🪧 路牌：往西是伏魔洞（灯兽出没，备好药）；往南是下山的路，去安宁村。",null,null,"路牌"); break;
+    case "crystal": once(o.id,{first:"洞壁晶簇旁蜕着一只金蝉！【金蝉蜕】：使用后身法 +2。",done:"水晶簇在黑暗里闪闪发亮。"},()=>takeItem("jincan",1)); break;
+    case "bones": once(o.id,{first:"白骨旁散落着 150 文和半块干粮……你默默替它合上了眼（并收走了钱）。",done:"愿逝者安息。"},()=>{ P.money+=150; log("💰 得到 150 文。"); }); break;
+    case "herbTree": case "herbTreeF":
+      once(o.id,{first:"你绕着树干转了一圈，在树洞里摸到了【珠仙草】！（使用后生命上限 +30）",done:"树洞里空空的，只剩松鼠的坚果壳。"},()=>takeItem("zhuxian",1));
+      break;
+    case "roots": once(o.id,{first:"腐木根系间钻出一株【金蝉蜕】，身法 +2 在向你招手。",done:"根系间只剩虫鸣。"},()=>takeItem("jincan",1)); break;
+    default: showDialog("……",null,null,"？");
+  }
+  updateHUD(); draw();
+}
+
+/* ---------------- NPC 对话与任务 ---------------- */
+function restInn(name){
+  showDialog([
+    `${name}把你领到厢房的木床边：“赶路累了吧？好好睡一觉。床头有热水，枕边有……算账的本子。”`,
+    "💤 你美美地睡了一觉——生命与真气全满了！（免费，图的就是个江湖人情味）",
+  ], ()=>{ P.hp=P.maxhp; P.mp=P.maxmp; if(hasCompanion()) P.compHp=companionStats().maxhp;
+           updateHUD(); saveGame(true); log("💤 休息完毕，状态全满。"); }, null, name);
+}
+function handleNPC(n){
+  const f = flags();
+  switch(n.id){
+    case "master": {
+      if(!f.metMaster){
+        f.metMaster = true;
+        showDialog([
+          "👴 云谷真人捻着胡子打量你：“青云啊，你的木剑可以搁下了。”",
+          "“山下云来村西北角的草丛里，躺着一柄【钨龙剑】，攻可断金。英雄的剑，从来都是自己捡的。”（要是还没捡，先去捡！）",
+          "“为师先传你一招【降魔符法】（耗真气 20，伤害高且较稳）。往西的伏魔洞里，八盏灯洞如今只剩三盏护灯兽守着——你去把灯吹灭，洞中央的护剑神便镇不住神剑了。”",
+          "“记住：西边洞口有路牌。药婆在村西卖【青阴君】，打不过就买药磨，别硬撑。”",
+        ], ()=>{
+          takeItem("huitan",2);
+          log("✨ 学会【降魔符法】（耗真气20），得到回神丹×2。");
+          updateHUD(); saveGame(true);
+        }, null, "云谷真人");
+      } else if(f.gotZhenmo && !f.reported){
+        f.reported = true; P.money += 400; takeItem("bronze",1);
+        showDialog([
+          "👴 真人看着你手中的镇魔剑，又惊又喜：“好！好！护剑神都让你拔了……这剑鞘，我都多少年没见过了。”",
+          "“这是为师年轻时穿的【青铜铠】，防御虽高，却沉——身法 -3，量力而行。另有 400 文盘缠。”",
+          "“下山的路在村南。安宁村的周婆婆近日愁容满面，你去瞧瞧。江湖.路远，莫忘林小月那丫头在村长家练剑呢。”",
+        ], ()=>{ log("👴 向师父复命，得到青铜铠与 400 文。"); updateHUD(); saveGame(true); }, null, "云谷真人");
+      } else if(f.gotZhenmo){
+        showDialog("👴 真人闭目养神：“剑法在招，剑意在心。去吧，江湖在南边等你。”",null,null,"云谷真人");
+      } else {
+        showDialog(f.gotTungLong
+          ? "👴 “钨龙剑趁手了？去西边伏魔洞。灯兽三盏，护剑神在中央——剑气不够就多练几头野兽。”"
+          : "👴 “西北角草丛，亮晶晶的那个。快去快回，为师在观里等你。”",null,null,"云谷真人");
+      }
+      break; }
+    case "medicine":
+      showDialog("👵 药婆推了推老花镜：“青阴君回血、回神丹回气、飞蝗石专治硬骨头。灵芝草嘛……年轻人，你自己掂量。”",
+        null, [{label:"💊 打开药铺", fn:()=>openShop("药婆的药铺","medicine")},
+               {label:"离开", fn:()=>{}}], "药婆");
+      break;
+    case "inn1": restInn("店小二"); break;
+    case "inn2": restInn("陈大婶"); break;
+    case "villager1":
+      showDialog(f.gotTungLong
+        ? "🧑 王婶端着水盆：“哎哟青云，你那把钨龙剑一亮，村口的狼都不敢抬头了！”"
+        : "🧑 王婶：“昨儿夜里西北角草丛直闪光，我当是萤火虫，喊你师父看，他只笑。”",null,null,"王婶");
+      break;
+    case "child1":
+      showDialog(f.gotTungLong
+        ? "👦 小石头：“青云哥哥的剑好亮！我以后也要扛一把更大的！”"
+        : "👦 小石头压低声音：“西北角！亮晶晶的！我亲眼看见的——你可别告诉别人是我说的！”",null,null,"小石头");
+      break;
+    case "grandma": {
+      if(f.snakeDead){
+        showDialog("👵 周婆婆拉着你的手老泪纵横：“我的儿啊……都回来了，都回来了。青云，你真是我们安宁村的恩人哪。”",null,null,"周婆婆");
+      } else if(!f.metGrandma){
+        f.metGrandma = true;
+        showDialog([
+          "👵 周婆婆坐在门槛上抹眼泪：“青云少侠……我女儿被瘴气林蛇窟的蛇妖掳去了，说要拿她……呜呜。”",
+          "“村长家的小月丫头，剑练得比我那儿还勤。你若肯带上她……婆婆这把老骨头，给你磕头了。”",
+          "（先去村东的村长家找林小月，再往南过瘴气林。记住：<b>身法</b>定了命中与逃跑，别穿太沉的铠）",
+        ], ()=>{ P.money+=200; log("📜 接到任务：救出周婆婆的女儿。得到 200 文酬劳。"); updateHUD(); saveGame(true); }, null, "周婆婆 · 安宁村");
+      } else {
+        showDialog("👵 “小月在村长家东边练剑。蛇窟在林子最深处……少侠多保重。”",null,null,"周婆婆");
+      }
+      break; }
+    case "chief": {
+      if(!f.xiaoyue){
+        showDialog([
+          "👨 林村长坐在院里擦汗：“小月？那丫头整日舞剑，连饭都顾不上吃。”",
+          "“她要是愿意跟你去，你可得护好她——我们林家就这一个闺女。”",
+        ], null, [{label:"👧 请林小月同行", fn:joinXiaoyue}, {label:"再想想", fn:()=>{}}], "林村长");
+      } else {
+        showDialog("👨 村长欣慰地看着你们：“合璧双剑，天下无双。去吧，一路平安。”",null,null,"林村长");
+      }
+      break; }
+    case "xiaoyue": {
+      if(!f.xiaoyue){
+        showDialog("👧 林小月挽了个剑花，剑尖轻点地面：“哼，陆青云，你终于想起我了？蛇窟那条大爬虫，我早就想去会会它！”",
+          null, [{label:"👧 结伴同行（双人合璧解锁）", fn:joinXiaoyue}, {label:"下次再说", fn:()=>{}}], "林小月");
+      }
+      break; }
+    case "shop2":
+      showDialog("🧑‍💼 掌柜的算盘一响：“青阴君、回神丹、飞蝗石、灵芝草，应有尽有。青铜铠月丝衣都在后柜，瞧好价钱。”",
+        null, [{label:"🛒 打开杂货铺", fn:()=>openShop("安宁村杂货铺","general")}, {label:"离开", fn:()=>{}}], "杂货掌柜");
+      break;
+    case "pawn": {
+      const first = !f.pawnHint; f.pawnHint = true;
+      showDialog(first
+        ? "🧔 当铺掌柜眯着眼笑：“客官当东西？实话告诉你——柜台上那株【灵芝草】，别处卖四十文，我这里……四百四十四文，童叟无欺！”（这可是传了二十年的「致富经」）"
+        : "🧔 “老规矩，老价钱。灵芝草四百四十四文一株，走过路过不要错过。”",
+        null, [{label:"🧔 当铺交易（高价回收）", fn:()=>openShop("安宁村当铺","pawn")}, {label:"离开", fn:()=>{}}], "当铺掌柜");
+      break; }
+    case "villager2":
+      showDialog("🧑 阿牛挠头：“瘴气林里野兽凶，蛇妖更凶。村里老人说，林子里有棵老树，树洞里能摸到好东西……你懂的。”",null,null,"阿牛");
+      break;
+    case "girl": {
+      showDialog("👧 铁栏后的少女拼命拍栏杆：“少侠！蛇妖就在前面，你打倒它就能救我了！小心它的万毒噬心——备好解药……不，备好青阴君！”",null,null,"被困的少女");
+      break; }
+    default:
+      if(n.enemy) startEnemyBattle(n);
+      else showDialog("……",null,null,n.name);
+  }
+  updateHUD();
+}
+function joinXiaoyue(){
+  const f = flags(); if(f.xiaoyue) return;
+  f.xiaoyue = true;
+  P.compHp = companionStats().maxhp;
+  showDialog([
+    "👧 林小月收剑入鞘，眼睛亮得像星星：“说好了——以后打架，我在前面，你补刀。咱俩的【双人合璧】，连护剑神都得让三分！”",
+    "✨ 林小月加入队伍！战斗中她会自动补刀，真气足够时可发动【双人合璧】。",
+  ], ()=>{ log("👧 林小月加入队伍！"); updateHUD(); draw(); saveGame(true); }, null, "林小月");
+}
+
+/* ---------------- 商店 ---------------- */
+let shopCtx = { kind:"medicine", mode:"buy" };
+function openShop(title, kind){
+  shopCtx = { kind, mode: kind==="pawn" ? "sell" : "buy" };
+  $("shopTitle").textContent = title;
+  renderShop();
+  $("shop").style.display = "flex";
+}
+function closeShop(){ $("shop").style.display = "none"; }
+function sellPrice(id){
+  const it = ITEMS[id];
+  if(shopCtx.kind==="pawn" && it.pawn) return it.pawn;
+  return it.sell || 10;
+}
+function renderShop(){
+  const pawn = shopCtx.kind==="pawn";
+  $("shopTabBuy").style.display = pawn ? "none" : "";
+  $("shopTabBuy").classList.toggle("on", shopCtx.mode==="buy");
+  $("shopTabSell").classList.toggle("on", shopCtx.mode==="sell");
+  $("shopMoney").textContent = `你身上的钱：${P.money} 文`;
+  const list = $("shopList"); list.innerHTML = "";
+  const addRow = (id, priceLabel, btnLabel, disabled, fn) => {
+    const it = ITEMS[id];
+    const row = document.createElement("div"); row.className="shopItem";
+    row.innerHTML = `<span>${itemIcon(id)} ${it.name} <small style="color:#8a7350">— ${it.desc}</small></span>`;
+    const b = document.createElement("button"); b.textContent = btnLabel;
+    b.disabled = !!disabled; b.onclick = fn;
+    row.appendChild(b);
+    if(priceLabel){ const s=document.createElement("span"); s.style.cssText="font-size:12.5px;color:#8a7350;margin-right:8px"; s.textContent=priceLabel; row.insertBefore(s,b); }
+    list.appendChild(row);
+  };
+  if(shopCtx.mode==="buy"){
+    (BUY_LISTS[shopCtx.kind]||BUY_LISTS.general).forEach(id=>{
+      const it = ITEMS[id]; const price = it.price||0;
+      const isEquip = it.type==="weapon"||it.type==="armor";
+      const owned = isEquip && S.owned.includes(id);
+      addRow(id, `${price} 文`, owned?"已拥有":(price<=P.money?"买":"钱不够"), owned||price>P.money, ()=>{
+        P.money -= price; takeItem(id,1); sfx("coin");
+        if(isEquip && id==="silk") log("🧣 买下月丝衣，可在背包装备。");
+        renderShop(); updateHUD(); saveGame(true);
+      });
+    });
+  } else {
+    let any = false;
+    S.owned.forEach(id=>{
+      const it=ITEMS[id]; const equipped=(P.weapon===id||P.armor===id);
+      any = true;
+      addRow(id, `${sellPrice(id)} 文`, equipped?"使用中":"卖出", equipped, ()=>{
+        S.owned = S.owned.filter(x=>x!==id); P.money += sellPrice(id);
+        renderShop(); updateHUD(); saveGame(true); log(`卖出【${it.name}】。`);
+      });
+    });
+    Object.keys(S.inv).forEach(id=>{
+      const n=S.inv[id]; if(!n) return; any=true;
+      addRow(id, `${sellPrice(id)} 文 ×${n}`, "卖出", false, ()=>{
+        const v = sellPrice(id); S.inv[id]--; P.money += v; sfx("coin");
+        if(id==="lingzhi" && shopCtx.kind==="pawn") log("🧔 掌柜笑得合不拢嘴：“四百四十四文，数好咯！”（灵芝草 222 买入、当铺 444 卖出——老味道！）");
+        else log(`卖出【${ITEMS[id].name}】，+${v} 文。`);
+        renderShop(); updateHUD(); saveGame(true);
+      });
+    });
+    if(!any) list.innerHTML = "<p style='font-size:14px;color:#8a7350'>背包空空，当铺也只能干瞪眼。</p>";
+  }
+}
+$("shopTabBuy").onclick = ()=>{ shopCtx.mode="buy"; renderShop(); };
+$("shopTabSell").onclick = ()=>{ shopCtx.mode="sell"; renderShop(); };
+$("shopClose").onclick = closeShop;
+
+/* ---------------- 战斗 ---------------- */
+let B = null;
+function expForLevel(lv){ return lv*70; }
+function gainExp(n){
+  P.exp += n;
+  while(P.exp >= P.expNext){
+    P.exp -= P.expNext; P.lv++;
+    P.expNext = expForLevel(P.lv);
+    P.maxhp += 48; P.maxmp += 14;
+    P.atkBase += 7; P.defBase += 4; P.spiBase += 3;
+    if(Math.random()<0.7) P.spdBase += 1;
+    P.hp = P.maxhp; P.mp = P.maxmp;
+    if(hasCompanion()) P.compHp = companionStats().maxhp;
+    sfx("levelup");
+    log(`🎉 升级！现在 Lv.${P.lv}，属性全面提升，生命真气已补满。`);
+  }
+}
+function startEnemyBattle(n){
+  const f = flags();
+  if(n.id==="guardian" && lightsDone()<3){
+    showDialog("🔥 洞窟中央的阵法嗡嗡作响——三盏护灯兽未灭，护剑神便刀枪不入。先去吹灭灯火！",null,null,"镇魔阵");
+    return;
+  }
+  startBattle(n.enemy, { npcId:n.id });
+}
+function startBattle(enemyId, opts){
+  opts = opts||{};
+  const base = ENEMIES[enemyId];
+  B = { id:enemyId, npcId:opts.npcId||null, e:{...base}, ehp:base.hp, turn:0, busy:false, over:false, canFlee:!base.boss };
+  if(hasCompanion() && P.compHp<=0) P.compHp = Math.floor(companionStats().maxhp*0.4);
+  $("battle").style.display="flex";
+  $("bEnemyEmoji").textContent = base.emoji;
+  const espk = ENEMY_SPRITE[enemyId], eimg = $("bEnemySprite");
+  if(espk && imgReady(IMG[espk])){
+    eimg.src = `assets/enemy-${espk}.png`;
+    eimg.style.display = "inline-block";
+    $("bEnemyEmoji").style.display = "none";
+  } else {
+    eimg.style.display = "none";
+    $("bEnemyEmoji").style.display = "";
+  }
+  $("bEnemyName").textContent = `${base.name}（Lv.${base.lv}）`;
+  $("bLog").innerHTML = "";
+  blog(`⚔ 遭遇【${base.name}】！（Lv.${base.lv}，生命 ${base.hp}）`);
+  sfx("encounter");
+  if(base.boss) blog("🔒 对方气机锁定你了，这一战只能打到底。");
+  renderBattleHUD(); renderBattleActions();
+  // 身法比拼：敌人更快时先偷袭
+  const st = getStats();
+  if(base.spd > st.spd + 6 && !B.over){
+    blog(`💨 ${base.name}身法极快，抢先出手！`);
+    B.busy = true; renderBattleActions();
+    setTimeout(()=>enemyTurn(), 650);
+  }
+}
+function blog(msg, cls){
+  const el = $("bLog");
+  const d = document.createElement("div");
+  if(cls==="bad") d.style.color="#9d3b2e"; if(cls==="good") d.style.color="#3e6b4f"; if(cls==="gold") d.style.color="#8a6d00";
+  d.textContent = msg; el.appendChild(d); el.scrollTop = el.scrollHeight;
+}
+function floatDmg(container,text,color,leftPct,topPct){
+  const s=document.createElement("span"); s.className="dmgFloat"; s.textContent=text;
+  s.style.color=color||"#ffffff";
+  s.style.left=(leftPct===undefined?50:leftPct)+"%";
+  s.style.top=(topPct===undefined?36:topPct)+"%";
+  container.appendChild(s); setTimeout(()=>s.remove(),980);
+}
+function slashFx(big){
+  const s=document.createElement("div"); s.className="slashFx";
+  s.textContent = big ? "💞" : "⚔️";
+  if(big) s.style.fontSize="86px";
+  $("bStage").appendChild(s); setTimeout(()=>s.remove(),430);
+}
+function partyLunge(i){
+  const m=$("bParty").children[i]; if(!m) return;
+  m.classList.remove("lunge"); void m.offsetWidth; m.classList.add("lunge");
+  setTimeout(()=>m.classList.remove("lunge"),340);
+}
+function partyShake(){
+  const p=$("bParty"); p.classList.remove("partyShake"); void p.offsetWidth; p.classList.add("partyShake");
+  setTimeout(()=>p.classList.remove("partyShake"),320);
+}
+function renderBattleHUD(){
+  if(!B) return;
+  const pct = clamp(B.ehp/B.e.hp*100,0,100);
+  $("bEnemyHpBar").style.width = pct+"%";
+  $("bEnemyHpText").textContent = `生命 ${Math.max(0,B.ehp)} / ${B.e.hp}`;
+  const st = getStats();
+  let html = `<div class="bMember"><img src="${P.weapon==="zhenmo"?"assets/hero-zhenmo.png":"assets/hero-sprite.png"}" alt="" style="height:38px;vertical-align:middle;border-radius:6px;background:#fdf6e3"> <b>🗡 ${P.name}</b> Lv.${P.lv}<div class="bar"><div class="hpbar" style="width:${clamp(P.hp/P.maxhp*100,0,100)}%"></div></div>
+    <div class="bar"><div class="mpbar" style="width:${clamp(P.mp/P.maxmp*100,0,100)}%"></div></div>
+    生命 ${Math.max(0,P.hp)}/${P.maxhp} · 真气 ${Math.max(0,P.mp)}/${P.maxmp}<br><small>攻 ${st.atk} 防 ${st.def} 身法 ${st.spd}</small></div>`;
+  if(hasCompanion()){
+    const c = companionStats();
+    html += `<div class="bMember"><img src="assets/npc-xiaoyue.png" alt="" style="height:38px;vertical-align:middle;border-radius:6px;background:#fdf6e3"> <b>👧 林小月</b> Lv.${c.lv}<div class="bar"><div class="hpbar" style="width:${clamp(P.compHp/c.maxhp*100,0,100)}%"></div></div>
+      生命 ${Math.max(0,P.compHp)}/${c.maxhp}<br><small>攻 ${c.atk} 身法 ${c.spd}</small></div>`;
+  }
+  $("bParty").innerHTML = html;
+}
+function hitChance(attSpd, defSpd, base){
+  return clamp((base||88) + (attSpd-defSpd)*1.4, 50, 98);
+}
+function renderBattleActions(){
+  const box = $("bActions"); box.innerHTML = "";
+  if(!B || B.over) return;
+  const st = getStats(); const dis = B.busy;
+  const add = (label, sub, disabled, fn) => {
+    const b=document.createElement("button");
+    b.innerHTML = label + (sub?`<span class="cost">${sub}</span>`:"");
+    b.disabled = dis || disabled;
+    b.onclick = fn; box.appendChild(b);
+  };
+  add("🗡 普通攻击","剑走偏锋", false, ()=>playerAttack("normal"));
+  if(flags().metMaster) add("✨ 降魔符法",`耗真气 20 · 伤 ≈${60+st.spi*7}`, P.mp<20, ()=>playerAttack("fu"));
+  if(flags().learnedJian) add("⚡ 剑气术",`耗真气 35 · 伤 ≈${120+st.spi*10}`, P.mp<35, ()=>playerAttack("jian"));
+  if(hasCompanion()) add("💞 双人合璧",`耗真气 30 · 小月助战重击`, P.mp<30||P.compHp<=0, ()=>playerAttack("combo"));
+  if((S.inv.feihuang||0)>0) add(`<img class="itemIcon" src="assets/icons/feihuang.png" alt=""> 投掷飞蝗石 ×${S.inv.feihuang}`,`固定 ${ITEMS.feihuang.dmg}+ 伤害`, false, ()=>playerAttack("throw"));
+  if((S.inv.qingyin||0)>0) add(`<img class="itemIcon" src="assets/icons/qingyin.png" alt=""> 青阴君 ×${S.inv.qingyin}`,`回复 ${ITEMS.qingyin.heal} 生命`, false, ()=>playerAttack("heal"));
+  if((S.inv.huitan||0)>0) add(`<img class="itemIcon" src="assets/icons/huitan.png" alt=""> 回神丹 ×${S.inv.huitan}`,`回复 ${ITEMS.huitan.healMp} 真气`, false, ()=>playerAttack("mp"));
+  add("🏃 逃跑", B.canFlee?`身法 ${st.spd} vs ${B.e.spd}`:"无路可退", !B.canFlee, tryFlee);
+  renderBattleHUD();
+}
+async function shakeEnemy(){
+  const sp=$("bEnemySprite");
+  const e = (sp && sp.style.display!=="none") ? sp : $("bEnemyEmoji");
+  e.classList.remove("shake"); e.style.animation=""; void e.offsetWidth;
+  e.classList.add("shake"); e.style.animation="shk .35s";
+  await sleep(180);
+  e.classList.remove("shake"); e.style.animation="";
+}
+async function playerAttack(kind){
+  if(!B||B.busy||B.over) return;
+  B.busy = true; renderBattleActions();
+  const st = getStats(); const e = B.e;
+  let hit=true, dmg=0, label="";
+  if(kind==="heal"){
+    S.inv.qingyin--; const before=P.hp; P.hp=Math.min(P.maxhp,P.hp+ITEMS.qingyin.heal);
+    sfx("heal"); floatDmg($("bParty"),"+"+(P.hp-before),"#7fd67f",24,4);
+    blog(`❤ 服下青阴君，恢复生命 ${P.hp-before}。`,"good");
+  } else if(kind==="mp"){
+    S.inv.huitan--; const before=P.mp; P.mp=Math.min(P.maxmp,P.mp+ITEMS.huitan.healMp);
+    blog(`💧 服下回神丹，恢复真气 ${P.mp-before}。`,"good");
+  } else {
+    if(kind==="fu"){ P.mp-=20; label="降魔符法"; hit = Math.random()*100 < hitChance(st.spd,e.spd,94);
+      dmg = Math.round((60+st.spi*7)*rnd(.9,1.15) - e.def*.3); }
+    else if(kind==="jian"){ P.mp-=35; label="剑气术"; hit = Math.random()*100 < hitChance(st.spd,e.spd,92);
+      dmg = Math.round((120+st.spi*10)*rnd(.9,1.18) - e.def*.35); }
+    else if(kind==="combo"){ P.mp-=30; const c=companionStats(); label="双人合璧"; hit = Math.random()*100 < 95;
+      dmg = Math.round(c.atk*2.2 + c.spi*5 + 120); }
+    else if(kind==="throw"){ S.inv.feihuang--; label="飞蝗石"; hit = Math.random()*100 < 90;
+      dmg = ITEMS.feihuang.dmg + P.lv*3; }
+    else { label="普通攻击"; hit = Math.random()*100 < hitChance(st.spd,e.spd,88);
+      dmg = Math.round(st.atk*rnd(.85,1.15) - e.def*.7); }
+    dmg = Math.max(1, dmg);
+    if(hit){ B.ehp -= dmg; shakeEnemy(); slashFx(kind==="combo"); floatDmg($("bStage"),"-"+dmg, kind==="combo"?"#ffb347":"#ffffff");
+      if(kind==="combo"){ sfx("combo"); partyLunge(0); partyLunge(1); } else { sfx(kind==="throw"?"throw":"hit"); partyLunge(0); }
+      blog(`💥 【${label}】命中，造成 ${dmg} 点伤害！`); }
+    else blog(`💨 【${label}】被躲开了！`);
+  }
+  renderBattleHUD();
+  if(B.ehp<=0){ await sleep(450); return winBattle(); }
+  // 小月补刀
+  if(hasCompanion() && P.compHp>0 && kind!=="combo" && kind!=="heal" && kind!=="mp"){
+    await sleep(380);
+    const c = companionStats();
+    if(Math.random()<0.8){
+      const d = Math.max(1, Math.round(c.atk*rnd(.85,1.2) - e.def*.5));
+      B.ehp -= d; shakeEnemy(); sfx("hit"); slashFx(false); floatDmg($("bStage"),"-"+d,"#ffd7e6",38,30); partyLunge(1);
+      blog(`👧 林小月补上一剑，造成 ${d} 点伤害！`);
+      renderBattleHUD();
+      if(B.ehp<=0){ await sleep(450); return winBattle(); }
+    } else blog("👧 林小月这剑刺空了。");
+  }
+  await sleep(420);
+  if(!B.over) enemyTurn();
+}
+async function enemyTurn(){
+  if(!B||B.over) return;
+  B.turn++;
+  const e = B.e; const st = getStats();
+  const heavy = B.turn>0 && B.turn%3===0;
+  const skillName = heavy ? e.skill : "攻击";
+  const hit = Math.random()*100 < hitChance(e.spd, st.spd, 80);
+  let targetCompanion = hasCompanion() && P.compHp>0 && Math.random()<0.3;
+  if(!hit){
+    blog(`🌀 ${e.name}的【${skillName}】落空了！`);
+  } else {
+    let raw = heavy ? e.atk*1.55 + e.spi*2 : e.atk;
+    if(targetCompanion){
+      const c = companionStats();
+      const d = Math.max(1, Math.round(raw*rnd(.9,1.1) - c.def*.6));
+      P.compHp -= d;
+      sfx("hurt"); partyShake(); floatDmg($("bParty"),"-"+d,"#ff8a75",72,4);
+      blog(`👹 ${e.name}【${skillName}】打向小月，造成 ${d} 点伤害！`,"bad");
+      if(P.compHp<=0){ P.compHp=0; blog("👧 林小月力竭退下，接下来只能靠你了！","bad"); }
+    } else {
+      const d = Math.max(1, Math.round(raw*rnd(.9,1.1) - st.def*.75));
+      P.hp -= d;
+      sfx("hurt"); partyShake(); floatDmg($("bParty"),"-"+d,"#ff8a75",24,4);
+      blog(`👹 ${e.name}【${skillName}】造成 ${d} 点伤害！（你生命 ${Math.max(0,P.hp)}）`,"bad");
+    }
+  }
+  renderBattleHUD();
+  if(P.hp<=0){ await sleep(500); return loseBattle(); }
+  B.busy=false; renderBattleActions();
+}
+async function tryFlee(){
+  if(!B||B.busy||B.over) return;
+  B.busy=true; renderBattleActions();
+  const st=getStats();
+  const chance = clamp(42 + (st.spd-B.e.spd)*2.2, 10, 90);
+  await sleep(350);
+  if(Math.random()*100<chance){
+    blog("🏃 你身法如风，成功逃出了战斗！");
+    await sleep(550); endBattle(false);
+    log("🏃 逃离了战斗。");
+  } else {
+    blog("🌀 被缠住了，逃不掉！","bad");
+    await sleep(400); enemyTurn();
+  }
+}
+function endBattle(won){
+  $("battle").style.display="none";
+  B = null; B=null;
+  updateHUD(); draw(); saveGame(true);
+}
+async function winBattle(){
+  if(!B||B.over) return;
+  B.over = true; B.busy = true; renderBattleActions();
+  const e = B.e, npcId = B.npcId;
+  blog(`🎉 击败【${e.name}】！获得经验 ${e.exp}，金钱 ${e.money} 文。`,"gold");
+  sfx("win"); floatDmg($("bStage"),"🎉 胜利！","#ffd95e",50,30);
+  $("bEnemySprite").style.display="none"; $("bEnemyEmoji").style.display=""; $("bEnemyEmoji").textContent = "💨";
+  await sleep(700);
+  $("battle").style.display="none";
+  P.money += e.money;
+  gainExp(e.exp);
+  if(npcId) markDefeated(npcId);
+  B = null;
+  updateHUD(); draw(); saveGame(true);
+  // 剧情结算
+  const f = flags();
+  if(npcId && ["light1","light2","light3"].includes(npcId)){
+    const done = lightsDone();
+    if(done<3){
+      showDialog(`🔥 灯兽倒下了，洞窟里只剩 ${3-done} 盏灯火。继续！`,null,null,"伏魔洞");
+    } else if(!f.learnedJian){
+      f.learnedJian = true;
+      showDialog([
+        "✨ 三灯皆灭的一瞬，洞窟深处剑气冲霄——你福至心灵，悟得了师门绝学【剑气术】（耗真气 35，伤 ≈"+(120+P.spiBase*10)+"）！",
+        "😈 中央阵法上的金光骤然熄灭。护剑神抬起头，死死盯着你手里的钨龙剑。",
+      ], ()=>saveGame(true), null, "顿悟");
+      log("✨ 学会【剑气术】！");
+    }
+  } else if(npcId==="guardian"){
+    f.gotZhenmo = true; takeItem("zhenmo",1); P.weapon="zhenmo";
+    showDialog([
+      "⚔ 护剑神轰然倒下，其身后的石台上，一柄古剑缓缓升起，剑身铭文流转着镇魔之光。",
+      "【镇魔剑】攻击 +120，已自动装备！回清风观向师父复命吧。",
+    ], ()=>{ updateHUD(); saveGame(true); }, null, "镇魔剑");
+    log("⚔ 得到镇魔剑并装备！");
+  } else if(npcId==="snakeBoss"){
+    f.snakeDead = true; f.girlRescued = true;
+    showDialog([
+      "🐲 瘴气蛇妖庞大的身躯轰然倒地，林间毒雾开始消散。",
+      "👧 你劈开铁栏，少女扑出来哭道：“我叫周小萱……多谢少侠！娘还在村里等着呢，你快带我回去——不，你先去回禀周婆婆，我自己能走！”",
+      "🎉【第一章 · 伏魔剑】就此完结。谢谢你玩这个小原型！后续的李府救人、石梦城、三清山……都等着我们一起扩写。",
+    ], ()=>{
+      if(hasCompanion()) P.compHp = companionStats().maxhp;
+      updateHUD(); draw(); saveGame(true);
+      log("🎉 第一章通关！安宁村的周婆婆在等你的好消息。");
+    }, null, "蛇窟");
+  } else {
+    log(`🎉 击败${e.name}，+${e.exp} 经验、+${e.money} 文。`);
+  }
+  updateHUD(); draw(); saveGame(true);
+}
+async function loseBattle(){
+  if(!B||B.over) return;
+  B.over=true;
+  blog("💫 你眼前一黑……被路过的村人拖回了客栈。","bad");
+  sfx("lose");
+  await sleep(800);
+  $("battle").style.display="none";
+  B = null;
+  const lost = Math.floor(P.money*0.1);
+  P.money -= lost;
+  P.hp = Math.floor(P.maxhp*0.5); P.mp = Math.floor(P.maxmp*0.5);
+  if(hasCompanion()) P.compHp = companionStats().maxhp;
+  P.map="village1"; P.x=9; P.y=11;
+  updateHUD(); draw(); saveGame(true);
+  showDialog(`💫 醒来时已在云来村客栈。店小二说：“少侠你伤得不轻，药钱算账上——丢了 ${lost} 文，养好伤再去吧。”（已退回云来村，生命恢复一半）`,null,null,"客栈");
+}
+
+/* ---------------- 输入 ---------------- */
+document.addEventListener("pointerdown", initAudio, {passive:true});
+document.addEventListener("keydown", initAudio);
+$("btnSound").onclick = ()=>{
+  initAudio(); muted=!muted;
+  $("btnSound").textContent = muted ? "🔇 音乐关" : "🎵 音乐开";
+  if(!muted) sfx("pickup");
+};
+const KEYDIR = { ArrowUp:"up", KeyW:"up", ArrowDown:"down", KeyS:"down", ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right" };
+document.addEventListener("keydown", e=>{
+  if($("titleScreen").style.display!=="none") return;
+  if($("shop").style.display==="flex"){ if(e.code==="Escape") closeShop(); return; }
+  if(dlg.active && (e.code==="Enter"||e.code==="KeyE"||e.code==="Space")){ e.preventDefault(); advanceDialog(); return; }
+  if(e.code==="KeyI"){ toggleBag(); return; }
+  if(e.code==="Escape"){ closeBag(); return; }
+  if(KEYDIR[e.code]){ e.preventDefault(); pressDir(KEYDIR[e.code]); tryMove(KEYDIR[e.code]); return; }
+  if(e.code==="KeyE"||e.code==="Enter"){ e.preventDefault(); interact(); }
+});
+document.addEventListener("keyup", e=>{ if(KEYDIR[e.code]) releaseDir(KEYDIR[e.code]); });
+function toggleBag(){
+  const p=$("bagPanel"); const open = p.style.display!=="block";
+  p.style.display = open?"block":"none";
+  if(open){ renderBag(); $("bagPanel").scrollIntoView({behavior:"smooth",block:"nearest"}); }
+}
+function closeBag(){ $("bagPanel").style.display="none"; }
+document.querySelectorAll("#dpad [data-dir]").forEach(b=>{
+  const dir=b.dataset.dir;
+  b.addEventListener("pointerdown", e=>{ e.preventDefault(); pressDir(dir); tryMove(dir); });
+  const rel=()=>releaseDir(dir);
+  b.addEventListener("pointerup", rel);
+  b.addEventListener("pointerleave", rel);
+  b.addEventListener("pointercancel", rel);
+  b.addEventListener("click", ()=>tryMove(dir));
+});
+$("btnInteractTouch").addEventListener("click", ()=>{ if(dlg.active) advanceDialog(); else interact(); });
+$("btnBag").onclick = toggleBag;
+$("btnSave").onclick = ()=>{ saveGame(false); showDialog("💾 已把江湖存进旧词典的存档格里。随时回来，陆青云都站在这儿。",null,null,"存档"); };
+$("btnLoad").onclick = ()=>{
+  const s = loadGameData();
+  if(!s){ showDialog("📂 存档格是空的——先去闯荡一番，再回来读档吧。",null,null,"读档"); return; }
+  applyState(s); P=S.P; syncView(true); dlg.speaker="";
+  log("📂 已读取存档。");
+  if(hasCompanion() && P.compHp<=0) P.compHp = companionStats().maxhp;
+  updateHUD(); draw(); showBanner(MAPS[P.map].name);
+  showDialog("📂 读档完成。江湖未远，接着走吧。",null,null,"读档");
+};
+$("btnNew").onclick = ()=>{
+  showDialog("↺ 真要把这本旧词典翻到第一页重来？现在的进度会被覆盖（记得先存档备份哦）。",null,
+    [{label:"✔ 从头开始", fn:()=>{ localStorage.removeItem(SAVE_KEY); applyState(defaultState()); intro(true); }},
+     {label:"手下留情，继续这本", fn:()=>{}}], "新游戏");
+};
+
+/* ---------------- 开局 ---------------- */
+function intro(restarted){
+  P = S.P; syncView(true);
+  if(hasCompanion()===false) P.compHp = 0;
+  updateHUD(); draw(); showBanner(MAPS[P.map].name);
+  showDialog([
+    "📟 二十年前的某个午后，电子词典的绿屏亮起——一行小字跳出来：",
+    "【镇魔小传】第一章 · 伏魔剑。　你扮演青年剑客<b>陆青云</b>，在云来村长大，师承清风观云谷真人。",
+    "🎮 操作：WASD / 方向键移动，E 对话搜寻，I 开背包。踩到地图边缘的箭头可以去别处；草丛里可能蹦出野兽。",
+    "🌱 第一步：去云来村<b>西北角</b>，找找亮晶晶的东西……（花盆、井边也别放过，老伏魔记的规矩了）",
+  ], ()=>{ log("📖 故事开始。先去西北角！"); saveGame(true); }, null, "镇魔小传");
+  if(restarted) log("↺ 新游戏开始。");
+}
+function hideTitle(){ $("titleScreen").style.display="none"; initAudio(); }
+function newGameFromTitle(){
+  localStorage.removeItem(SAVE_KEY);
+  applyState(defaultState()); P=S.P; syncView(true);
+  hideTitle(); intro(true);
+}
+(function init(){
+  const saved = loadGameData();
+  let hasSave = false;
+  if(saved && saved.P){
+    applyState(saved); P = S.P; hasSave = true;
+    if(hasCompanion() && P.compHp<=0) P.compHp = companionStats().maxhp;
+    log("📂 已自动读取上次存档。");
+  }
+  syncView(true);
+  updateHUD();
+  if(hasSave){
+    $("btnTitleMain").textContent = "继续冒险";
+    $("btnTitleNew").style.display = "";
+  }
+  $("btnTitleMain").onclick = ()=>{
+    hideTitle();
+    if(hasSave){
+      showBanner(MAPS[P.map].name);
+      showDialog("📟 旧词典翻到了上次那一页——存档已读取。想从头来，可点右上角「新游戏」；想接着闯荡，直接走吧！",
+        ()=>{ log("🚶 继续冒险。"); saveGame(true); }, null, "镇魔小传");
+    } else intro(false);
+  };
+  $("btnTitleNew").onclick = newGameFromTitle;
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

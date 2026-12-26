@@ -1,0 +1,15 @@
+# 系统文件
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 编辑器与工具
+.vscode/
+.idea/
+.grok/
+
+# 临时脚本与缓存（开发过程中的一次性处理/检查脚本）
+_*.py
+_*.js
+__pycache__/
+*.log
