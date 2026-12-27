@@ -65,6 +65,7 @@ JOBS = {
     "hero-back": ("hero-back.jpg", "actors/hero-back.png", 32, 40, 36, 2, 24, "ink teal gold cream skin"),
     "hero-side": ("hero-side.jpg", "actors/hero-side.png", 32, 40, 36, 2, 24, "ink teal gold cream skin"),
     "pot": ("pot.jpg", "objects/pot.png", 24, 32, 26, 2, 14, "wood fire grass dark cream"),
+    "pot-empty": ("pot-empty.jpg", "objects/pot-empty.png", 24, 32, 18, 2, 12, "wood fire dark"),
     "old-tree": ("old-tree.jpg", "objects/old-tree.png", 48, 64, 62, 1, 16, "dark forest wood stone"),
     "hollow-tree": ("hollow-tree.jpg", "objects/hollow-tree.png", 48, 64, None, 1, 16, "dark grass forest wood ink"),
     "torch": ("torch.jpg", "objects/torch.png", 24, 40, 38, 2, 14, "ink cave fire stone"),

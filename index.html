@@ -49,7 +49,7 @@
   /* ---------- 两种面板底：墨、宣纸 ---------- */
   #statusPanel,#questPanel,#logPanelWrap,#mapBanner,.titleCard{background:var(--ink-panel);color:var(--paper-100)}
   #statusPanel,#questPanel,#logPanelWrap{border:1px solid var(--line-gold);border-radius:4px}
-  #dialog,#bagCard,#shopCard{color:var(--ink-text);border:1px solid var(--ink-text-2);border-radius:4px;
+  #dialog,#bagCard,#shopCard,#setCard{color:var(--ink-text);border:1px solid var(--ink-text-2);border-radius:4px;
     background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 38%,rgba(125,90,28,.09)),var(--paper-100);
     box-shadow:inset 0 0 0 4px var(--paper-100),inset 0 0 0 5px var(--line-paper),inset 0 0 44px rgba(125,90,28,.13),var(--shadow)}
 
@@ -92,7 +92,6 @@
   .sbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:40px;padding:0 10px;
     background:var(--ink-panel);border:1px solid var(--line-gold);border-radius:3px;color:var(--paper-100);font-size:14px;white-space:nowrap}
   .sbtn:hover{background:var(--jade);border-color:var(--gold)}
-  #btnNew:hover{background:var(--cinnabar)}
   #hudQuest{order:4;flex:1 1 58%;min-width:0}
   #questPanel{display:flex;align-items:center;gap:10px;padding:6px 12px}
   #questPanel h3{flex:none;margin:0;font-size:16px;color:var(--gold)}
@@ -143,8 +142,8 @@
   .dlgPortrait.flip img{transform:scaleX(-1)}
 
   /* ---------- 战斗：上面是舞台，下面是指令栏 ---------- */
-  #battle,#shop,#bagPanel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:var(--veil)}
-  #shop,#bagPanel{z-index:60}
+  #battle,#shop,#bagPanel,#setPanel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:var(--veil)}
+  #shop,#bagPanel,#setPanel{z-index:60}
   #battle{z-index:50;flex-direction:column;align-items:stretch;overflow:hidden;background:var(--ink-900);color:var(--paper-100);animation:cutIn .5s ease-in both}
   #battle::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;z-index:20;width:10px;pointer-events:none;background:var(--paper-100);box-shadow:0 0 26px 8px var(--gold);animation:cutEdge .5s ease-in both}
   #bStage{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}
@@ -212,7 +211,7 @@
 
   /* ---------- 背包：三栏 ---------- */
   #bagCard{display:grid;grid-template-columns:252px 262px 1fr;width:min(940px,95vw);max-height:90vh;overflow:hidden;animation:panelIn .22s ease-out}
-  #bagCard h3,#shopCard h3{position:relative;margin:0 0 10px;padding-bottom:4px;font-size:22px;line-height:1.3;color:var(--cinnabar);border-bottom:1px solid var(--line-paper)}
+  #bagCard h3,#shopCard h3,#setCard h3{position:relative;margin:0 0 10px;padding-bottom:4px;font-size:22px;line-height:1.3;color:var(--cinnabar);border-bottom:1px solid var(--line-paper)}
   #bagStatsCol,#bagHeroCol{padding:20px 18px;border-right:1px solid var(--line-paper);overflow-y:auto}
   #bagHeroCol{display:flex;flex-direction:column;align-items:center;gap:10px}
   #bagHeroImg{flex:1;min-height:0;height:260px;max-width:100%;object-fit:contain}
@@ -262,6 +261,17 @@
   .qtyCtl .wide{width:auto;padding:0 12px;font-size:14px}
   .qtyCtl b{min-width:30px;text-align:center}
 
+  /* ---------- 设置 ---------- */
+  #setCard{width:min(440px,95vw);max-height:92vh;padding:20px 24px;overflow-y:auto;animation:panelIn .22s ease-out}
+  .setRow{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:56px;margin-bottom:8px;padding:8px 14px;text-align:left;
+    border:1px solid var(--ink-text-2);border-radius:3px;background:var(--paper-200);transition:background .12s}
+  .setRow:hover{background:var(--paper-100);border-color:var(--cinnabar)}
+  .setRow small{display:block;font-size:13px;color:var(--ink-text-2)}
+  .setRow i{flex:none;min-width:44px;padding:2px 0;border:1px solid var(--ink-text-2);border-radius:2px;font-style:normal;text-align:center}
+  .setRow[aria-checked=true] i{background:var(--jade);border-color:var(--jade);color:var(--paper-100)}
+  #btnNew{margin-top:20px;background:var(--paper-100);color:var(--cinnabar)}
+  #setCard .optBtn{display:block;margin:12px 0 0 auto}
+
   /* ---------- 标题：左侧墨色留白放字，右侧主视觉 ---------- */
   #titleScreen{position:fixed;inset:0;z-index:80;display:flex;align-items:center;background:var(--backdrop)}
   #titleScreen::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--veil),transparent 60%),radial-gradient(ellipse 34% 60% at 24% 46%,var(--veil),transparent),url("assets/title/keyart.webp") 80% center/cover no-repeat}
@@ -292,10 +302,11 @@
   @keyframes endIn{from{opacity:0}to{opacity:1}}
   @keyframes inkSweep{0%{transform:translateX(-101%)}42%,58%{transform:none}100%{transform:translateX(101%)}}
   @keyframes titleIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-    .dmgFloat,#bTitle{animation-duration:.95s!important} #battle::after,#bCut.on{display:none} #bBoss.on{animation-duration:.95s!important}
-  }
+  @keyframes calmFade{0%,100%{opacity:0}42%,58%{opacity:1}}
+  /* 减少动态效果：由脚本加上 .calm，默认跟随系统，设置里可以改 */
+    html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    html.calm .dmgFloat,html.calm #bTitle,html.calm #bBoss.on{animation-duration:.95s!important} html.calm #battle::after,html.calm #bCut.on{display:none}
+    html.calm #fade.sweep{transform:none;-webkit-mask:none;mask:none;animation:calmFade .56s linear!important}
 
   /* ---------- 适配 ---------- */
   @media (max-width:1024px){ #topBar .seal{display:none} }
@@ -303,7 +314,7 @@
     :root{--map-w:min(98vw,calc((100dvh - 332px)*1.42857))}
     #topBar{width:var(--map-w)}
     #topBar h1{flex-basis:96px}
-    .sbtn{width:44px;padding:0}
+    .sbtn{width:44px;height:44px;padding:0}
     .sbtn .lbl{display:none}
     #dpad{display:flex}
     #hudLog{display:none}
@@ -366,13 +377,14 @@
   @media (orientation:landscape) and (max-height:520px){
     body{flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:8px;overflow:hidden}
     footer,#dpad,#hudLog{display:none}
-    #topBar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;width:168px;height:calc(100dvh - 16px);margin:0;overflow:hidden}
-    #topBar h1{display:block;order:2;flex:none;font-size:20px}
+    #topBar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;width:168px;gap:4px;height:calc(100dvh - 16px);margin:0;overflow:hidden}
+    #topBar h1{display:block;order:2;flex:none;font-size:18px;line-height:1.1}
     #hudStatus{order:1;flex:none}
-    #statusPanel{display:block;padding:6px 10px}
+    #statusPanel{display:block;padding:4px 10px}
     #statusPanel .bar{margin:2px 0 4px}
     #hudButtons{order:3;flex:none}
-    .btnRow{flex-wrap:wrap}
+    .btnRow{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+    .btnRow .sbtn{width:auto}
     #hudQuest{order:4;flex:none}
     #questPanel{display:block}
     #questText{font-size:13px;white-space:normal;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
@@ -494,8 +506,7 @@
         <button class="sbtn" id="btnBag" title="背包 (I)"></button>
         <button class="sbtn" id="btnSave" title="手动存档（单独还原点，不会被自动存档覆盖）"></button>
         <button class="sbtn" id="btnLoad" title="读取手动存档"></button>
-        <button class="sbtn" id="btnSound"></button>
-        <button class="sbtn" id="btnNew" title="新游戏（会清空全部存档）"></button>
+        <button class="sbtn" id="btnSet" title="设置 (O)"></button>
       </div>
     </div>
 
@@ -525,7 +536,7 @@
 </div>
 
 <footer>
-  操作：<kbd>WASD</kbd>/<kbd>↑↓←→</kbd> 移动 · <kbd>E</kbd> 对话/搜寻 · <kbd>I</kbd> 背包 · <kbd>Enter</kbd> 继续对话 · 方向键踩到地图边缘箭头可前往别处<br>
+  操作：<kbd>WASD</kbd>/<kbd>↑↓←→</kbd> 移动 · <kbd>E</kbd> 对话/搜寻 · <kbd>I</kbd> 背包 · <kbd>O</kbd> 设置 · <kbd>Enter</kbd> 继续对话 · 方向键踩到地图边缘箭头可前往别处<br>
   原型致敬对象：《伏魔记》（2004 · 步步高电子词典）｜ 本作人物与地名均为原创，玩法向经典老电子词典 RPG 致敬
 </footer>
 
@@ -589,6 +600,17 @@
       <div id="shopInfo" class="itemInfo"></div>
       <div class="shopFoot"><button class="optBtn" id="shopClose">离开 (Esc)</button></div>
     </div>
+  </div>
+</div>
+
+<!-- 设置 -->
+<div id="setPanel">
+  <div id="setCard" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <h3 id="setTitle">设置</h3>
+    <button class="setRow" id="btnSound" role="switch"><span>音乐与音效</span><i></i></button>
+    <button class="setRow" id="btnCalm" role="switch"><span>减少动态效果<small>关闭震屏、闪白和横扫，画面更平稳</small></span><i></i></button>
+    <button class="setRow" id="btnNew"><span>从头开始<small>清空全部存档，会再确认一次</small></span></button>
+    <button class="optBtn" id="setClose">关闭 (Esc)</button>
   </div>
 </div>
 
@@ -666,6 +688,14 @@ function spawnAmbient(dt){
 let AC=null, bgmTimer=null, bgmIdx=0;
 let muted=false;
 try{ muted = localStorage.getItem("bamo_muted")==="1"; }catch(e){}
+/* 减少动态效果：玩家没选过就跟随系统设置，选过以后以玩家为准 */
+const calmMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+let calm = false, calmPick = null;
+try{ calmPick = localStorage.getItem("bamo_calm"); }catch(e){}
+function applyCalm(){ calm = calmPick===null ? calmMq.matches : calmPick==="1"; document.documentElement.classList.toggle("calm",calm); setSwitch("btnCalm",calm); }
+function setSwitch(id, on){ $(id).setAttribute("aria-checked",on); $(id).querySelector("i").textContent = on?"开":"关"; }
+calmMq.addEventListener("change", applyCalm);
+applyCalm();
 /* 标题画面不开 BGM；页面切到后台时暂停整个音频上下文，避免关不掉的声音残留 */
 document.addEventListener("visibilitychange", ()=>{
   if(document.hidden){ if(AC && AC.state==="running") AC.suspend(); }
@@ -1085,7 +1115,7 @@ let artPending = 0;
 for(const [dir,names] of Object.entries({
   tiles:["village-grass","village-path","village-tallgrass","forest-ground","forest-path","forest-poison","cave-floor","cave-wall"],
   buildings:["house-a","temple","inn","chief-house","cottage","cottage-wide","stall-goods","stall-pawn"],
-  objects:["firewood","laundry","lantern","bush","pine","old-tree","hollow-tree","well","sign","pot","sword-spot","torch","crystal","chest-closed","chest-open","bones","roots","mushrooms","altar","snake-cave","cage"],
+  objects:["firewood","laundry","lantern","bush","pine","old-tree","hollow-tree","well","sign","pot","pot-empty","sword-spot","torch","crystal","chest-closed","chest-open","bones","roots","mushrooms","altar","snake-cave","cage"],
   actors:["hero","hero-swords","xiaoyue","npc-master","npc-medicine","npc-grandma","npc-chief","npc-child","npc-wangshen","npc-waiter","npc-auntie","npc-farmer","npc-merchant","npc-pawn","npc-girl","enemy-light","enemy-rat","enemy-snakeling","boss-guardian","boss-snake"],
 })) for(const n of names){
   const im = new Image(); artPending++;
@@ -1252,7 +1282,7 @@ function twinkle(cx, cy, t){   // 搜寻闪光，四帧十字星
 }
 function drawObject(o, t){
   const cx=o.x*TS+12, foot=footY(o.y), done=o.kind==="swordSpot"?false:flags().searched[o.id];
-  const key = o.kind==="chest" ? (done?"chest-open":"chest-closed") : OBJ_SPRITE[o.kind];
+  const key = o.kind==="chest" ? (done?"chest-open":"chest-closed") : done&&o.kind==="pot" ? "pot-empty" : OBJ_SPRITE[o.kind];
   const im=IMG[key]; if(!imgReady(im)) return;
   if(o.solid) shadow(ctx,cx,foot,Math.min(16,im.naturalWidth*.36),3);
   blit(ctx,im,0,0,cx,foot);
@@ -1417,7 +1447,7 @@ function frame(now){
     if(Date.now()>=stepCooldown) tryMove(currentHeldDir());
   }
   if(autoWay.length || autoFinal){
-    if(dlg.active || $("battle").style.display==="flex" || $("shop").style.display==="flex" || bagOpen() || $("titleScreen").style.display!=="none"){ autoWay=[]; autoFinal=null; }
+    if(dlg.active || $("battle").style.display==="flex" || $("shop").style.display==="flex" || bagOpen() || setOpen() || $("titleScreen").style.display!=="none"){ autoWay=[]; autoFinal=null; }
     else if(Date.now()>=stepCooldown){
       if(autoWay.length){
         const wp=autoWay[0];
@@ -1575,7 +1605,7 @@ function bfsPath(sx,sy,tx,ty){
 }
 function handleCanvasTap(clientX, clientY){
   if(dlg.active){ advanceDialog(); return; }
-  if($("battle").style.display==="flex" || $("shop").style.display==="flex" || bagOpen() || $("titleScreen").style.display!=="none") return;
+  if($("battle").style.display==="flex" || $("shop").style.display==="flex" || bagOpen() || setOpen() || $("titleScreen").style.display!=="none") return;
   const cv=$("cv"), r=cv.getBoundingClientRect();
   const gx=Math.floor((clientX-r.left)/r.width*W), gy=Math.floor((clientY-r.top)/r.height*H);
   if(gx<0||gy<0||gx>=W||gy>=H) return;
@@ -1608,7 +1638,7 @@ function facingTile(){
   return { x:P.x+d[0], y:P.y+d[1] };
 }
 function tryMove(dir){
-  if(dlg.active || $("battle").style.display==="flex" || $("shop").style.display==="flex") return;
+  if(dlg.active || setOpen() || $("battle").style.display==="flex" || $("shop").style.display==="flex") return;
   P.dir = dir;
   const now = Date.now(); if(now<stepCooldown) return; stepCooldown = now+STEP_MS;
   const d = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];
@@ -1902,13 +1932,12 @@ $("bagPanel").addEventListener("click", e=>{ if(e.target===$("bagPanel")) closeB
    规则状态在 B，画面状态在 V，两边分开：特效只管演，扣血由规则层传进来的 land() 在命中那一刻执行。
    舞台按 480×270 的背景铺满裁切，坐标都是裁切后的逻辑像素；人物位置按可见宽度的比例算，竖屏也放得下。 */
 const BIMG = {};
-for(const n of ["hero","xiaoyue","altar","bg-village","bg-cave","bg-forest",...Object.keys(ENEMIES).map(k=>"enemy-"+k)]){
+for(const n of ["hero","xiaoyue","altar","bg-village","bg-cave","bg-forest","bg-altar","bg-lair",...Object.keys(ENEMIES).map(k=>"enemy-"+k)]){
   const im=new Image(); im.src=`assets/battle/${n}.png`; BIMG[n]=im;
 }
 const bCv = $("bCv"), bOut = bCv.getContext("2d");
 const stage = document.createElement("canvas"), bx = stage.getContext("2d");
 const tint = document.createElement("canvas"), tintCtx = tint.getContext("2d"); tint.width = tint.height = 128;
-const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 const BG_W = 480, BG_H = 270, GROUND = 200;
 const BLADE = { woodSword:["#fff0cc","#dcae6c","#8f5c2e"], tungLong:["#ffffff","#a9d4ec","#4a7fb0"], zhenmo:["#fffbe0","#f4cf62","#c8862a"] };
 const MOON_BLADE = ["#ffffff","#f6b3c4","#c2506e"], IRON = ["#ffffff","#c9ced2","#6c7a86"];
@@ -1918,7 +1947,7 @@ let V = null;
 function newStage(foeId, boss){
   const map=P.map, cave=map==="cave", forest=map==="forest";
   const big=boss?128:96;
-  V = { map, boss, bg:cave?"bg-cave":forest?"bg-forest":"bg-village", jobs:[], parts:[], wakes:new Set(), fast:false,
+  V = { map, boss, bg:cave?(boss?"bg-altar":"bg-cave"):forest?(boss?"bg-lair":"bg-forest"):"bg-village", jobs:[], parts:[], wakes:new Set(), fast:false,
     dim:0, dimTo:0, paper:0, paperTo:0, shakeAt:0, shakeAmp:0, last:performance.now(), amb:0, vw:BG_W, vh:BG_H, oy:0, s:1,
     hero:{img:"hero", at:.27, lift:0, dx:0, dy:0, kick:0, goal:0, pose:0, fw:96, fh:64, ax:40, tall:56, half:14, face:1, seed:0},
     moon:{img:"xiaoyue", at:.13, lift:15, dx:0, dy:0, kick:0, goal:0, pose:0, fw:96, fh:64, ax:40, tall:54, half:12, face:1, seed:.5},
@@ -1955,9 +1984,9 @@ function slide(a, to, ms, hop, trail){
   const from=a.goal; a.goal=to;
   return job(ms, k=>{ a.dx=Math.round(from+(to-from)*easeOut(k)); a.dy=-Math.round((hop||0)*Math.sin(Math.PI*k)); a.trail=trail&&k<1?Math.sign(to-from):0; });
 }
-function quake(amp){ if(calm.matches) return; V.shakeAt=performance.now(); V.shakeAmp=Math.min(4,amp); }
+function quake(amp){ if(calm) return; V.shakeAt=performance.now(); V.shakeAmp=Math.min(4,amp); }
 function struck(a, text, cls, amp){
-  if(!calm.matches) a.flashTo=performance.now()+80;
+  if(!calm) a.flashTo=performance.now()+80;
   job(220, k=>{ a.kick=Math.round(-a.face*3*(1-k)); });
   quake(amp); floatDmg(a,text,cls);
 }
@@ -2183,7 +2212,6 @@ function drawBattle(now){
   if(imgReady(bg)){ bx.drawImage(bg,-ox,-V.oy); if(qx||qy) bx.drawImage(bg,-ox+qx,-V.oy+qy); }   // 底下垫一张不动的，震屏时四边不露底
   bx.setTransform(1,0,0,1,qx,qy);
   if(V.boss&&V.map==="cave"&&imgReady(BIMG.altar)) bx.drawImage(BIMG.altar,Math.round(vw*V.foe.at)-84,GROUND-V.oy-62);
-  if(V.boss&&V.map==="forest"){ bx.fillStyle="rgba(96,58,128,.16)"; bx.fillRect(-4,-4,vw+8,vh+8); }
   if(V.dim>.01){ bx.fillStyle=`rgba(12,15,18,${V.dim.toFixed(3)})`; bx.fillRect(-4,-4,vw+8,vh+8); }
   if(V.paper>.01){ bx.fillStyle=`rgba(232,221,196,${V.paper.toFixed(3)})`; bx.fillRect(-4,-4,vw+8,vh+8); }
   const list=$("bBoss").className&&now-V.bossAt>120&&now-V.bossAt<1080?[V.hero]:[V.foe,V.hero]; if(hasCompanion()) list.push(V.moon);   // 首领立绘在场时，像素首领先让开
@@ -2505,27 +2533,34 @@ const ICONS = {
   bag:'<path d="M8 8V6a4 4 0 0 1 8 0v2"/><path d="M5 8h14l1 12H4z"/><path d="M9 13h6"/>',
   save:'<path d="M6 3h12v18l-6-4-6 4z"/><path d="M9.5 8h5"/>',
   load:'<path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2z"/><path d="M12 6v14"/>',
-  sound:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
-  mute:'<path d="M9 18V9M9 5l11-2v13"/><circle cx="6" cy="18" r="3"/><path d="M3 3l18 18"/>',
+  set:'<path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>',
   atk:'<path d="M19 4l-9 9M19 4h-4M19 4v4M7 11l6 6M9 15l-5 5"/>',
   def:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
   spd:'<path d="M4 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M5 16h6a2 2 0 1 1-2 2"/>',
   spi:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
-  fresh:'<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 3v5h-5"/>',
 };
 function setBtn(id, icon, label){
   $(id).innerHTML = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg><span class="lbl">${label}</span>`;
   $(id).setAttribute("aria-label", label);
 }
-function applySoundBtn(){
-  const b=$("btnSound"); if(!b) return;
-  setBtn("btnSound", muted?"mute":"sound", muted?"静音":"音乐");
-  b.title = muted ? "音乐：关（点击开启）" : "音乐：开（点击关闭）";
+const setOpen = () => $("setPanel").style.display==="flex";
+function openSettings(){
+  if(dlg.active || bagOpen() || $("battle").style.display==="flex" || $("shop").style.display==="flex") return;
+  $("setPanel").style.display="flex"; $("btnSound").focus({preventScroll:true});
 }
+function closeSettings(){ $("setPanel").style.display="none"; if($("setPanel").contains(document.activeElement)) document.activeElement.blur(); }
+$("btnSet").onclick = openSettings;
+$("setClose").onclick = closeSettings;
+$("setPanel").addEventListener("click", e=>{ if(e.target===$("setPanel")) closeSettings(); });
+$("btnCalm").onclick = ()=>{
+  calmPick = calm?"0":"1";
+  try{ localStorage.setItem("bamo_calm", calmPick); }catch(e){}
+  applyCalm();
+};
 $("btnSound").onclick = ()=>{
   initAudio(); muted=!muted;
   try{ localStorage.setItem("bamo_muted", muted?"1":"0"); }catch(e){}
-  applySoundBtn();
+  setSwitch("btnSound",!muted);
   if(muted){ if(AC && AC.state==="running") AC.suspend(); }
   else if(AC) AC.resume();
   if(!muted) sfx("pickup");
@@ -2535,6 +2570,12 @@ document.addEventListener("keydown", e=>{
   if($("titleScreen").style.display!=="none") return;
   if($("ending").style.display==="flex"){ if(["Enter","Space","Escape","KeyE"].includes(e.code)){ e.preventDefault(); if(!e.repeat) closeEnding(); } return; }
   if($("shop").style.display==="flex"){ if(e.code==="Escape") closeShop(); else gridKey(e,$("shopMain")); return; }
+  if(setOpen()){
+    const rows=[...$("setCard").querySelectorAll("button")], i=rows.indexOf(document.activeElement);
+    if(e.code==="Escape"||e.code==="KeyO"){ e.preventDefault(); closeSettings(); }
+    else if(e.code==="ArrowDown"||e.code==="ArrowUp"){ e.preventDefault(); rows[(i+(e.code==="ArrowDown"?1:i<0?0:-1)+rows.length)%rows.length].focus(); }
+    return;
+  }
   if(bagOpen()){ if(e.code==="KeyI"||e.code==="Escape"){ e.preventDefault(); toggleBag(); } else gridKey(e,$("bagItemsCol")); return; }
   if(dlg.active && dlg.options && !dlg.queue.length){
     const _n = dlg.options.length;
@@ -2550,6 +2591,7 @@ document.addEventListener("keydown", e=>{
   }
   if($("battle").style.display==="flex"){ battleKey(e); return; }
   if(e.code==="KeyI"){ toggleBag(); return; }
+  if(e.code==="KeyO"){ e.preventDefault(); openSettings(); return; }
   if(e.code==="Escape"){ closeBag(); return; }
   if(KEYDIR[e.code]){ e.preventDefault(); pressDir(KEYDIR[e.code]); tryMove(KEYDIR[e.code]); return; }
   if(e.code==="KeyE"||e.code==="Enter"){ e.preventDefault(); interact(); }
@@ -2557,7 +2599,7 @@ document.addEventListener("keydown", e=>{
 document.addEventListener("keyup", e=>{ if(KEYDIR[e.code]) releaseDir(KEYDIR[e.code]); });
 function bagOpen(){ return $("bagPanel").style.display==="flex"; }
 function toggleBag(){
-  if(dlg.active || $("battle").style.display==="flex" || $("shop").style.display==="flex") return;
+  if(dlg.active || setOpen() || $("battle").style.display==="flex" || $("shop").style.display==="flex") return;
   const p=$("bagPanel"); const open = !bagOpen();
   p.style.display = open?"flex":"none";
   if(open) renderBag();
@@ -2601,6 +2643,7 @@ $("btnLoad").onclick = ()=>{
   showDialog("已回到手动存档的那一刻。",null,null,"读档");
 };
 $("btnNew").onclick = ()=>{
+  closeSettings();
   showDialog("真要把这本旧词典翻到第一页重来？自动存档和手动存档都会被清空，无法恢复。",null,
     [{label:"清空并重开", fn:()=>{ clearSaveData(); applyState(defaultState()); intro(true); }},
      {label:"手下留情，继续这本", fn:()=>{}}], "新游戏");
@@ -2614,8 +2657,8 @@ $("btnNew").onclick = ()=>{
   /* 状态/目标/见闻/按钮搬进顶部标题空白区，地图不再被 HUD 遮挡 */
   const hdr=$("topBar");
   ["hudStatus","hudQuest","hudLog","hudButtons"].forEach(id=>{ const n=$(id); if(n&&hdr) hdr.appendChild(n); });
-  setBtn("btnBag","bag","背包"); setBtn("btnSave","save","存档"); setBtn("btnLoad","load","读档"); setBtn("btnNew","fresh","新开");
-  applySoundBtn();
+  setBtn("btnBag","bag","背包"); setBtn("btnSave","save","存档"); setBtn("btnLoad","load","读档"); setBtn("btnSet","set","设置");
+  setSwitch("btnSound",!muted);
   const bp=$("bagPanel"); if(bp) document.body.appendChild(bp);
   const bc=$("bagClose"); if(bc) bc.onclick=()=>closeBag();
   const sp=$("statusPanel");

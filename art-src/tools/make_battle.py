@@ -54,13 +54,14 @@ def save(rows, name):
 
 
 def background(name, gamma):
-    """gamma 小于 1 时提亮暗部，深色衣服站在洞里和林中才看得清。"""
+    """gamma 小于 1 时提亮暗部，深色衣服站在洞里和林中才看得清。
+    取色用 MAXCOVERAGE：默认的中位切分会丢掉面积小但鲜艳的颜色，火光和毒光会变灰。"""
     im = Image.open(SRC / f"{name}.jpg").convert("RGB")
     h = round(im.width * 270 / 480)
     top = (im.height - h) // 2
     im = im.crop((0, top, im.width, top + h)).resize((480, 270), Image.BOX)
     im = im.point([round(255 * (v / 255) ** gamma) for v in range(256)] * 3)
-    im.quantize(96, Image.MEDIANCUT, dither=Image.NONE).save(DEST / f"{name}.png", optimize=True)
+    im.quantize(96, Image.MAXCOVERAGE, kmeans=4, dither=Image.NONE).save(DEST / f"{name}.png", optimize=True)
     print("输出", name)
 
 
@@ -70,7 +71,7 @@ if __name__ == "__main__":
     hero = [frame("hero", p, h, "ink teal gold cream skin mist") for p, h in HERO]
     save([[blade(f, b) for f in hero] for b in BLADES], "hero.png")
     save([[frame("xiaoyue", p, h, "ink pink rouge cream skin gold stone") for p, h in MOON]], "xiaoyue.png")
-    for bg, gamma in (("bg-village", 1), ("bg-cave", .74), ("bg-forest", .7)):
+    for bg, gamma in (("bg-village", 1), ("bg-cave", .74), ("bg-forest", .7), ("bg-altar", .85), ("bg-lair", .78)):
         background(bg, gamma)
     for f in TMP.glob("*"):
         f.unlink()
