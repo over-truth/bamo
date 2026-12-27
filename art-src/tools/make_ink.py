@@ -22,6 +22,10 @@ PW, PH = 576, 768
 PORTRAITS = {
     "hero": (False, 1.0, .5, 0),
     "xiaoyue": (False, 1.2, .48, .02),
+    "hero-fierce": (False, 1.0, .5, 0),   # 表情与各自的常态同一取景，切换时人不会跳
+    "hero-smile": (False, 1.0, .5, 0),
+    "xiaoyue-pout": (False, 1.2, .48, .02),
+    "xiaoyue-smile": (False, 1.2, .48, .02),
     "master": (False, 1.18, .5, .05),
     "medicine": (True, 1.12, .52, .05),
     "grandma": (True, 1.1, .5, .08),
@@ -148,6 +152,7 @@ def title():
     if im.width > 1920:
         im = im.resize((1920, round(im.height * 1920 / im.width)), Image.LANCZOS)
     im.save(dest / "keyart.webp", quality=84, method=6)
+    Image.open(SRC / "ending-wide.jpg").convert("RGB").save(dest / "ending.webp", quality=84, method=6)
     # 网站图标：朱砂底、书法「拔」字
     from fontTools.ttLib import TTFont
     font = TTFont(OUT / "fonts" / "ma-shan-zheng.woff2")

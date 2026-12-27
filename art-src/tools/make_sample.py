@@ -82,7 +82,7 @@ def main():
             if g[y][x] == ",":
                 things.append((y * T + T, tall[((x * 5 + y * 3) % 3) * 2], (x * T, y * T)))
     for x, y, w in houses:
-        put(load("buildings/house-a.png" if w == 4 else "buildings/house-a-small.png"), (x + w / 2) * T, (y + 2) * T + 2, w * T // 2, 5)
+        put(load("buildings/house-a.png" if w == 4 else "buildings/cottage.png"), (x + w / 2) * T, (y + 2) * T + 2, w * T // 2, 5)
     put(load("objects/well.png"), 3 * T + 12, 9 * T + 26, 15)
     put(load("objects/sign.png"), 2 * T + 12, 5 * T + 24, 6, 2)
     put(load("actors/hero-front.png"), 9 * T, 9 * T + 22, 8, 3)

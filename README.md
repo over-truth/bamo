@@ -39,11 +39,11 @@
 ```
 index.html          游戏本体（页面、样式、全部逻辑与数据都在这一个文件中）
 assets/             美术素材（AI 生成 + 程序加工：抠图、切分、缩放）
-  ├─ world/         地图像素素材：tiles 地面、buildings 房屋、objects 物件、actors 人物与敌人（24×24 瓦片规格）
-  ├─ portraits/     16 张水墨立绘与头像，用于对话、背包、商店和战斗
+  ├─ world/         地图像素素材：tiles 地面、buildings 房屋、objects 物件与村庄点缀、actors 人物与敌人（24×24 瓦片规格）
+  ├─ portraits/     16 个角色的水墨立绘与头像（主角和小月各 3 个表情），用于对话、背包、商店和战斗
   ├─ items/         12 种水墨物品图标
   ├─ battle/        战斗素材：三张背景、主角与小月图条、8 种敌人
-  ├─ title/         标题主视觉与网站图标
+  ├─ title/         标题主视觉、第一章结尾插画与网站图标
   └─ fonts/         随游戏打包的字体（思源宋体、马善政楷体，SIL OFL）
 art-src/            美术源图、样张与制作脚本，不参与运行
 docs/art-spec.md    美术规范与素材清单

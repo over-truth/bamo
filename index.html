@@ -106,10 +106,12 @@
   /* ---------- 地图画面 ---------- */
   #app{flex:none;width:var(--map-w)}
   .frame{padding:5px;border:1px solid var(--line-gold);border-radius:4px;background:var(--ink-900);box-shadow:var(--shadow)}
-  #screenWrap{position:relative;aspect-ratio:480/336}
+  #screenWrap{position:relative;aspect-ratio:480/336;overflow:hidden}
   #cv{display:block;width:100%;height:100%;cursor:pointer;touch-action:none}
   #glass{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 62%,rgba(18,22,20,.2) 100%)}
-  #fade{position:absolute;inset:0;z-index:3;background:var(--backdrop);opacity:0;pointer-events:none;transition:opacity .22s}
+  #fade{position:absolute;inset:0 -16%;z-index:3;background:var(--backdrop);transform:translateX(-101%);pointer-events:none;
+    --brush-edge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' preserveAspectRatio='none'%3E%3Cpath d='M18.5%200V1%20H21.1V2%20H19.7V3%20H18.6V4%20H20.6V5%20H18.2V6%20H17.9V7%20H29.1V8%20H20.9V9%20H18.9V10%20H15.6V11%20H15.1V12%20H21.1V13%20H15.5V14%20H15.3V15%20H14.7V16%20H14.1V17%20H16.2V18%20H15.3V19%20H12.9V20%20H20.4V21%20H13.4V22%20H13.6V23%20H20.2V24%20H16.6V25%20H17.4V26%20H13.8V27%20H17.3V28%20H14.7V29%20H18.8V30%20H15.3V31%20H23.1V32%20H15.7V33%20H16.7V34%20H17.6V35%20H22.2V36%20H14.2V37%20H16.7V38%20H12.9V39%20H11.4V40%20H13.1V41%20H8.6V42%20H7.9V43%20H9.1V44%20H9.4V45%20H6V46%20H5V47%20H3.4V48%20H2.8V49%20H3.8V50%20H0.2V51%20H2.8V52%20H0V53%20H3.2V54%20H3.5V55%20H2.3V56%20H9.4V57%20H1.8V58%20H2.5V59%20H4.7V60%20H3.6V61%20H3.9V62%20H6.7V63%20H7.6V64%20H9.5V65%20H6V66%20H12.3V67%20H8.1V68%20H7.2V69%20H10.5V70%20H9.4V71%20H8.8V72%20H14.6V73%20H8.7V74%20H5.4V75%20H7V76%20H5.9V77%20H4.5V78%20H7.2V79%20H7.1V80%20H7.3V81%20H5.5V82%20H8.1V83%20H6.4V84%20H8.9V85%20H8.6V86%20H9.2V87%20H8V88%20H13V89%20H13V90%20H14.2V91%20H14.1V92%20H13.7V93%20H14.6V94%20H17.6V95%20H19.6V96%20H20V97%20H23.9V98%20H21.5V99%20H19.6V100%20H22V101%20H23V102%20H21.8V103%20H20.5V104%20H22.1V105%20H19.2V106%20H18.2V107%20H18.2V108%20H19V109%20H18.6V110%20H14.4V111%20H14.1V112%20H14V113%20H13.7V114%20H14.8V115%20H15.9V116%20H21.5V117%20H12.8V118%20H17.6V119%20H20.3V120H192.8V119H191.9V118H192.9V117H190.4V116H185.3V115H191.6V114H189.7V113H187.9V112H187.2V111H189.2V110H187.6V109H187.2V108H187.9V107H189.5V106H190.2V105H188.5V104H189.1V103H192.7V102H192.2V101H191.2V100H190.9V99H189V98H192.3V97H190V96H189.2V95H187.1V94H185.5V93H181.3V92H184V91H185.9V90H183.1V89H182.2V88H180.1V87H179.7V86H178.6V85H171V84H177.7V83H173.2V82H179.7V81H178.4V80H171.3V79H179.7V78H177.4V77H181V76H181.4V75H179.7V74H181.4V73H181.9V72H182.9V71H184.9V70H187.7V69H187.2V68H188.7V67H188.7V66H190.5V65H191.5V64H182.2V63H191V62H191.5V61H192.3V60H191.7V59H189.3V58H190.4V57H187.5V56H189.3V55H188.8V54H186.7V53H188.8V52H190.3V51H188.5V50H187.4V49H189V48H191.6V47H190.1V46H192.2V45H191.6V44H191V43H191.8V42H195V41H195.2V40H196.3V39H196.3V38H198V37H200V36H199.4V35H198.9V34H198.9V33H200V32H198.5V31H200V30H200V29H190.5V28H197.3V27H191.6V26H193.8V25H193.3V24H191.4V23H190.6V22H190.4V21H188.9V20H190.7V19H188.8V18H186.6V17H187.1V16H185.2V15H186.9V14H185.6V13H176.2V12H187.1V11H186.3V10H186.2V9H188.4V8H186.7V7H183.6V6H189.6V5H186.4V4H187.9V3H188.8V2H190.5V1H189.4V0Z'/%3E%3C/svg%3E");-webkit-mask:var(--brush-edge) 0 0/100% 100%;mask:var(--brush-edge) 0 0/100% 100%}
+  #fade.sweep{animation:inkSweep .56s ease-in-out}
   #mapBanner{position:fixed;top:23%;left:50%;z-index:40;transform:translateX(-50%);padding:8px 44px;font-family:var(--brush);font-size:32px;letter-spacing:4px;
     border:solid var(--gold);border-width:1px 0;opacity:0;pointer-events:none;transition:opacity .4s;
     background:linear-gradient(90deg,transparent,var(--ink-900) 22%,var(--ink-900) 78%,transparent)}
@@ -266,6 +268,11 @@
   .titleCard{position:relative;display:grid;grid-template-columns:auto auto;align-items:center;gap:6px 34px;margin-left:clamp(20px,9vw,150px);background:none;animation:titleIn .55s ease-out}
   .titleCard h2{grid-row:1/6;margin:0;writing-mode:vertical-rl;font-size:clamp(92px,21vh,176px);line-height:1;letter-spacing:.04em}
   .titleSeal{justify-self:start;padding:4px 12px;font-size:14px;letter-spacing:2px}
+  #ending{position:fixed;inset:0;z-index:70;display:none;align-items:center;background:linear-gradient(90deg,var(--veil),transparent 58%),url("assets/title/ending.webp") 72% center/cover no-repeat var(--backdrop);animation:endIn 1.2s ease-out}
+  .endCard{margin-left:clamp(20px,7vw,120px);color:var(--paper-100);animation:titleIn 1s .5s ease-out both}
+  .endCard h2{margin:0 0 18px;font-family:var(--brush);font-weight:400;font-size:clamp(44px,9vh,76px);line-height:1.2;color:var(--gold)}
+  .endCard p{margin:0 0 14px;font-size:16px;line-height:1.9}
+  .endCard button{min-width:180px;min-height:48px;margin-top:8px;font-size:17px}
   .titleCard p{margin:0;font-size:14px;color:var(--paper-200)}
   .titleBtns{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:14px 0 10px}
   .titleBtns button{min-width:210px;min-height:48px;padding:8px 26px;font-size:18px;letter-spacing:2px}
@@ -282,6 +289,8 @@
   @keyframes cutR{0%{transform:skewY(-3deg) translateX(100%)}28%,78%{transform:skewY(-3deg)}100%{transform:skewY(-3deg) translateX(-100%)}}
   @keyframes brushIn{0%{opacity:0;transform:translateX(-26px)}18%{opacity:1;transform:none}72%{opacity:1}100%{opacity:0;transform:translateX(14px)}}
   @keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes endIn{from{opacity:0}to{opacity:1}}
+  @keyframes inkSweep{0%{transform:translateX(-101%)}42%,58%{transform:none}100%{transform:translateX(101%)}}
   @keyframes titleIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -327,6 +336,10 @@
     #titleScreen::before{background:linear-gradient(transparent 25%,var(--backdrop) 82%),url("assets/title/keyart.webp") 79% top/auto 78% no-repeat}
     .titleCard{margin:0 0 5vh 20px;gap:4px 20px}
     .titleCard h2{font-size:84px}
+    #ending{align-items:flex-end;background:linear-gradient(transparent 32%,var(--backdrop) 51%),url("assets/title/ending.webp") 90% top/auto 52% no-repeat var(--backdrop)}
+    .endCard{margin:0 20px 5vh}
+    .endCard h2{font-size:56px}
+    .endCard p{font-size:15px;line-height:1.7}
     #bEnemyInfo{top:10px;right:10px}
     .bMember{padding:6px 10px}
     .bStat{gap:5px}
@@ -410,6 +423,8 @@
     .boss #bEnemyName{font-size:21px}
     .boss .bHpWrap{height:10px}
     .titleCard{margin-left:6vw;gap:4px 24px}
+    .endCard h2{margin-bottom:8px;font-size:38px}
+    .endCard p{margin-bottom:8px;font-size:14px;line-height:1.7}
     .titleBtns{margin:8px 0 6px}
     .titleBtns button{min-height:44px;font-size:16px}
   }
@@ -433,7 +448,7 @@
         </div>
         <div id="hudButtons"></div>
         <div id="dlgStage">
-          <div id="dlgPortraitL" class="dlgPortrait"><img src="assets/portraits/hero.webp" alt=""></div>
+          <div id="dlgPortraitL" class="dlgPortrait"><img id="dlgImgL" src="assets/portraits/hero.webp" alt=""></div>
           <div id="dlgPortraitR" class="dlgPortrait"><img id="dlgImgR" alt=""></div>
         </div>
         <div id="dialog" style="display:none">
@@ -530,6 +545,16 @@
   </div>
 </div>
 
+<!-- 第一章结局 -->
+<div id="ending">
+  <div class="endCard">
+    <h2>第一章 完</h2>
+    <p>暮色里，三个人踏着花瓣回村。<br>周婆婆站在路口，张开了双臂。</p>
+    <p>谢谢你一路走到这里！<br>后面还有李府救人、石梦城、三清山……<br>江湖路远，后会有期。</p>
+    <button class="actBtn" id="endingClose">继续江湖</button>
+  </div>
+</div>
+
 <!-- 战斗 -->
 <div id="battle">
   <div id="bStage">
@@ -539,7 +564,7 @@
       <div class="bHpWrap"><div id="bEnemyHpBar"></div></div>
     </div>
     <img id="bBoss" alt="">
-    <div id="bCut"><div><img src="assets/portraits/hero.webp" alt=""></div><div><img src="assets/portraits/xiaoyue.webp" alt=""></div></div>
+    <div id="bCut"><div><img src="assets/portraits/hero-fierce.webp" alt=""></div><div><img src="assets/portraits/xiaoyue-pout.webp" alt=""></div></div>
     <div id="bTitle"></div>
     <button id="bLogWrap" title="展开或收起战斗记录"><div id="bLog"></div><span id="bLogMore">见闻</span></button>
   </div>
@@ -772,6 +797,9 @@ const MAPS = {};
       {x:3,y:9,emoji:"井",kind:"well",id:"well1",solid:true},
       {x:2,y:5,emoji:"牌",kind:"sign",id:"signCave",solid:true},
     ],
+    houses:{ "10,1":["cottage","茅屋檐下挂着玉米和辣椒，门上了闩，主人下地去了。"], "15,1":["temple","匾额上写着「清风观」。观门虚掩，香火未断。"],
+      "11,8":["inn","「云来客栈」。楼上亮着灯，门口的灯笼随风轻晃。找店小二就能歇脚。"], "14,11":["house-a","这户人家的门紧闭着。江湖儿女，莫要强闯民宅。"] },
+    decor:[[10,7,"lantern"],[13,2,"firewood"],[5,8,"bush"],[14,5,"bush"]],
     exits:[{x:0,y:6,to:"cave",tx:18,ty:7},{x:9,y:13,to:"village2",tx:9,ty:1}],
   };
 
@@ -808,8 +836,8 @@ const MAPS = {};
       {x:4, y:4, emoji:"周",name:"周婆婆",id:"grandma"},
       {x:15,y:4, emoji:"林",name:"林村长",id:"chief"},
       {x:14,y:4, emoji:"月",name:"林小月",id:"xiaoyue"},
-      {x:10,y:8, emoji:"掌",name:"杂货掌柜",id:"shop2"},
-      {x:12,y:8, emoji:"当",name:"当铺掌柜",id:"pawn"},
+      {x:10,y:6, emoji:"掌",name:"杂货掌柜",id:"shop2"},
+      {x:4, y:6, emoji:"当",name:"当铺掌柜",id:"pawn"},
       {x:4, y:12,emoji:"陈",name:"陈大婶",id:"inn2"},
       {x:7, y:7, emoji:"阿",name:"阿牛",id:"villager2"},
     ],
@@ -818,6 +846,9 @@ const MAPS = {};
       {x:18,y:2, emoji:"陶",kind:"pot",id:"pot2",solid:true},
       {x:2, y:12,emoji:"树",kind:"herbTree",id:"herbTree2",solid:true},
     ],
+    houses:{ "2,2":["cottage-wide","周婆婆家。屋里没有点灯，只听见一声声叹气。","周婆婆家。灯又亮了，屋里传来母女俩的说笑声。"], "13,2":["chief-house","林村长家。墙边立着一根缠了草绳的练剑木桩，绳子都快磨断了。"],
+      "2,10":["inn","陈大婶的客栈。门帘半卷，里头饭菜飘香。"], "13,10":["house-a","这户人家的门紧闭着。江湖儿女，莫要强闯民宅。"] },
+    decor:[[11,5,"stall-goods",2],[5,5,"stall-pawn",2],[7,3,"lantern"],[10,8,"lantern"],[6,11,"laundry",2],[12,11,"firewood"],[11,3,"bush"],[18,9,"bush"]],
     exits:[{x:9,y:0,to:"village1",tx:9,ty:12},{x:9,y:13,to:"forest",tx:9,ty:1}],
   };
 
@@ -1053,8 +1084,8 @@ const IMG = {};   // 地图素材
 let artPending = 0;
 for(const [dir,names] of Object.entries({
   tiles:["village-grass","village-path","village-tallgrass","forest-ground","forest-path","forest-poison","cave-floor","cave-wall"],
-  buildings:["house-a","house-a-small"],
-  objects:["pine","old-tree","hollow-tree","well","sign","pot","sword-spot","torch","crystal","chest-closed","chest-open","bones","roots","mushrooms","altar","snake-cave","cage"],
+  buildings:["house-a","temple","inn","chief-house","cottage","cottage-wide","stall-goods","stall-pawn"],
+  objects:["firewood","laundry","lantern","bush","pine","old-tree","hollow-tree","well","sign","pot","sword-spot","torch","crystal","chest-closed","chest-open","bones","roots","mushrooms","altar","snake-cave","cage"],
   actors:["hero","hero-swords","xiaoyue","npc-master","npc-medicine","npc-grandma","npc-chief","npc-child","npc-wangshen","npc-waiter","npc-auntie","npc-farmer","npc-merchant","npc-pawn","npc-girl","enemy-light","enemy-rat","enemy-snakeling","boss-guardian","boss-snake"],
 })) for(const n of names){
   const im = new Image(); artPending++;
@@ -1099,10 +1130,13 @@ function npcVisible(n){
   return !(n.id==="girl" && flags().girlRescued);
 }
 function objVisible(o){ return !(o.kind==="swordSpot" && flags().gotTungLong); }
+/* 摊子和点缀 [x, y, 图, 占几格宽]，都挡路，不能互动 */
+const decorAt = (m,x,y) => (m.decor||[]).find(d=>d[1]===y&&x>=d[0]&&x<d[0]+(d[3]||1));
+const houseAt = (m,x,y) => { const c=houseClusters(m).find(c=>x>=c.x0&&x<=c.x1&&y>=c.y0&&y<=c.y1); return c&&m.houses[c.x0+","+c.y0]; };
 function tileSolid(x,y){
   const m = MAPS[P.map]; if(x<0||x>=W||y<0||y>=H) return true;
   const c = m.grid[y][x];
-  if(c==="#"||c==="H"||c==="~") return true;
+  if(c==="#"||c==="H"||c==="~"||decorAt(m,x,y)) return true;
   return m.npcs.some(n=>n.x===x&&n.y===y&&npcVisible(n)) || m.objects.some(o=>o.x===x&&o.y===y&&o.solid);
 }
 
@@ -1161,7 +1195,12 @@ function sceneOf(id){
   for(const cl of houseClusters(m)){
     const w=cl.x1-cl.x0+1, cx=(cl.x0+w/2)*TS, foot=(cl.y1+1)*TS;
     shadow(g,cx,foot,w*TS/2,5);
-    props.push({y:foot-1, draw:()=>blit(ctx,IMG[w>=4?"house-a":"house-a-small"],0,0,cx,foot)});
+    props.push({y:foot-1, draw:()=>blit(ctx,IMG[m.houses[cl.x0+","+cl.y0][0]],0,0,cx,foot)});
+  }
+  for(const [x,y,name,n] of m.decor||[]){
+    const cx=(x+(n||1)/2)*TS, foot=footY(y), stall=name.startsWith("stall");
+    shadow(g,cx,foot,name==="lantern"?6:stall?26:n?20:12,stall?4:3);
+    props.push({y:foot, draw:()=>blit(ctx,IMG[name],0,0,cx,foot)});
   }
   if(cave){
     blit(g,IMG.altar,0,0,10*TS+12,8*TS+10);
@@ -1435,7 +1474,7 @@ function frame(now){
 let dlg = { queue:[], cb:null, options:null, active:false };
 function showDialog(lines, onDone, options, speaker){
   dlg.queue = (Array.isArray(lines)?lines:[lines]).slice();
-  dlg.cb = onDone||null; dlg.options = options||null; dlg.active = true; dlg.optSel = 0;
+  dlg.cb = onDone||null; dlg.options = options||null; dlg.active = true; dlg.optSel = 0; dlg.face = {};
   if(speaker!==undefined) dlg.speaker = speaker;
   $("dialog").style.display = "flex";
   renderDialog();
@@ -1444,8 +1483,10 @@ let dlgTimer=null;
 /* 说话人对应的立绘。旁白、发现物品和系统提示没有立绘 */
 const PORTRAITS = [["云谷真人","master"],["林小月","xiaoyue"],["药婆","medicine"],["周婆婆","grandma"],["王婶","wangshen"],["陈大婶","auntie"],["店小二","waiter"],["客栈","waiter"],
   ["阿牛","farmer"],["当铺","pawn"],["掌柜","merchant"],["村长","chief"],["小石头","child"],["少女","girl"],["镇魔阵","guardian"]];
+/* 对话行开头可写 @hero-smile,xiaoyue-pout| 换表情，管到这段对话结束 */
+const FACES = ["hero-fierce","hero-smile","xiaoyue-pout","xiaoyue-smile"];
 const portraitOf = sp => (PORTRAITS.find(r=>(sp||"").includes(r[0]))||[])[1];
-window.addEventListener("load", ()=>{ for(const [,k] of [...PORTRAITS,["","snake"]]) new Image().src=`assets/portraits/${k}.webp`; });
+window.addEventListener("load", ()=>{ for(const k of [...PORTRAITS.map(r=>r[1]),"snake",...FACES]) new Image().src=`assets/portraits/${k}.webp`; new Image().src="assets/title/ending.webp"; });
 function stopTyping(full){
   if(dlgTimer){ clearInterval(dlgTimer); dlgTimer=null; }
   if(full!==undefined) $("dialogText").innerHTML=full;
@@ -1465,10 +1506,12 @@ function renderDialog(){
   const box = $("dialogOptions"); box.innerHTML=""; box.style.display="none";
   stopTyping();
   $("dialogSpeaker").textContent = dlg.speaker||"";
+  const mood=/^@([\w,-]+)\|/.exec(dlg.queue[0]||"");
+  if(mood){ dlg.queue[0]=dlg.queue[0].slice(mood[0].length); for(const k of mood[1].split(",")) dlg.face[k.split("-")[0]]=k; }
   const who=portraitOf(dlg.speaker), choosing=!dlg.queue.length&&!!dlg.options;
   $("dlgStage").style.display = who?"block":"none";
   if(who){
-    const src=`assets/portraits/${who}.webp`; if($("dlgImgR").getAttribute("src")!==src) $("dlgImgR").src=src;
+    for(const [id,k] of [["dlgImgL","hero"],["dlgImgR",who]]){ const src=`assets/portraits/${dlg.face[k]||k}.webp`; if($(id).getAttribute("src")!==src) $(id).src=src; }
     $("dlgPortraitR").classList.toggle("flip", who==="xiaoyue");   // 小月的立绘朝右，站到右边要转过来
     $("dlgPortraitL").classList.toggle("dlgDim", !choosing);       // 轮到选择时，亮的是主角
     $("dlgPortraitR").classList.toggle("dlgDim", choosing);
@@ -1579,15 +1622,14 @@ function tryMove(dir){
   if(ex){
     if(mapTransition) return;
     mapTransition = true;
-    const fadeEl = $("fade"); fadeEl.style.opacity = 1;
+    const fadeEl = $("fade"); fadeEl.classList.add("sweep"); fadeEl.onanimationend = ()=>fadeEl.classList.remove("sweep");
     setTimeout(()=>{
       P.map=ex.to; P.x=ex.tx; P.y=ex.ty; encounterCooldown=6; syncView(true);
       showBanner(MAPS[ex.to].name);
       log(`来到【${MAPS[ex.to].name.replace(/\s/g,"")}】。`);
       updateHUD(); draw(); saveGame(true);
-      fadeEl.style.opacity = 0;
       mapTransition = false;
-    }, 230);
+    }, 270);
     return;
   }
   // 随机遭遇
@@ -1620,7 +1662,7 @@ function interact(){
   }
   // 面向房屋时看一眼门牌
   if(m.grid[f.y] && m.grid[f.y][f.x]==="H"){
-    showDialog("这户人家的门紧闭着。江湖儿女，莫要强闯民宅。", null, null, "门牌");
+    const h=houseAt(m,f.x,f.y); showDialog(flags().snakeDead&&h[2]||h[1], null, null, "门牌");
   }
 }
 function takeItem(id, n, silent){
@@ -1690,7 +1732,7 @@ function handleNPC(n){
           "云谷真人捻着胡子打量你：“青云啊，你的木剑可以搁下了。”",
           "“山下云来村西北角的草丛里，躺着一柄【钨龙剑】，攻可断金。英雄的剑，从来都是自己捡的。”（要是还没捡，先去捡！）",
           "“为师先传你一招【降魔符法】（耗真气 20，伤害高且较稳）。往西的伏魔洞里，八盏灯洞如今只剩三盏护灯兽守着——你去把灯吹灭，洞中央的护剑神便镇不住神剑了。”",
-          "“记住：西边洞口有路牌。药婆在村西卖【青阴君】，打不过就买药磨，别硬撑。”",
+          "@hero-smile|“记住：西边洞口有路牌。药婆在村西卖【青阴君】，打不过就买药磨，别硬撑。”",
         ], ()=>{
           takeItem("huitan",2);
           log("学会【降魔符法】（耗真气20），得到回神丹×2。");
@@ -1700,11 +1742,11 @@ function handleNPC(n){
         f.reported = true; P.money += 400; takeItem("bronze",1);
         showDialog([
           "真人看着你手中的镇魔剑，又惊又喜：“好！好！护剑神都让你拔了……这剑鞘，我都多少年没见过了。”",
-          "“这是为师年轻时穿的【青铜铠】，防御虽高，却沉——身法 -3，量力而行。另有 400 文盘缠。”",
+          "@hero-smile|“这是为师年轻时穿的【青铜铠】，防御虽高，却沉——身法 -3，量力而行。另有 400 文盘缠。”",
           "“下山的路在村南。安宁村的周婆婆近日愁容满面，你去瞧瞧。江湖路远，莫忘林小月那丫头在村长家练剑呢。”",
         ], ()=>{ log("向师父复命，得到青铜铠与 400 文。"); updateHUD(); saveGame(true); }, null, "云谷真人");
       } else if(f.gotZhenmo){
-        showDialog("真人闭目养神：“剑法在招，剑意在心。去吧，江湖在南边等你。”",null,null,"云谷真人");
+        showDialog("@hero-smile|真人闭目养神：“剑法在招，剑意在心。去吧，江湖在南边等你。”",null,null,"云谷真人");
       } else {
         showDialog(f.gotTungLong
           ? "“钨龙剑趁手了？去西边伏魔洞。灯兽三盏，护剑神在中央——剑气不够就多练几头野兽。”"
@@ -1720,21 +1762,21 @@ function handleNPC(n){
     case "inn2": restInn("陈大婶"); break;
     case "villager1":
       showDialog(f.gotTungLong
-        ? "王婶端着水盆：“哎哟青云，你那把钨龙剑一亮，村口的狼都不敢抬头了！”"
+        ? "@hero-smile|王婶端着水盆：“哎哟青云，你那把钨龙剑一亮，村口的狼都不敢抬头了！”"
         : "王婶：“昨儿夜里西北角草丛直闪光，我当是萤火虫，喊你师父看，他只笑。”",null,null,"王婶");
       break;
     case "child1":
       showDialog(f.gotTungLong
-        ? "小石头：“青云哥哥的剑好亮！我以后也要扛一把更大的！”"
+        ? "@hero-smile|小石头：“青云哥哥的剑好亮！我以后也要扛一把更大的！”"
         : "小石头压低声音：“西北角！亮晶晶的！我亲眼看见的——你可别告诉别人是我说的！”",null,null,"小石头");
       break;
     case "grandma": {
       if(f.snakeDead){
-        showDialog("周婆婆拉着你的手老泪纵横：“我的儿啊……都回来了，都回来了。青云，你真是我们安宁村的恩人哪。”",null,null,"周婆婆");
+        showDialog("@hero-smile|周婆婆拉着你的手老泪纵横：“我的儿啊……都回来了，都回来了。青云，你真是我们安宁村的恩人哪。”",null,null,"周婆婆");
       } else if(!f.metGrandma){
         f.metGrandma = true;
         showDialog([
-          "周婆婆坐在门槛上抹眼泪：“青云少侠……我女儿被瘴气林蛇窟的蛇妖掳去了，说要拿她……呜呜。”",
+          "@hero-fierce|周婆婆坐在门槛上抹眼泪：“青云少侠……我女儿被瘴气林蛇窟的蛇妖掳去了，说要拿她……呜呜。”",
           "“村长家的小月丫头，剑练得比我那儿还勤。你若肯带上她……婆婆这把老骨头，给你磕头了。”",
           "（先去村东的村长家找林小月，再往南过瘴气林。记住：<b>身法</b>定了命中与逃跑，别穿太沉的铠）",
         ], ()=>{ P.money+=200; log("接到任务：救出周婆婆的女儿。得到 200 文酬劳。"); updateHUD(); saveGame(true); }, null, "周婆婆 · 安宁村");
@@ -1749,12 +1791,12 @@ function handleNPC(n){
           "“她要是愿意跟你去，你可得护好她——我们林家就这一个闺女。”",
         ], null, [{label:"请林小月同行", fn:joinXiaoyue}, {label:"再想想", fn:()=>{}}], "林村长");
       } else {
-        showDialog("村长欣慰地看着你们：“合璧双剑，天下无双。去吧，一路平安。”",null,null,"林村长");
+        showDialog("@hero-smile|村长欣慰地看着你们：“合璧双剑，天下无双。去吧，一路平安。”",null,null,"林村长");
       }
       break; }
     case "xiaoyue": {
       if(!f.xiaoyue){
-        showDialog("林小月挽了个剑花，剑尖轻点地面：“哼，陆青云，你终于想起我了？蛇窟那条大爬虫，我早就想去会会它！”",
+        showDialog("@xiaoyue-pout|林小月挽了个剑花，剑尖轻点地面：“哼，陆青云，你终于想起我了？蛇窟那条大爬虫，我早就想去会会它！”",
           null, [{label:"结伴同行（双人合璧解锁）", fn:joinXiaoyue}, {label:"下次再说", fn:()=>{}}], "林小月");
       }
       break; }
@@ -1773,7 +1815,7 @@ function handleNPC(n){
       showDialog("阿牛挠头：“瘴气林里野兽凶，蛇妖更凶。村里老人说，林子里有棵老树，树洞里能摸到好东西……你懂的。”",null,null,"阿牛");
       break;
     case "girl": {
-      showDialog("铁栏后的少女拼命拍栏杆：“少侠！蛇妖就在前面，你打倒它就能救我了！小心它的万毒噬心——备好解药……不，备好青阴君！”",null,null,"被困的少女");
+      showDialog("@hero-fierce|铁栏后的少女拼命拍栏杆：“少侠！蛇妖就在前面，你打倒它就能救我了！小心它的万毒噬心——备好解药……不，备好青阴君！”",null,null,"被困的少女");
       break; }
     default:
       if(n.enemy) startEnemyBattle(n);
@@ -1786,7 +1828,7 @@ function joinXiaoyue(){
   f.xiaoyue = true;
   P.compHp = companionStats().maxhp;
   showDialog([
-    "林小月收剑入鞘，眼睛亮得像星星：“说好了——以后打架，我在前面，你补刀。咱俩的【双人合璧】，连护剑神都得让三分！”",
+    "@xiaoyue-smile,hero-smile|林小月收剑入鞘，眼睛亮得像星星：“说好了——以后打架，我在前面，你补刀。咱俩的【双人合璧】，连护剑神都得让三分！”",
     "林小月加入队伍！战斗中她会自动补刀，真气足够时可发动【双人合璧】。",
   ], ()=>{ log("林小月加入队伍！"); updateHUD(); draw(); saveGame(true); }, null, "林小月");
 }
@@ -2186,7 +2228,7 @@ function gainExp(n){
 function startEnemyBattle(n){
   const f = flags();
   if(n.id==="guardian" && lightsDone()<3){
-    showDialog("洞窟中央的阵法嗡嗡作响——三盏护灯兽未灭，护剑神便刀枪不入。先去吹灭灯火！",null,null,"镇魔阵");
+    showDialog("@hero-fierce|洞窟中央的阵法嗡嗡作响——三盏护灯兽未灭，护剑神便刀枪不入。先去吹灭灯火！",null,null,"镇魔阵");
     return;
   }
   startBattle(n.enemy, { npcId:n.id });
@@ -2424,8 +2466,9 @@ async function winBattle(){
     showDialog([
       "瘴气蛇妖庞大的身躯轰然倒地，林间毒雾开始消散。",
       "你劈开铁栏，少女扑出来哭道：“我叫周小萱……多谢少侠！娘还在村里等着呢，你快带我回去——不，你先去回禀周婆婆，我自己能走！”",
-      "【第一章 · 伏魔剑】就此完结。谢谢你一路走到这里！后面还有李府救人、石梦城、三清山……江湖路远，来日再会。",
+      ...(hasCompanion() ? [] : ["【第一章 · 伏魔剑】就此完结。谢谢你一路走到这里！后面还有李府救人、石梦城、三清山……江湖路远，来日再会。"]),
     ], ()=>{
+      if(hasCompanion()) showEnding();   // 插画里有小月，没带她来就只用文字收尾
       if(hasCompanion()) P.compHp = companionStats().maxhp;
       updateHUD(); draw(); saveGame(true);
       log("第一章通关！安宁村的周婆婆在等你的好消息。");
@@ -2435,6 +2478,9 @@ async function winBattle(){
   }
   updateHUD(); draw(); saveGame(true);
 }
+function showEnding(){ $("ending").style.display="flex"; $("endingClose").focus({preventScroll:true}); }
+function closeEnding(){ $("ending").style.display="none"; draw(); }
+$("endingClose").onclick = closeEnding;
 async function loseBattle(){
   if(!B||B.over) return;
   B.over=true; V.fast=false; V.hero.pose=3; V.dimTo=.72; renderBattleActions();
@@ -2487,6 +2533,7 @@ $("btnSound").onclick = ()=>{
 const KEYDIR = { ArrowUp:"up", KeyW:"up", ArrowDown:"down", KeyS:"down", ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right" };
 document.addEventListener("keydown", e=>{
   if($("titleScreen").style.display!=="none") return;
+  if($("ending").style.display==="flex"){ if(["Enter","Space","Escape","KeyE"].includes(e.code)){ e.preventDefault(); if(!e.repeat) closeEnding(); } return; }
   if($("shop").style.display==="flex"){ if(e.code==="Escape") closeShop(); else gridKey(e,$("shopMain")); return; }
   if(bagOpen()){ if(e.code==="KeyI"||e.code==="Escape"){ e.preventDefault(); toggleBag(); } else gridKey(e,$("bagItemsCol")); return; }
   if(dlg.active && dlg.options && !dlg.queue.length){
