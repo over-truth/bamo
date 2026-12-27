@@ -147,9 +147,9 @@
   /* ===== v3 混合式改版：逸剑 HUD + 太吾双立绘对话 + DQ3 战斗命令窗 + 逸剑三栏背包 ===== */
   #app{display:block;max-width:1080px}
   aside{display:none}
-  #cv{image-rendering:pixelated}
+  #cv{image-rendering:pixelated;cursor:pointer;touch-action:none}
   #screenWrap{line-height:0}
-  #hudLeft{position:absolute;top:10px;left:10px;width:254px;display:flex;flex-direction:column;gap:8px;z-index:5;line-height:1.5;transition:opacity .3s}
+  #hudLeft{position:absolute;top:10px;left:10px;width:254px;display:flex;flex-direction:column;gap:8px;z-index:5;line-height:1.5;transition:opacity .3s;pointer-events:none}
   #hudButtons{position:absolute;top:10px;right:10px;z-index:5;line-height:1.5}
   #hudStatus .panel,#hudQuest .panel,#hudLog .panel{background:rgba(16,22,16,.82);border:1.5px solid rgba(217,196,143,.55);border-radius:10px;color:#f0e6cf;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
   #hudLeft .panel h3{margin:0 0 6px;font-size:13px;letter-spacing:3px;color:#d9c48f;border-bottom:1px solid rgba(217,196,143,.35);padding-bottom:5px}
@@ -396,13 +396,14 @@ const STEP_SPEED = 1000/STEP_MS;
 let view = { x:9, y:11, fx:9, fy:11, tx:9, ty:11, t:1, moving:false, bob:0, dusted:false, dist:0, queue:[], speed:0, dustMark:0 };
 let follower = { x:9, y:11, dist:0 };
 const heldDirs = [];
-function pressDir(dir){ if(!heldDirs.includes(dir)) heldDirs.push(dir); }
+let autoWay = [], autoFinal = null, clickMark = null;
+function pressDir(dir){ autoWay.length=0; autoFinal=null; if(!heldDirs.includes(dir)) heldDirs.push(dir); }
 function releaseDir(dir){ const i=heldDirs.indexOf(dir); if(i>=0) heldDirs.splice(i,1); }
 function currentHeldDir(){ return heldDirs[heldDirs.length-1]; }
 window.addEventListener("blur", ()=>{ heldDirs.length=0; });
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) heldDirs.length=0; });
 function syncView(instant){
-  if(instant){ view.x=view.fx=view.tx=P.x; view.y=view.fy=view.ty=P.y; view.t=1; view.moving=false; view.dusted=false; view.queue.length=0; view.speed=0; view.dustMark=Math.floor(view.dist*2); follower.x=P.x; follower.y=P.y; }
+  if(instant){ view.x=view.fx=view.tx=P.x; view.y=view.fy=view.ty=P.y; view.t=1; view.moving=false; view.dusted=false; view.queue.length=0; view.speed=0; view.dustMark=Math.floor(view.dist*2); autoWay.length=0; autoFinal=null; follower.x=P.x; follower.y=P.y; }
 }
 const particles = [];
 function spawnParticle(x,y,vx,vy,life,type,color,size){
@@ -1343,6 +1344,19 @@ function draw(){
   } else {
     drawPerson(view.x*TS+20, view.y*TS+38, {robe:"#3e6b4f",trim:"#d9c48f",hair:"bun",sword:true,face:P.dir==="left"?"left":"right",bob:pbob});
   }
+  // 点击落点标记（金色准星扩散后消失）
+  if(clickMark){
+    const age=performance.now()-clickMark.t;
+    if(age<650){
+      const a=1-age/650, cx=clickMark.x*TS+20, cy=clickMark.y*TS+20, rr=6+age/650*11;
+      ctx.save(); ctx.globalAlpha=a*.9; ctx.strokeStyle="#ffd95e"; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.arc(cx,cy,rr,0,7); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx-rr-6,cy); ctx.lineTo(cx-rr+3,cy); ctx.moveTo(cx+rr+6,cy); ctx.lineTo(cx+rr-3,cy);
+      ctx.moveTo(cx,cy-rr-6); ctx.lineTo(cx,cy-rr+3); ctx.moveTo(cx,cy+rr+6); ctx.lineTo(cx,cy+rr-3);
+      ctx.stroke(); ctx.restore();
+    } else clickMark=null;
+  }
   // 粒子层
   drawParticles();
   // 主题光影（村庄暖光 / 森林幽绿 / 洞窟火把）
@@ -1376,6 +1390,22 @@ function frame(now){
   { const _nw = P.x<7 && P.y<6; if(_nw!==view._hudFade){ view._hudFade=_nw; const _hl=$("hudLeft"); if(_hl) _hl.style.opacity=_nw?"0.22":"1"; } }
   if(heldDirs.length && !dlg.active && $("battle").style.display!=="flex" && $("shop").style.display!=="flex" && $("titleScreen").style.display==="none"){
     if(Date.now()>=stepCooldown) tryMove(currentHeldDir());
+  }
+  if(autoWay.length || autoFinal){
+    if(dlg.active || $("battle").style.display==="flex" || $("shop").style.display==="flex" || bagOpen() || $("titleScreen").style.display!=="none"){ autoWay=[]; autoFinal=null; }
+    else if(Date.now()>=stepCooldown){
+      if(autoWay.length){
+        const wp=autoWay[0];
+        if(P.x===wp.x&&P.y===wp.y) autoWay.shift();
+        else if(Math.abs(wp.x-P.x)+Math.abs(wp.y-P.y)>1){ autoWay=[]; autoFinal=null; }
+        else tryMove(wp.x>P.x?"right":wp.x<P.x?"left":wp.y>P.y?"down":"up");
+      }
+      if(autoFinal && !autoWay.length){
+        const f=autoFinal; autoFinal=null;
+        if(Math.abs(f.x-P.x)+Math.abs(f.y-P.y)===1) P.dir = f.x>P.x?"right":f.x<P.x?"left":f.y>P.y?"down":"up";
+        interact(); draw();
+      }
+    }
   }
   if(Math.abs(P.x-view.tx)>1.5 || Math.abs(P.y-view.ty)>1.5){ syncView(true); }
   else if(P.x!==view.tx || P.y!==view.ty){ view.queue.push({x:P.x,y:P.y}); view.tx=P.x; view.ty=P.y; }
@@ -1504,6 +1534,54 @@ function closeDialog(){
   if(cb) cb();
 }
 $("dialog").addEventListener("click", ()=>{ if(dlg.active) advanceDialog(); });
+
+/* ---------------- 点击移动（鼠标 / 触摸寻路） ---------------- */
+function bfsPath(sx,sy,tx,ty){
+  if(sx===tx&&sy===ty) return [];
+  const prev=new Map(), seen=new Set([sx+sy*W]), q=[[sx,sy]];
+  const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+  while(q.length){
+    const [x,y]=q.shift();
+    for(const [dx,dy] of DIRS){
+      const nx=x+dx, ny=y+dy, k=nx+ny*W;
+      if(nx<0||ny<0||nx>=W||ny>=H||seen.has(k)||tileSolid(nx,ny)) continue;
+      seen.add(k); prev.set(k,[x,y]);
+      if(nx===tx&&ny===ty){
+        const path=[]; let cur=[tx,ty];
+        while(!(cur[0]===sx&&cur[1]===sy)){ path.unshift({x:cur[0],y:cur[1]}); cur=prev.get(cur[0]+cur[1]*W); }
+        return path;
+      }
+      q.push([nx,ny]);
+    }
+  }
+  return null;
+}
+function handleCanvasTap(clientX, clientY){
+  if(dlg.active || $("battle").style.display==="flex" || $("shop").style.display==="flex" || bagOpen() || $("titleScreen").style.display!=="none") return;
+  const cv=$("cv"), r=cv.getBoundingClientRect();
+  const gx=Math.floor((clientX-r.left)/r.width*W), gy=Math.floor((clientY-r.top)/r.height*H);
+  if(gx<0||gy<0||gx>=W||gy>=H) return;
+  clickMark={x:gx,y:gy,t:performance.now()};
+  const m=MAPS[P.map], def=defeatedSet();
+  const npc=m.npcs.find(n=>n.x===gx&&n.y===gy && !(n.enemy&&def.has(n.id)) && !(n.id==="xiaoyue"&&flags().xiaoyue) && !(n.id==="girl"&&flags().girlRescued));
+  const obj=m.objects.find(o=>o.x===gx&&o.y===gy);
+  const adj=[[gx,gy-1],[gx+1,gy],[gx,gy+1],[gx-1,gy]];
+  let goals=null, faceTo=null, doInteract=false;
+  if(npc){ goals=adj; faceTo={x:gx,y:gy}; doInteract=true; }
+  else if(obj && obj.solid){ goals=adj; faceTo={x:gx,y:gy}; doInteract=true; }
+  else if(obj){ goals=[[gx,gy]]; doInteract=true; faceTo={x:gx,y:gy}; }
+  else if(tileSolid(gx,gy)){ goals=adj; faceTo={x:gx,y:gy}; doInteract = m.grid[gy][gx]==="H"; }
+  else goals=[[gx,gy]];
+  let best=null;
+  for(const [tx,ty] of goals){
+    if(tx<0||ty<0||tx>=W||ty>=H) continue;
+    const p=bfsPath(P.x,P.y,tx,ty);
+    if(p && (!best || p.length<best.length)) best=p;
+  }
+  if(!best) return;
+  autoWay=best;
+  autoFinal = doInteract ? faceTo : null;
+}
 
 /* ---------------- 移动 ---------------- */
 let stepCooldown = 0, encounterCooldown = 0, mapTransition = false;
@@ -2150,6 +2228,17 @@ document.querySelectorAll("#dpad [data-dir]").forEach(b=>{
   b.addEventListener("click", ()=>tryMove(dir));
 });
 $("btnInteractTouch").addEventListener("click", ()=>{ if(dlg.active) advanceDialog(); else interact(); });
+{ /* 画布点按：短点击/轻触（位移小、时长短）触发寻路，拖动不触发 */
+  const cv=$("cv"); let tapStart=null;
+  cv.addEventListener("pointerdown", e=>{ tapStart={x:e.clientX,y:e.clientY,t:Date.now()}; });
+  cv.addEventListener("pointerup", e=>{
+    if(!tapStart) return;
+    const dx=e.clientX-tapStart.x, dy=e.clientY-tapStart.y;
+    if(Math.hypot(dx,dy)<8 && Date.now()-tapStart.t<450) handleCanvasTap(e.clientX, e.clientY);
+    tapStart=null;
+  });
+  cv.addEventListener("pointercancel", ()=>{ tapStart=null; });
+}
 $("btnBag").onclick = toggleBag;
 $("btnSave").onclick = ()=>{ saveGame(false); showDialog("💾 已把江湖存进旧词典的存档格里。随时回来，陆青云都站在这儿。",null,null,"存档"); };
 $("btnLoad").onclick = ()=>{
