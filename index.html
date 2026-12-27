@@ -408,6 +408,11 @@
     #bagList .slot:nth-child(n+13):not([data-id]){display:none}
     .itemInfo{min-height:64px;margin-top:8px;padding-top:8px}
     .itemInfo>.itemIcon{width:44px;height:44px}
+    #setCard{padding:12px 20px}
+    #setCard h3{margin-bottom:6px}
+    .setRow{min-height:46px;margin-bottom:6px;padding:3px 14px;line-height:1.35}
+    #btnNew{margin-top:10px}
+    #setCard .optBtn{margin-top:6px}
     #shopCard{grid-template-columns:190px minmax(0,1fr);width:min(820px,96vw);height:calc(100dvh - 16px);max-height:none}
     #shopKeeper{display:block}
     #shopMain{display:flex;flex-direction:column;padding:10px 16px}
@@ -607,7 +612,8 @@
 <div id="setPanel">
   <div id="setCard" role="dialog" aria-modal="true" aria-labelledby="setTitle">
     <h3 id="setTitle">设置</h3>
-    <button class="setRow" id="btnSound" role="switch"><span>音乐与音效</span><i></i></button>
+    <button class="setRow" id="btnMusic" role="switch"><span>音乐</span><i></i></button>
+    <button class="setRow" id="btnSfx" role="switch"><span>音效</span><i></i></button>
     <button class="setRow" id="btnCalm" role="switch"><span>减少动态效果<small>关闭震屏、闪白和横扫，画面更平稳</small></span><i></i></button>
     <button class="setRow" id="btnNew"><span>从头开始<small>清空全部存档，会再确认一次</small></span></button>
     <button class="optBtn" id="setClose">关闭 (Esc)</button>
@@ -684,10 +690,6 @@ function spawnAmbient(dt){
   }
   else spawnParticle(rnd(-6,w), rnd(0,h*.6), rnd(6,17), rnd(6,14), rnd(2.5,4.5), "petal", Math.random()<.6?"#eaa0b0":"#f4eddc", 1);
 }
-/* 合成音频：五声音阶 BGM + 音效，零音频文件 */
-let AC=null, bgmTimer=null, bgmIdx=0;
-let muted=false;
-try{ muted = localStorage.getItem("bamo_muted")==="1"; }catch(e){}
 /* 减少动态效果：玩家没选过就跟随系统设置，选过以后以玩家为准 */
 const calmMq = window.matchMedia("(prefers-reduced-motion: reduce)");
 let calm = false, calmPick = null;
@@ -696,62 +698,188 @@ function applyCalm(){ calm = calmPick===null ? calmMq.matches : calmPick==="1"; 
 function setSwitch(id, on){ $(id).setAttribute("aria-checked",on); $(id).querySelector("i").textContent = on?"开":"关"; }
 calmMq.addEventListener("change", applyCalm);
 applyCalm();
-/* 标题画面不开 BGM；页面切到后台时暂停整个音频上下文，避免关不掉的声音残留 */
-document.addEventListener("visibilitychange", ()=>{
-  if(document.hidden){ if(AC && AC.state==="running") AC.suspend(); }
-  else if(AC && !muted && AC.state==="suspended") AC.resume();
-});
-const VILLAGE_NOTES=[523,0,659,784, 0,659,0,587, 523,0,587,659, 0,587,523,0, 392,0,523,659, 0,784,659,587, 523,0,392,0, 330,0,392,0];
-const CAVE_NOTES   =[196,0,220,0, 262,0,220,196, 165,0,196,0, 220,0,165,0];
-const FOREST_NOTES =[440,0,523,659, 0,587,523,440, 392,0,440,523, 0,494,440,392];
-const BATTLE_NOTES =[220,330,262,392, 330,440,392,330, 262,330,294,392, 440,392,330,262];
-function initAudio(){
-  try{
-    if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
-    if(AC.state==="suspended") AC.resume();
-    if(!bgmTimer) bgmTimer = setInterval(bgmTick, 460);
-  }catch(e){}
+/* ---------------- 声音 ----------------
+   全部实时合成，没有音频文件。rig 是一套声音线路：各乐器 → 音乐 / 音效总线 → 混响与压限 → 扬声器。
+   配乐按小节提前排进音频时钟，页面卡顿时也不会乱拍。 */
+let AC=null, rig=null, bgmTimer=null, song=null;
+const songPos={};   // 每首曲子放到第几小节，打完仗回来接着放
+let musicOn=true, sfxOn=true;
+const MUSIC_VOL=.72;
+try{
+  const old=localStorage.getItem("bamo_muted")==="1"?"0":"1";   // 旧版只有一个总开关
+  musicOn=(localStorage.getItem("bamo_music")||old)==="1"; sfxOn=(localStorage.getItem("bamo_sfx")||old)==="1";
+}catch(e){}
+/* 曲谱用简谱记：1～7 是音级，' 高八度，, 低八度，- 延长，. 休止，~ 从下方滑入，| 分小节。
+   chords 每小节一个根音；arp 是伴奏音型（0 根音、1 五度、2 八度、3 高处的色彩音）；
+   drum：D 大鼓、d 轻鼓、k 木鱼、G 锣；passes 是每一遍由谁主奏。 */
+const YUNLAI="3 - 5 6 5 - 3 2|1 - 2 3 2 - - .|3 - 5 6 ~1' - 6 5|6 - 5 3 5 - - .|6 - 1' 6 5 - 3 5|6 5 3 2 ~3 - - .|2 - 3 5 3 2 1 6,|1 - - - - . . .|"+
+  "~1' - 2' 1' 6 - 5 6|1' - 6 5 6 - - .|5 - 6 5 3 - 2 3|5 - - 3 2 - - .|3 - 5 6 ~1' - 2' 1'|6 - 5 3 5 - 3 2|1 - 2 3 5 3 2 6,|1 - - - - . . .";
+const YUNLAI_CHORDS="1 1 6 5 6 6 5 1 6 6 1 5 1 6 5 1";
+const SONGS={
+  village1:{bpm:84, key:67, beats:8, passes:["flute","zheng"], arp:"0.1.2.3.", lead:YUNLAI, chords:YUNLAI_CHORDS, drum:"........|....k..."},
+  village2:{bpm:80, key:65, beats:6, passes:["zheng","flute"], arp:"012321", chords:"1 1 6 6 5 1 2 1 1 6 2 6 1 5 5 1", drum:"k..k..|k..k.k",
+    lead:"5 - 6 1' - 6|5 - 3 5 - -|6 - 5 ~3 - 2|3 - - - . .|2 - 3 5 - 6|5 - 3 2 - 1|6, - 1 2 - 3|1 - - - . .|1' - 2' ~3' - 2'|1' - 6 5 - -|6 - 1' 2' - 1'|6 - - - . .|5 - 6 1' - 6|5 - 3 2 - -|3 - 5 2 - 3|1 - - - . ."},
+  cave:{bpm:58, key:60, beats:8, passes:["flute",""], arp:"0.......", pad:.8, drip:true, chords:"6 6 2 5 6 1 2 6", drum:"d.......|........",
+    lead:"6, - - - - - 1 -|~3 - - - - - . .|2 - - 1 6, - - -|5, - - - . . . .|6, - - - 1 - 2 -|~3 - - - 5 - 3 -|2 - 1 - 6, - 5, -|6, - - - - . . ."},
+  forest:{bpm:66, key:60, beats:8, passes:["flute","zheng"], arp:"0..1..3.", pad:.6, drip:true, chords:"6 3 4 6 2 6 3 6", drum:"d.....k.|........",
+    lead:"6 - - 7 ~1' - 7 6|3 - - - - . . .|4 - 3 - 1 - 7, -|6, - - - . . . .|2 - - 3 4 - 3 2|~6 - - - 5 - 3 -|4 - 3 - 7, - 2 -|6, - - - - . . ."},
+  battle:{bpm:138, key:62, beats:8, passes:["zheng","flute"], arp:"0020012000200120", drum:"D..dD.dd|D.kdD.kd", chords:"6 6 1 2 6 5 5 6",
+    lead:"6 6 3 6 5 6 1' -|6 5 3 5 6 - - .|3 3 2 3 5 3 2 1|2 - 3 2 6, - - .|6 - 1' 2' ~3' - 2' 1'|2' 1' 6 5 6 - - .|5 6 5 3 2 3 5 6|3 - 2 1 6, - - ."},
+  boss:{bpm:150, key:60, beats:8, passes:["both","flute"], arp:"0010001000120010", pad:.5, gong:8, drum:"D.dDD.dd|D.dDDdDd", chords:"6 3 1 6 6 1 5 6 6 2 1 6 1 6 5 6",
+    lead:"6, - 6, 1 2 - 1 2|3 - - 2 3 - - .|5 - 3 2 1 - 2 1|6, - - 7, 6, - - .|3 - 3 5 6 - 5 6|~1' - - 7 6 - - .|5 6 5 3 2 3 2 1|6, - - - 6, . . .|"+
+      "~3' - 2' 1' 6 - 1' 6|2' - 1' 6 5 - - .|1' - 6 5 3 - 5 3|6 - - 5 6 - - .|3' 2' 3' 1' 2' 1' 2' 6|1' 6 1' 5 6 5 6 3|5 - 3 2 3 - 2 1|6, - - - - . . ."},
+  ending:{bpm:72, key:69, beats:8, passes:["both","zheng"], arp:"01232321", pad:.7, lead:YUNLAI, chords:YUNLAI_CHORDS},
+};
+const degMidi = (key,d) => key+12*Math.floor((d-1)/7)+[0,2,4,5,7,9,11][((d-1)%7+7)%7];
+const hz = m => 440*2**((m-69)/12);
+for(const s of Object.values(SONGS)){
+  s.roots=s.chords.split(" ").map(Number); s.bars=s.roots.map(()=>[]);
+  let last=null;
+  s.lead.split("|").forEach((bar,b)=>bar.split(" ").forEach((tk,i)=>{
+    if(tk==="-"){ if(last) last.len++; return; }
+    const m=tk.match(/^(~?)([1-7])([',]*)$/); if(!m){ last=null; return; }
+    let d=+m[2]; for(const c of m[3]) d+=c==="'"?7:-7;
+    s.bars[b].push(last={at:i,d,len:1,slide:!!m[1]});
+  }));
 }
-function tone(freq,dur,type,vol,delay,slide){
-  if(!AC||muted||!freq) return;
-  type=type||"triangle"; vol=vol||0.06; delay=delay||0;
-  const t=AC.currentTime+delay;
-  const o=AC.createOscillator(), g=AC.createGain();
-  o.type=type; o.frequency.setValueAtTime(freq,t);
-  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(25,slide),t+dur);
-  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+0.05);
+
+function buildRig(ctx){
+  const out=ctx.createDynamicsCompressor(); out.threshold.value=-12; out.ratio.value=4; out.release.value=.2;
+  const gain=(v,to)=>{ const g=ctx.createGain(); g.gain.value=v; g.connect(to); return g; };
+  out.connect(gain(.8,ctx.destination));   // 留出余量，首领战里音效叠在一起也不爆音
+  const len=Math.floor(ctx.sampleRate*2.2), room=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let c=0;c<2;c++){ const d=room.getChannelData(c); let lp=0; for(let i=0;i<len;i++){ lp+=((Math.random()*2-1)*Math.exp(-i/len*6.2)-lp)*.45; d[i]=lp; } }
+  const rev=ctx.createConvolver(); rev.buffer=room; rev.connect(gain(.55,out));
+  const noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate), nd=noise.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
+  const music=gain(musicOn?MUSIC_VOL:0,out), sfx=gain(1,out);
+  music.connect(gain(.34,rev)); sfx.connect(gain(.12,rev));
+  return {ctx,music,sfx,noise,gain,bamboo:ctx.createPeriodicWave(new Float32Array(6),new Float32Array([0,1,.34,.13,.06,.02]))};
 }
-function sfx(name){
-  if(!AC||muted) return;
-  switch(name){
-    case "step": tone(150,.045,"triangle",.011); break;
-    case "blip": tone(680,.05,"sine",.04); break;
-    case "coin": tone(988,.07,"square",.035); tone(1319,.13,"square",.035,.06); break;
-    case "pickup": [523,659,784,1047].forEach((f,i)=>tone(f,.17,"triangle",.065,i*.07)); break;
-    case "hit": tone(185,.12,"sawtooth",.085,0,60); tone(95,.1,"triangle",.07,.01); break;
-    case "hurt": tone(240,.16,"sawtooth",.06,0,80); break;
-    case "throw": tone(920,.18,"sine",.045,0,280); break;
-    case "heal": [659,784,988].forEach((f,i)=>tone(f,.18,"sine",.05,i*.08)); break;
-    case "encounter": tone(196,.14,"square",.055); tone(294,.2,"square",.055,.12); break;
-    case "levelup": [523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,"triangle",.06,i*.09)); break;
-    case "win": [523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.24,"triangle",.065,i*.11)); break;
-    case "lose": [392,330,262,196].forEach((f,i)=>tone(f,.3,"sawtooth",.045,i*.16)); break;
-    case "combo": [784,988,1175,1568].forEach((f,i)=>tone(f,.16,"triangle",.06,i*.06)); break;
+
+/* 古筝：一小段噪声在“弦”里来回跑，每圈磨掉一点高频，就是拨弦声。每个音高只算一次 */
+const STRINGS=new Map();
+function stringOf(m){
+  if(STRINGS.has(m)) return STRINGS.get(m);
+  const sr=24000, f=hz(m), soft=m>76?.1:m>64?.18:m>56?.3:.44, n=Math.max(4,Math.round(sr/f+soft)), len=Math.floor(sr*(m<56?3.2:2.4));
+  const raw=new Float32Array(n), ring=new Float32Array(n), buf=new AudioBuffer({length:len,sampleRate:sr,numberOfChannels:1}), d=buf.getChannelData(0);
+  let lp=0, mean=0; for(let i=0;i<n;i++) raw[i]=lp+=(Math.random()*2-1-lp)*.6;
+  const pick=Math.max(1,Math.round(n*.17)); for(let i=0;i<n;i++) mean+=(ring[i]=raw[i]-raw[(i+n-pick)%n])/n;
+  for(let i=0;i<n;i++) ring[i]-=mean;
+  const keep=Math.exp(-6.9/(f*(m<56?3.6:3.4)));
+  let peak=.001; for(let i=0,k=0;i<len;i++){ const j=k+1===n?0:k+1, y=ring[k]; ring[k]=keep*(y+(ring[j]-y)*soft); k=j; d[i]=y; peak=Math.max(peak,Math.abs(y)); }
+  for(let i=0;i<len;i++) d[i]*=.8/peak*Math.min(1,i/24,(len-i)/2400);
+  const s={buf,rate:f*(n-soft)/sr}; STRINGS.set(m,s); return s;
+}
+function zheng(r, to, m, t, vel, slide){
+  const s=stringOf(m), src=r.ctx.createBufferSource(); src.buffer=s.buf;
+  if(slide){ src.playbackRate.setValueAtTime(s.rate*.891,t+.03); src.playbackRate.exponentialRampToValueAtTime(s.rate,t+.13); } else src.playbackRate.value=s.rate;
+  src.connect(r.gain(vel,to)); src.start(t);
+}
+/* 笛箫：竹管音色加一层气声，长音后半段才起颤音 */
+function flute(r, to, m, t, dur, vel, slide){
+  const c=r.ctx, o=c.createOscillator(), g=r.gain(0,to), end=t+dur, vib=c.createOscillator(), depth=c.createGain();
+  o.setPeriodicWave(r.bamboo); o.frequency.value=hz(m);
+  o.detune.setValueAtTime(slide?-200:-35,t); o.detune.linearRampToValueAtTime(0,t+(slide?.14:.05));
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vel,t+.07); g.gain.linearRampToValueAtTime(vel*.78,Math.max(t+.08,end-.05)); g.gain.linearRampToValueAtTime(0,end+.12);
+  vib.frequency.value=5.1; depth.gain.setValueAtTime(0,t+.22); depth.gain.linearRampToValueAtTime(dur>.5?15:0,t+.7); vib.connect(depth); depth.connect(o.detune);
+  const air=c.createBufferSource(), bp=c.createBiquadFilter(), ag=c.createGain(); air.buffer=r.noise; air.loop=true; bp.type="bandpass"; bp.frequency.value=hz(m)*2; bp.Q.value=1.2; ag.gain.value=.16;
+  air.connect(bp); bp.connect(ag); ag.connect(g); o.connect(g);
+  for(const n of [o,vib,air]){ n.start(t); n.stop(end+.15); }
+}
+function pad(r, to, m, t, dur, vel){
+  const c=r.ctx, g=r.gain(0,to), lp=c.createBiquadFilter(); lp.frequency.value=620; lp.connect(g);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vel,t+dur*.4); g.gain.linearRampToValueAtTime(0,t+dur*1.25);
+  for(const [q,dt] of [[m,-5],[m,5],[m+7,3]]){ const o=c.createOscillator(); o.type="triangle"; o.frequency.value=hz(q); o.detune.value=dt; o.connect(lp); o.start(t); o.stop(t+dur*1.3); }
+}
+function puff(r, to, t, dur, vel, f, q, f2){   // 一团噪声：鼓皮、刀风、脚步
+  const s=r.ctx.createBufferSource(), bp=r.ctx.createBiquadFilter(), g=r.gain(0,to); s.buffer=r.noise; bp.type="bandpass"; bp.Q.value=q;
+  bp.frequency.setValueAtTime(f,t); if(f2) bp.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(vel,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur); s.connect(bp); bp.connect(g); s.start(t,Math.random()*.4); s.stop(t+dur);
+}
+function ping(r, to, t, f, dur, type, vel, f2){
+  const o=r.ctx.createOscillator(), g=r.gain(0,to); o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur*.7);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vel,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g); o.start(t); o.stop(t+dur+.02);
+}
+function drum(r, to, kind, t){
+  if(kind==="D"){ ping(r,to,t,128,.42,"sine",.36,52); puff(r,to,t,.05,.16,420,.8); }
+  else if(kind==="d"){ ping(r,to,t,150,.22,"sine",.2,74); puff(r,to,t,.04,.08,600,.8); }
+  else if(kind==="k") ping(r,to,t,820,.07,"triangle",.07,610);
+  else if(kind==="G") [1,1.48,2.09,2.56,3.42].forEach((k,i)=>ping(r,to,t,104*k,3.4-i*.5,"sine",.12/(i+1)));
+}
+
+/* 排一个小节，返回小节长度（秒） */
+function playBar(r, to, name, n, t){
+  const s=SONGS[name], count=s.roots.length, b=n%count, who=s.passes[Math.floor(n/count)%s.passes.length], step=30/s.bpm, len=step*s.beats, root=s.roots[b];
+  const loose=()=>Math.random()*.012, low=root>4?root-14:root-7;   // 伴奏比旋律低一到两个八度
+  const color=[1,2,3,5,6].includes((root+8)%7+1)?9:8, tones=[low,low+4,low+7,low+color];
+  const arpV=who==="zheng"?.13:.17;
+  for(let i=0;i<s.arp.length;i++) if(s.arp[i]!==".") zheng(r,to,degMidi(s.key,tones[+s.arp[i]]),t+len*i/s.arp.length+loose(),arpV*(i?.8+Math.random()*.25:1.15));
+  zheng(r,to,degMidi(s.key,low)-12,t,.24);
+  if(s.pad) pad(r,to,degMidi(s.key,low),t,len,s.pad*.05);
+  if(s.drip) for(let i=0;i<2;i++) if(Math.random()<.4) zheng(r,to,degMidi(s.key,[8,10,12,13,15][ri(0,4)])+12,t+rnd(0,len),.05);
+  if(s.drum){ const p=s.drum.split("|"), q=p[b%p.length]; for(let i=0;i<q.length;i++) if(q[i]!==".") drum(r,to,q[i],t+step*i); }
+  if(s.gong&&b%s.gong===0) drum(r,to,"G",t);
+  for(const k of who?s.bars[b]:[]){
+    const m=degMidi(s.key,k.d), at=t+k.at*step+loose();
+    if(who!=="flute"){ zheng(r,to,m,at,.5,k.slide); if(k.len>=4) zheng(r,to,m+12,at+step*2,.1); }
+    if(who!=="zheng") flute(r,to,m,at,k.len*step*.94,who==="both"?.085:.115,k.slide);
   }
+  return len;
+}
+function wantedSong(){
+  if($("titleScreen").style.display!=="none") return null;   // 标题画面没有设置入口，不放音乐
+  if($("ending").style.display==="flex") return "ending";
+  if($("battle").style.display==="flex") return B&&!B.over ? (B.e.boss?"boss":"battle") : null;   // 胜负已分，让位给胜负音效
+  return P.map;
 }
 function bgmTick(){
-  if(!AC||muted||document.hidden) return;
-  const ts=$("titleScreen");
-  if(ts && ts.style.display!=="none") return; // 标题画面不播 BGM
-  let pat=VILLAGE_NOTES, vol=.015;
+  if(!rig||document.hidden||AC.state!=="running") return;
+  const now=AC.currentTime, want=musicOn?wantedSong():null;
+  if((song&&song.name)!==want){
+    if(song){ const g=song.bus; g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value,now); g.gain.linearRampToValueAtTime(0,now+.8); setTimeout(()=>g.disconnect(),1500); }
+    song=null;
+    if(want){
+      const bus=rig.gain(0,rig.music), fight=want==="battle"||want==="boss";
+      bus.gain.setValueAtTime(fight?1:0,now); if(!fight) bus.gain.linearRampToValueAtTime(1,now+1.2);
+      if(fight||want==="ending") songPos[want]=0;
+      song={name:want,bus,at:now+.06};
+    }
+  }
+  if(!song) return;
+  if(song.at<now) song.at=now+.05;
+  while(song.at<now+.35){ const n=songPos[song.name]||0; song.at+=playBar(rig,song.bus,song.name,n,song.at); songPos[song.name]=n+1; }
+}
+function initAudio(){
   try{
-    if(typeof B!=="undefined" && B && !B.over){ pat=BATTLE_NOTES; vol=.022; }
-    else { const th=MAPS[P.map].theme; if(th==="cave"){pat=CAVE_NOTES;vol=.02;} else if(th==="forest") pat=FOREST_NOTES; }
+    if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); rig=buildRig(AC); }
+    if(AC.state==="suspended"&&(musicOn||sfxOn)) AC.resume();
+    if(!bgmTimer) bgmTimer=setInterval(bgmTick,90);
   }catch(e){}
-  const n=pat[bgmIdx%pat.length]; bgmIdx++;
-  if(n) tone(n,.72,"triangle",vol);
-  if(bgmIdx%32===0 && n) tone(n/2,1.4,"sine",.008);
+}
+/* 页面切到后台时暂停整个音频上下文，避免关不掉的声音残留 */
+document.addEventListener("visibilitychange", ()=>{
+  if(!AC) return;
+  if(document.hidden) AC.suspend(); else if(musicOn||sfxOn) AC.resume();
+});
+function sfx(name){
+  if(!rig||!sfxOn) return;
+  const r=rig, to=r.sfx, t=AC.currentTime+.005;
+  const run=(notes,gap,vel)=>notes.forEach((m,i)=>zheng(r,to,m,t+i*gap,vel));
+  switch(name){
+    case "step": puff(r,to,t,.06,.22,ri(320,430),1.2); break;
+    case "blip": ping(r,to,t,680,.06,"sine",.07); break;
+    case "coin": ping(r,to,t,1976,.12,"triangle",.13); ping(r,to,t+.06,2637,.26,"triangle",.13); break;
+    case "pickup": run([74,79,81,86],.07,.34); break;
+    case "hit": puff(r,to,t,.15,1.3,2600,.7,500); ping(r,to,t,170,.18,"triangle",.5,60); break;
+    case "hurt": puff(r,to,t,.18,.8,900,.8,220); ping(r,to,t,210,.24,"triangle",.42,75); break;
+    case "throw": puff(r,to,t,.22,1,1400,2,4200); break;
+    case "heal": run([79,83,86,91],.08,.22); ping(r,to,t+.1,784,.5,"sine",.03); break;
+    case "encounter": drum(r,to,"D",t); drum(r,to,"D",t+.16); drum(r,to,"G",t+.16); break;
+    case "levelup": run([67,71,74,79,83,86],.08,.34); flute(r,to,86,t+.5,.6,.07); break;
+    case "win": run([67,71,74,79,74,79,83],.11,.36); flute(r,to,79,t+.77,.8,.08); drum(r,to,"D",t); drum(r,to,"D",t+.77); break;
+    case "lose": run([67,64,62,57],.2,.34); drum(r,to,"G",t+.6); break;
+    case "combo": puff(r,to,t,.24,1,1200,1.4,5200); run([79,83,86,91],.05,.32); break;
+  }
 }
 
 /* ---------------- 物品 ---------------- */
@@ -1130,7 +1258,7 @@ const NPC_SPRITE = {
   chief:"npc-chief", shop2:"npc-merchant", pawn:"npc-pawn", inn1:"npc-waiter", villager1:"npc-wangshen", villager2:"npc-farmer",
   child1:"npc-child", girl:"npc-girl",
 };
-const OBJ_SPRITE = { pot:"pot", pot2:"pot", well:"well", well2:"well", sign:"sign", crystal:"crystal", bones:"bones",
+const OBJ_SPRITE = { pot:"pot", well:"well", well2:"well", sign:"sign", crystal:"crystal", bones:"bones",
   herbTree:"hollow-tree", herbTreeF:"hollow-tree", roots:"roots", swordSpot:"sword-spot" };
 const TORCHES = [[5,2],[13,2],[5,11],[13,11],[9,9]];
 const footY = y => y*TS+TS-2;
@@ -1721,11 +1849,10 @@ function handleObject(o){
       ], ()=>{ updateHUD(); saveGame(true); log("得到钨龙剑并装备。"); }, null, "发现！");
       break;
     case "pot":
-      once(o.id, {first: o.id==="pot1a" ? "花盆底下压着一串铜钱，约 120 文。顺手揣进怀里。" : "另一个花盆里藏着一瓶【青阴君】。",
+      once(o.id, {first: {pot1a:"花盆底下压着一串铜钱，约 120 文。顺手揣进怀里。", pot1b:"另一个花盆里藏着一瓶【青阴君】。", pot2:"花盆里躺着一枚【回神丹】。"}[o.id],
                   done:"花盆已经空了，泥土味倒是挺好闻。"},
-        ()=>{ if(o.id==="pot1a"){ P.money+=120; log("花盆里找到 120 文。"); } else { takeItem("qingyin",1); } });
+        ()=>{ if(o.id==="pot1a"){ P.money+=120; log("花盆里找到 120 文。"); } else takeItem(o.id==="pot2"?"huitan":"qingyin",1); });
       break;
-    case "pot2": once(o.id,{first:"花盆里躺着一枚【回神丹】。",done:"空花盆。"},()=>takeItem("huitan",1)); break;
     case "well": case "well2":
       once(o.id, {first: o.id==="well" ? "井边草丛里长着一株晶莹的【珠仙草】！（使用后生命上限 +30）" : "井台上放着一枚【回神丹】，大概是清凉的井风吹来的。",
                   done:"井水清凉，暂时没什么新发现。"},
@@ -2546,7 +2673,7 @@ function setBtn(id, icon, label){
 const setOpen = () => $("setPanel").style.display==="flex";
 function openSettings(){
   if(dlg.active || bagOpen() || $("battle").style.display==="flex" || $("shop").style.display==="flex") return;
-  $("setPanel").style.display="flex"; $("btnSound").focus({preventScroll:true});
+  $("setPanel").style.display="flex"; $("btnMusic").focus({preventScroll:true});
 }
 function closeSettings(){ $("setPanel").style.display="none"; if($("setPanel").contains(document.activeElement)) document.activeElement.blur(); }
 $("btnSet").onclick = openSettings;
@@ -2557,14 +2684,15 @@ $("btnCalm").onclick = ()=>{
   try{ localStorage.setItem("bamo_calm", calmPick); }catch(e){}
   applyCalm();
 };
-$("btnSound").onclick = ()=>{
-  initAudio(); muted=!muted;
-  try{ localStorage.setItem("bamo_muted", muted?"1":"0"); }catch(e){}
-  setSwitch("btnSound",!muted);
-  if(muted){ if(AC && AC.state==="running") AC.suspend(); }
-  else if(AC) AC.resume();
-  if(!muted) sfx("pickup");
-};
+function setAudio(kind, on){
+  if(kind==="music") musicOn=on; else sfxOn=on;
+  try{ localStorage.setItem("bamo_"+kind, on?"1":"0"); }catch(e){}
+  setSwitch(kind==="music"?"btnMusic":"btnSfx", on);
+  if(musicOn||sfxOn) initAudio(); else if(AC) AC.suspend();
+  if(rig) rig.music.gain.setTargetAtTime(musicOn?MUSIC_VOL:0, AC.currentTime, .08);
+}
+$("btnMusic").onclick = ()=>setAudio("music", !musicOn);
+$("btnSfx").onclick = ()=>{ setAudio("sfx", !sfxOn); sfx("pickup"); };
 const KEYDIR = { ArrowUp:"up", KeyW:"up", ArrowDown:"down", KeyS:"down", ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right" };
 document.addEventListener("keydown", e=>{
   if($("titleScreen").style.display!=="none") return;
@@ -2658,7 +2786,7 @@ $("btnNew").onclick = ()=>{
   const hdr=$("topBar");
   ["hudStatus","hudQuest","hudLog","hudButtons"].forEach(id=>{ const n=$(id); if(n&&hdr) hdr.appendChild(n); });
   setBtn("btnBag","bag","背包"); setBtn("btnSave","save","存档"); setBtn("btnLoad","load","读档"); setBtn("btnSet","set","设置");
-  setSwitch("btnSound",!muted);
+  setSwitch("btnMusic",musicOn); setSwitch("btnSfx",sfxOn);
   const bp=$("bagPanel"); if(bp) document.body.appendChild(bp);
   const bc=$("bagClose"); if(bc) bc.onclick=()=>closeBag();
   const sp=$("statusPanel");
