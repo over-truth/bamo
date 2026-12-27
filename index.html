@@ -24,7 +24,7 @@
   /* ------- 对话框 ------- */
   #dialog{margin-top:10px;background:#fffdf4;border:2px solid #8a6d4b;border-radius:8px;min-height:92px;padding:10px 14px;position:relative;cursor:pointer}
   #dialogSpeaker{font-weight:bold;color:var(--accent);font-size:14px;margin-bottom:4px}
-  #dialogText{font-size:16px;line-height:1.65;min-height:52px}
+  #dialogText{font-size:15px;line-height:1.6;min-height:52px}
   #dialogHint{text-align:right;color:#a08b66;font-size:12px;animation:blink 1.2s infinite}
   #dialogOptions{display:none;gap:8px;flex-wrap:wrap;margin-top:8px}
   #dialogOptions button,.optBtn{background:var(--paper2);border:1.5px solid #8a6d4b;border-radius:6px;padding:6px 14px;
@@ -172,7 +172,7 @@
   .dlgPortrait.dlgDim{opacity:.32;filter:grayscale(.7)}
   #dlgEmojiR{font-size:56px;line-height:1}
   #dialogSpeaker{font-size:15px;letter-spacing:2px}
-  #dialogText{font-size:16.5px;min-height:56px;padding-top:2px}
+  #dialogText{font-size:15px;min-height:56px;padding-top:2px}
   #dialogOptions button{position:relative;padding-left:36px}
   .optKey{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:19px;height:19px;line-height:19px;text-align:center;background:var(--accent2);color:#fff;border-radius:4px;font-size:12px}
   #dialogOptions button:hover .optKey{background:var(--accent)}
@@ -222,25 +222,35 @@
   body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 10px 10px;overflow:hidden}
   header{flex:none;margin:0 0 6px}
   header h1{font-size:19px}
-  #app{flex:none;width:min(1080px,98vw,calc((100vh - 132px)*1.42857));width:min(1080px,98vw,calc((100dvh - 132px)*1.42857))}
+  #app{flex:none;width:min(1080px,98vw,calc((100vh - 230px)*1.42857));width:min(1080px,98vw,calc((100dvh - 230px)*1.42857))}
   #screenWrap{aspect-ratio:800/560;line-height:normal}
   #cv{width:100%;height:100%}
   footer{flex:none;max-width:1080px;margin:6px auto 0;font-size:11.5px;line-height:1.55}
   #devPanel{display:none!important}
-  /* 桌面顶部迷你状态条：只留名/级/钱与生命、真气，详细属性进背包；目标移到右上角按钮下方 */
-  #hudLeft{width:auto;right:10px}
-  #hudStatus{width:min(318px,48%)}
-  #statusPanel{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;padding:8px 12px;cursor:pointer;pointer-events:auto}
-  #hudLeft #pName{flex:0 0 auto;margin:0;padding:0;border-bottom:none!important;font-size:13px;gap:7px!important}
+  /* 顶部标题栏布局：状态（左）/ 标题（中）/ 功能按钮（右），目标+见闻单行在第二行；地图零遮挡 */
+  #topBar{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:6px;
+    width:min(1080px,98vw);margin:0 0 8px}
+  #topBar h1{order:2;flex:1 1 140px;min-width:0;text-align:center}
+  #hudLeft{display:none}
+  #hudStatus{order:1;flex:0 1 262px;min-width:0}
+  #statusPanel{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;padding:7px 12px;cursor:pointer;pointer-events:auto}
+  #pName{flex:0 0 auto;margin:0;padding:0;border-bottom:none!important;font-size:13px;gap:7px!important}
   #heroAvatarImg{width:30px!important;height:30px!important}
   #statusPanel .statRow{flex:1 1 104px;margin:0;font-size:12px}
   #statusPanel .bar{flex:1 1 104px;margin:0;height:8px}
-  #hudLeft .statGrid,#hudLeft #pCompanion,#expRow,#expBarWrap{display:none}
-  #hudQuest{position:absolute;left:0;top:104px;width:min(300px,44%)}
-  #hudQuest .panel{padding:7px 11px}
-  #hudQuest .panel h3{margin:0 0 3px;font-size:12px}
-  #hudLeft #questText{font-size:12.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  #hudLog{position:absolute;left:0;top:196px;width:min(264px,40%)}
+  #hudStatus .statGrid,#pCompanion,#expRow,#expBarWrap{display:none}
+  #hudButtons{position:static;order:3;flex:0 1 auto}
+  #hudButtons .sbtn{height:34px;padding:0 8px;font-size:12px}
+  #hudQuest{order:4;flex:1 1 58%;min-width:0}
+  #mapBanner{top:23%}
+  #hudQuest .panel{display:flex;align-items:baseline;gap:8px;padding:6px 12px}
+  #hudQuest .panel h3{flex:none;margin:0;font-size:12px}
+  #questText{flex:1;min-width:0;font-size:12.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #hudLog{order:5;flex:1 1 36%;min-width:0}
+  #hudLog .panel{padding:6px 12px}
+  #hudLog .panel h3{display:none}
+  #hudLog #logPanel{max-height:20px;overflow:hidden;font-size:12px;line-height:1.6}
+  @media (max-width:1024px){ #topBar .seal{display:none} }
   /* 对话浮层：覆盖在画面底部，只在对话期间出现；点画面任意处继续 */
   #dialog{position:absolute;left:10px;right:10px;bottom:10px;z-index:8;margin:0;min-height:116px;max-height:44%;overflow:hidden;
     box-shadow:0 8px 24px rgba(20,15,5,.45)}
@@ -256,22 +266,30 @@
   .qtyCtl button{width:24px;height:26px;padding:0!important;font-size:14px;line-height:1}
   .qtyCtl b{min-width:20px;text-align:center;font-size:13px}
   .statDelta{font-size:11.5px;font-weight:bold}
-  @media (max-height:820px){ #hudLog{display:none} }
   @media (max-width:900px){
-    #app{width:98vw}
+    #app{width:min(98vw,calc((100vh - 332px)*1.42857));width:min(98vw,calc((100dvh - 332px)*1.42857))}
+    #topBar{width:min(98vw,calc((100vh - 332px)*1.42857));width:min(98vw,calc((100dvh - 332px)*1.42857))}
+    #topBar h1{flex-basis:96px}
+    #hudButtons .sbtn{width:38px;min-width:38px;height:38px;padding:0;font-size:17px}
+    #hudButtons .sbtn .lbl{display:none}
     #bParty{order:1;flex-direction:row}
     #bLog{order:2}
     #bActions{order:3}
   }
+  @media (max-height:560px){
+    body{overflow-y:auto;justify-content:flex-start}
+  }
   @media (max-width:640px){
     body{padding:6px 6px 8px}
     header h1{font-size:16px}
-    #hudLeft{width:152px;right:auto;top:8px;left:8px;gap:6px}
-    #hudStatus{width:152px}
+    #topBar h1{display:none}
+    #hudStatus{flex:1 1 150px;width:auto}
     #statusPanel{display:block}
     #statusPanel .bar{margin:3px 0 8px}
     #hudStatus .panel,#hudQuest .panel{padding:8px 10px}
-    #hudQuest{display:none}
+    #hudQuest{display:block;flex:1 1 100%}
+    #hudButtons{flex:0 0 auto}
+    #lvMoneyRow{display:none}
     #hudLeft .statGrid,#hudLeft #pCompanion,#hudLog,#expRow,#expBarWrap{display:none}
     #hudButtons{top:8px;right:8px}
     #hudButtons .sbtn{width:38px;min-width:38px;height:38px;padding:0;font-size:17px}
@@ -281,13 +299,75 @@
     #dlgPortraitL{display:none}
     .dlgPortrait{width:52px}
     .dlgPortrait img{height:64px;max-width:52px}
-    #dialogText{font-size:15px;min-height:44px}
+    #dialogText{font-size:14px;min-height:44px}
     footer{display:none}
+  }
+  /* 手机横屏专用布局（不适配竖屏）：左侧窄功能栏 + 画面按高度撑满 + 方向键浮于右侧 */
+  @media (orientation:landscape) and (max-height:520px){
+    body{flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:8px;overflow:hidden}
+    #topBar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;
+      width:168px;height:calc(100vh - 16px);height:calc(100dvh - 16px);margin:0;overflow:hidden}
+    #topBar h1{order:2;flex:none;width:100%;font-size:15px;text-align:center}
+    #hudStatus{order:1;flex:none;width:100%}
+    #statusPanel{display:block;padding:8px 10px}
+    #statusPanel .statRow{flex:none}
+    #hudButtons{order:3;flex:none;width:100%}
+    #hudButtons .btnRow{flex-wrap:wrap}
+    #hudQuest{order:4;flex:none;width:100%}
+    #hudQuest .panel{display:block}
+    #hudQuest .panel h3{display:block;margin-bottom:3px}
+    #questText{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+    #hudLog{display:none}
+    #app{flex:none;width:auto;margin:0}
+    #gameCol{width:auto}
+    .frame{position:relative;padding:10px}
+    #screenWrap{width:calc((100vh - 44px)*1.42857);width:calc((100dvh - 44px)*1.42857);max-width:calc(100vw - 330px);height:auto;margin:0 auto}
+    /* 横屏不显示虚拟方向键：点按地图寻路、点按目标自动交互，浮层会挡画面 */
+    #dpad{display:none}
+    .dlgPortrait{width:64px}
+    .dlgPortrait img{height:78px;max-width:64px}
+    #dialogText{font-size:13.5px;line-height:1.55}
+    #dialogSpeaker{font-size:13px}
+    #dlgEmojiR{font-size:34px}
+    footer{display:none}
+    /* 横屏背包：保持三栏，不单列展开 */
+    #bagCard{grid-template-columns:198px 178px 1fr;width:min(900px,96vw);height:calc(100vh - 16px);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px)}
+    #bagStatsCol{padding:12px;overflow-y:auto;font-size:12.5px}
+    #bagStats .statRow{margin:1px 0}
+    #bagStats .bar{height:9px;margin:2px 0 6px}
+    #bagHeroCol{padding:12px 10px;overflow-y:auto}
+    #bagHeroImg{height:118px}
+    .equipRow{font-size:11.5px;padding:5px 6px}
+    .equipRow button{padding:2px 8px;flex:none;white-space:nowrap}
+    .equipRow span{min-width:0}
+    #bagItemsCol{padding:12px 16px;max-height:calc(100dvh - 16px)}
+    .bagItem{padding:6px 0;font-size:13px}
+    /* 横屏战斗：左敌人台 + 右侧状态/日志/行动，不滚动 */
+    #battleCard{display:flex;flex-direction:row;gap:12px;height:calc(100vh - 16px);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);overflow:hidden;padding:10px 14px}
+    #bStage{flex:0 0 290px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}
+    #bEnemySprite{height:104px!important}
+    #bEnemyEmoji{font-size:56px}
+    #bEnemyName{font-size:17px}
+    .bHpWrap{margin-top:6px;width:100%}
+    #bBottom{flex:1;min-width:0;display:grid;grid-template-columns:.82fr 1.33fr;grid-template-rows:auto 1fr;gap:10px;margin-top:0}
+    #bParty{grid-row:1;grid-column:1/-1;flex-direction:row;margin-top:0}
+    .bMember{font-size:12.5px;padding:6px 10px;line-height:1.35}
+    .bMember img{height:30px!important}
+    .bMember .bar{height:8px;margin:2px 0 3px}
+    .bMember br{display:none}
+    .bMember small{margin-left:8px}
+    #bLog{grid-row:2;grid-column:1;height:auto;min-height:0;margin-top:0;font-size:12.5px;line-height:1.55}
+    #bActions{grid-row:2;grid-column:2;margin-top:0;overflow-y:auto;align-content:stretch;grid-auto-rows:1fr}
+    #bActions button{padding:6px 6px 6px 30px;font-size:12.5px}
+    #bActions .actLabel{white-space:nowrap}
+    #bActions .cost{white-space:nowrap;font-size:10.5px;line-height:1.3}
+    #bActions .actKey{top:6px;width:17px;height:17px;line-height:17px;font-size:11px}
+    #bActions .itemIcon{width:16px;height:16px}
   }
 </style>
 </head>
 <body>
-<header>
+<header id="topBar">
   <h1>拔 魔<span class="seal">第一章 · 伏魔剑</span></h1>
 </header>
 
@@ -327,10 +407,10 @@
   <aside>
     <div class="panel" id="statusPanel">
       <h3 id="pName" style="display:flex;align-items:center;gap:10px"><img id="heroAvatarImg" src="assets/hero-sprite.png" alt="陆青云" style="width:38px;height:38px;object-fit:cover;object-position:top center;border-radius:50%;border:2px solid #8a6d4b;background:#fdf6e3">陆青云</h3>
-      <div class="statRow"><span>等级 <b id="pLv">5</b></span><span>💰 <b id="pMoney">0</b> 文</span></div>
-      <div class="statRow"><span>❤ 生命</span><span id="pHpText"></span></div>
+      <div class="statRow" id="lvMoneyRow"><span>等级 <b id="pLv">5</b></span><span><b id="pMoney">0</b> 文</span></div>
+      <div class="statRow"><span>生命</span><span id="pHpText"></span></div>
       <div class="bar"><div class="hpbar" id="pHpBar"></div></div>
-      <div class="statRow"><span>✦ 真气</span><span id="pMpText"></span></div>
+      <div class="statRow"><span>真气</span><span id="pMpText"></span></div>
       <div class="bar"><div class="mpbar" id="pMpBar"></div></div>
       <div class="statRow" id="expRow"><span>经验</span><span id="pExpText"></span></div>
       <div class="bar" id="expBarWrap"><div class="expbar" id="pExpBar"></div></div>
@@ -345,13 +425,13 @@
 
     <div class="panel" id="btnPanel">
       <div class="btnRow">
-        <button class="sbtn" id="btnBag">🎒 背包 (I)</button>
-        <button class="sbtn ghost" id="btnSave">💾 存档</button>
-        <button class="sbtn ghost" id="btnSound">🎵 音乐开</button>
+        <button class="sbtn" id="btnBag">背包 (I)</button>
+        <button class="sbtn ghost" id="btnSave">存档</button>
+        <button class="sbtn ghost" id="btnSound">音乐开</button>
       </div>
       <div class="btnRow" style="margin-top:8px">
-        <button class="sbtn ghost" id="btnLoad">📂 读档</button>
-        <button class="sbtn red" id="btnNew">↺ 新游戏</button>
+        <button class="sbtn ghost" id="btnLoad">读档</button>
+        <button class="sbtn red" id="btnNew">新游戏</button>
       </div>
     </div>
 
@@ -366,7 +446,7 @@
           <div id="bagEquip"></div>
         </div>
         <div id="bagItemsCol">
-          <h3>🎒 背包 <button id="bagClose" title="关闭 (Esc)">✕</button></h3>
+          <h3>背包 <button id="bagClose" title="关闭 (Esc)">✕</button></h3>
           <div id="bagList"></div>
           <p style="font-size:12px;color:#8a7350;margin:8px 0 0">消耗品在战斗里按按钮使用；装备在中间一栏换上。灵芝草别急着吃，带去当铺能卖 444 文……</p>
         </div>
@@ -380,7 +460,7 @@
 
     <div class="panel" id="devPanel">
       <details class="devNotes">
-        <summary>🛠 给开发者：这个原型怎么扩</summary>
+        <summary>给开发者：这个原型怎么扩</summary>
         <p>单文件 <code>index.html</code>，无依赖。核心数据都在脚本顶部的常量里：</p>
         <p><code>ITEMS</code> 物品/装备 · <code>ENEMIES</code> 敌人数值 · <code>MAPS</code> 地图（用辅助函数 <code>rect()</code> 画房子、草丛、墙；<code>npcs</code>/<code>objects</code> 按坐标放人放物，<code>exits</code> 连通地图）· <code>handleNPC()</code> 写对话与任务。</p>
         <p>想加一章：新建一张地图 + 一个出口 + 一个 NPC 对话分支即可，战斗/背包/存档系统都复用。</p>
@@ -406,7 +486,7 @@
       <button id="btnTitleMain">开始冒险</button>
       <button id="btnTitleNew" style="display:none">新的开始</button>
     </div>
-    <p class="titleHint">WASD 移动 · E 交谈搜寻 · I 背包　|　建议开声音 🎵</p>
+    <p class="titleHint">WASD 移动 · E 交谈搜寻 · I 背包　|　建议开声音 </p>
   </div>
 </div>
 
@@ -414,7 +494,7 @@
 <div id="battle">
   <div id="battleCard">
     <div id="bStage">
-      <div id="bEnemyEmoji">👹</div>
+      <div id="bEnemyEmoji">敌</div>
       <img id="bEnemySprite" alt="" style="display:none;height:128px;image-rendering:pixelated">
       <div id="bEnemyName"></div>
       <div class="bHpWrap"><div id="bEnemyHpBar"></div></div>
@@ -605,14 +685,14 @@ const BUY_LISTS = {
 
 /* ---------------- 敌人 ---------------- */
 const ENEMIES = {
-  bee:      {name:"怒目蜜蜂", emoji:"🐝", lv:3,  hp:95,   atk:24, def:3,  spd:23, spi:5,  exp:50,  money:16,  skill:"叮刺"},
-  wolf:     {name:"饿狼",     emoji:"🐺", lv:6,  hp:240,  atk:40, def:8,  spd:18, spi:4,  exp:95,  money:32,  skill:"猛扑"},
-  bandit:   {name:"拦路山贼", emoji:"🥷", lv:9,  hp:400,  atk:54, def:12, spd:16, spi:6,  exp:160, money:85,  skill:"黑虎刀"},
-  caveRat:  {name:"洞穴巨鼠", emoji:"🐀", lv:7,  hp:270,  atk:44, def:10, spd:20, spi:5,  exp:120, money:45,  skill:"啃咬"},
-  smallSnake:{name:"小蛇妖",  emoji:"🐍", lv:13, hp:680,  atk:72, def:16, spd:20, spi:14, exp:320, money:150, skill:"喷毒"},
-  lightBeast:{name:"护灯兽",  emoji:"👹", lv:10, hp:580,  atk:60, def:14, spd:17, spi:10, exp:280, money:130, skill:"灯火灼烧"},
-  guardian: {name:"护剑神",   emoji:"😈", lv:14, hp:1750, atk:80, def:20, spd:19, spi:18, exp:950, money:650, skill:"镇魔剑气", boss:true},
-  snake:    {name:"瘴气蛇妖", emoji:"🐲", lv:17, hp:2750, atk:98, def:24, spd:21, spi:26, exp:1900,money:1600,skill:"万毒噬心", boss:true},
+  bee:      {name:"怒目蜜蜂", emoji:"蜂", lv:3,  hp:95,   atk:24, def:3,  spd:23, spi:5,  exp:50,  money:16,  skill:"叮刺"},
+  wolf:     {name:"饿狼",     emoji:"狼", lv:6,  hp:240,  atk:40, def:8,  spd:18, spi:4,  exp:95,  money:32,  skill:"猛扑"},
+  bandit:   {name:"拦路山贼", emoji:"贼", lv:9,  hp:400,  atk:54, def:12, spd:16, spi:6,  exp:160, money:85,  skill:"黑虎刀"},
+  caveRat:  {name:"洞穴巨鼠", emoji:"鼠", lv:7,  hp:270,  atk:44, def:10, spd:20, spi:5,  exp:120, money:45,  skill:"啃咬"},
+  smallSnake:{name:"小蛇妖",  emoji:"蛇", lv:13, hp:680,  atk:72, def:16, spd:20, spi:14, exp:320, money:150, skill:"喷毒"},
+  lightBeast:{name:"护灯兽",  emoji:"灯", lv:10, hp:580,  atk:60, def:14, spd:17, spi:10, exp:280, money:130, skill:"灯火灼烧"},
+  guardian: {name:"护剑神",   emoji:"神", lv:14, hp:1750, atk:80, def:20, spd:19, spi:18, exp:950, money:650, skill:"镇魔剑气", boss:true},
+  snake:    {name:"瘴气蛇妖", emoji:"妖", lv:17, hp:2750, atk:98, def:24, spd:21, spi:26, exp:1900,money:1600,skill:"万毒噬心", boss:true},
 };
 const RANDOM_POOLS = {
   village1:["bee","bee","wolf"],
@@ -643,18 +723,18 @@ const MAPS = {};
   tile(g,0,6,"<"); tile(g,9,13,"v");
   MAPS.village1 = { name:"云 来 村", theme:"village", grid:g,
     npcs:[
-      {x:16,y:3,emoji:"👴",name:"云谷真人",id:"master"},
-      {x:12,y:6,emoji:"🧑",name:"王婶",id:"villager1"},
-      {x:7, y:10,emoji:"👵",name:"药婆",id:"medicine"},
-      {x:12,y:10,emoji:"🧔",name:"店小二",id:"inn1"},
-      {x:4, y:12,emoji:"👦",name:"小石头",id:"child1"},
+      {x:16,y:3,emoji:"云",name:"云谷真人",id:"master"},
+      {x:12,y:6,emoji:"王",name:"王婶",id:"villager1"},
+      {x:7, y:10,emoji:"药",name:"药婆",id:"medicine"},
+      {x:12,y:10,emoji:"店",name:"店小二",id:"inn1"},
+      {x:4, y:12,emoji:"石",name:"小石头",id:"child1"},
     ],
     objects:[
-      {x:1,y:1,emoji:"✨",kind:"swordSpot",id:"swordSpot",solid:false},
-      {x:6,y:3,emoji:"🏺",kind:"pot",id:"pot1a",solid:true},
-      {x:7,y:3,emoji:"🏺",kind:"pot",id:"pot1b",solid:true},
-      {x:3,y:9,emoji:"🪣",kind:"well",id:"well1",solid:true},
-      {x:2,y:5,emoji:"🪧",kind:"sign",id:"signCave",solid:true},
+      {x:1,y:1,emoji:"剑",kind:"swordSpot",id:"swordSpot",solid:false},
+      {x:6,y:3,emoji:"陶",kind:"pot",id:"pot1a",solid:true},
+      {x:7,y:3,emoji:"陶",kind:"pot",id:"pot1b",solid:true},
+      {x:3,y:9,emoji:"井",kind:"well",id:"well1",solid:true},
+      {x:2,y:5,emoji:"牌",kind:"sign",id:"signCave",solid:true},
     ],
     exits:[{x:0,y:6,to:"cave",tx:18,ty:7},{x:9,y:13,to:"village2",tx:9,ty:1}],
   };
@@ -666,16 +746,16 @@ const MAPS = {};
   tile(g,19,7,">");
   MAPS.cave = { name:"伏 魔 洞", theme:"cave", grid:g,
     npcs:[
-      {x:2, y:2, emoji:"👹",name:"护灯兽",id:"light1",enemy:"lightBeast"},
-      {x:17,y:2, emoji:"👹",name:"护灯兽",id:"light2",enemy:"lightBeast"},
-      {x:2, y:11,emoji:"👹",name:"护灯兽",id:"light3",enemy:"lightBeast"},
-      {x:10,y:7, emoji:"😈",name:"护剑神",id:"guardian",enemy:"guardian"},
-      {x:5, y:8, emoji:"🐀",name:"洞穴巨鼠",id:"rat1",enemy:"caveRat"},
-      {x:15,y:9, emoji:"🐀",name:"洞穴巨鼠",id:"rat2",enemy:"caveRat"},
+      {x:2, y:2, emoji:"灯",name:"护灯兽",id:"light1",enemy:"lightBeast"},
+      {x:17,y:2, emoji:"灯",name:"护灯兽",id:"light2",enemy:"lightBeast"},
+      {x:2, y:11,emoji:"灯",name:"护灯兽",id:"light3",enemy:"lightBeast"},
+      {x:10,y:7, emoji:"神",name:"护剑神",id:"guardian",enemy:"guardian"},
+      {x:5, y:8, emoji:"鼠",name:"洞穴巨鼠",id:"rat1",enemy:"caveRat"},
+      {x:15,y:9, emoji:"鼠",name:"洞穴巨鼠",id:"rat2",enemy:"caveRat"},
     ],
     objects:[
-      {x:18,y:12,emoji:"💎",kind:"crystal",id:"crystal1",solid:true},
-      {x:1, y:12,emoji:"🍖",kind:"bones",id:"bones1",solid:false},
+      {x:18,y:12,emoji:"晶",kind:"crystal",id:"crystal1",solid:true},
+      {x:1, y:12,emoji:"骨",kind:"bones",id:"bones1",solid:false},
     ],
     exits:[{x:19,y:7,to:"village1",tx:1,ty:6}],
   };
@@ -688,18 +768,18 @@ const MAPS = {};
   tile(g,9,0,"^"); tile(g,9,13,"v");
   MAPS.village2 = { name:"安 宁 村", theme:"village", grid:g,
     npcs:[
-      {x:4, y:4, emoji:"👵",name:"周婆婆",id:"grandma"},
-      {x:15,y:4, emoji:"👨",name:"林村长",id:"chief"},
-      {x:14,y:4, emoji:"👧",name:"林小月",id:"xiaoyue"},
-      {x:10,y:8, emoji:"🧑‍💼",name:"杂货掌柜",id:"shop2"},
-      {x:12,y:8, emoji:"🧔",name:"当铺掌柜",id:"pawn"},
-      {x:4, y:12,emoji:"👩",name:"陈大婶",id:"inn2"},
-      {x:7, y:7, emoji:"🧑",name:"阿牛",id:"villager2"},
+      {x:4, y:4, emoji:"周",name:"周婆婆",id:"grandma"},
+      {x:15,y:4, emoji:"林",name:"林村长",id:"chief"},
+      {x:14,y:4, emoji:"月",name:"林小月",id:"xiaoyue"},
+      {x:10,y:8, emoji:"掌",name:"杂货掌柜",id:"shop2"},
+      {x:12,y:8, emoji:"当",name:"当铺掌柜",id:"pawn"},
+      {x:4, y:12,emoji:"陈",name:"陈大婶",id:"inn2"},
+      {x:7, y:7, emoji:"阿",name:"阿牛",id:"villager2"},
     ],
     objects:[
-      {x:17,y:6, emoji:"🪣",kind:"well2",id:"well2",solid:true},
-      {x:18,y:2, emoji:"🏺",kind:"pot",id:"pot2",solid:true},
-      {x:2, y:12,emoji:"🌳",kind:"herbTree",id:"herbTree2",solid:true},
+      {x:17,y:6, emoji:"井",kind:"well2",id:"well2",solid:true},
+      {x:18,y:2, emoji:"陶",kind:"pot",id:"pot2",solid:true},
+      {x:2, y:12,emoji:"树",kind:"herbTree",id:"herbTree2",solid:true},
     ],
     exits:[{x:9,y:0,to:"village1",tx:9,ty:12},{x:9,y:13,to:"forest",tx:9,ty:1}],
   };
@@ -713,13 +793,13 @@ const MAPS = {};
   tile(g,9,0,"^");
   MAPS.forest = { name:"瘴 气 林 · 蛇 窟", theme:"forest", grid:g,
     npcs:[
-      {x:10,y:11,emoji:"🐲",name:"瘴气蛇妖",id:"snakeBoss",enemy:"snake"},
-      {x:13,y:11,emoji:"👧",name:"被困的少女",id:"girl",enemy:null},
-      {x:5, y:6, emoji:"🐍",name:"小蛇妖",id:"snakeMinion",enemy:"smallSnake"},
+      {x:10,y:11,emoji:"妖",name:"瘴气蛇妖",id:"snakeBoss",enemy:"snake"},
+      {x:13,y:11,emoji:"女",name:"被困的少女",id:"girl",enemy:null},
+      {x:5, y:6, emoji:"蛇",name:"小蛇妖",id:"snakeMinion",enemy:"smallSnake"},
     ],
     objects:[
-      {x:1, y:12,emoji:"🌿",kind:"roots",id:"rootsF",solid:false},
-      {x:18,y:1, emoji:"🌳",kind:"herbTreeF",id:"herbTreeF",solid:true},
+      {x:1, y:12,emoji:"根",kind:"roots",id:"rootsF",solid:false},
+      {x:18,y:1, emoji:"树",kind:"herbTreeF",id:"herbTreeF",solid:true},
     ],
     exits:[{x:9,y:0,to:"village2",tx:9,ty:12}],
   };
@@ -767,15 +847,15 @@ function log(msg){
 function lightsDone(){ return ["light1","light2","light3"].filter(id=>S.flags.defeated.includes(id)).length; }
 function currentObjective(){
   const f = flags();
-  if(!f.gotTungLong)  return "🌱 去云来村<b>西北角</b>的草丛里，找找亮晶晶的东西（面对它按 E 搜寻）。";
-  if(!f.metMaster)    return "👴 去村子<b>东北角的清风观</b>拜见云谷真人。";
-  if(lightsDone()<3)  return `👹 去西边的<b>伏魔洞</b>，击败三盏灯洞里的<b>护灯兽</b>（${lightsDone()}/3）。记得先买药！`;
-  if(!f.gotZhenmo)    return "⚔ 洞窟中央的<b>护剑神</b>现身了——带足青阴君与飞蝗石，拔走<b>镇魔剑</b>！";
-  if(!f.reported)     return "👴 回清风观向师父复命。";
-  if(!f.metGrandma)   return "🚶 沿村南小路下山，往<b>南边的安宁村</b>走，拜访村西的<b>周婆婆</b>。";
-  if(!f.xiaoyue)      return "👧 去安宁村<b>村长家</b>，邀请林小月同行（「双人合璧」很强）。";
-  if(!f.snakeDead)    return "🐲 往南穿过<b>瘴气林</b>，在深处蛇窟打倒<b>瘴气蛇妖</b>，救出周婆婆的女儿。";
-  return "🎉 第一章·完！江湖还长——可以继续在野外刷怪练级、搜寻仙药，或读档重走一遍。";
+  if(!f.gotTungLong)  return "去云来村<b>西北角</b>的草丛里，找找亮晶晶的东西（面对它按 E 搜寻）。";
+  if(!f.metMaster)    return "去村子<b>东北角的清风观</b>拜见云谷真人。";
+  if(lightsDone()<3)  return `去西边的<b>伏魔洞</b>，击败三盏灯洞里的<b>护灯兽</b>（${lightsDone()}/3）。记得先买药！`;
+  if(!f.gotZhenmo)    return "洞窟中央的<b>护剑神</b>现身了——带足青阴君与飞蝗石，拔走<b>镇魔剑</b>！";
+  if(!f.reported)     return "回清风观向师父复命。";
+  if(!f.metGrandma)   return "沿村南小路下山，往<b>南边的安宁村</b>走，拜访村西的<b>周婆婆</b>。";
+  if(!f.xiaoyue)      return "去安宁村<b>村长家</b>，邀请林小月同行（「双人合璧」很强）。";
+  if(!f.snakeDead)    return "往南穿过<b>瘴气林</b>，在深处蛇窟打倒<b>瘴气蛇妖</b>，救出周婆婆的女儿。";
+  return "第一章·完！江湖还长——可以继续在野外刷怪练级、搜寻仙药，或读档重走一遍。";
 }
 function updateHUD(){
   const st = getStats();
@@ -793,7 +873,7 @@ function updateHUD(){
     `<span>武器 ${ITEMS[P.weapon].name}</span><span>防具 ${ITEMS[P.armor].name}</span>`;
   if(hasCompanion()){
     const c = companionStats();
-    $("pCompanion").textContent = `👧 林小月 Lv.${c.lv}（生命 ${Math.max(0,P.compHp)}/${c.maxhp}）— 双人合璧已就绪`;
+    $("pCompanion").textContent = `林小月 Lv.${c.lv}（生命 ${Math.max(0,P.compHp)}/${c.maxhp}）— 双人合璧已就绪`;
   } else $("pCompanion").textContent = "";
   const avImg = $("heroAvatarImg"); if(avImg) avImg.src = P.weapon==="zhenmo" ? "assets/hero-zhenmo.png" : "assets/hero-sprite.png";
   $("questText").innerHTML = currentObjective();
@@ -814,9 +894,9 @@ function renderBag(){
   const bs = $("bagStats");
   if(bs) bs.innerHTML =
     `<div class="statRow"><span>等级</span><b>${P.lv}</b></div>`+
-    `<div class="statRow"><span>💰 金钱</span><b>${P.money} 文</b></div>`+
-    `<div class="statRow"><span>❤ 生命</span><b>${Math.max(0,P.hp)} / ${P.maxhp}</b></div><div class="bar"><div class="hpbar" style="width:${clamp(P.hp/P.maxhp*100,0,100)}%"></div></div>`+
-    `<div class="statRow"><span>✦ 真气</span><b>${Math.max(0,P.mp)} / ${P.maxmp}</b></div><div class="bar"><div class="mpbar" style="width:${clamp(P.mp/P.maxmp*100,0,100)}%"></div></div>`+
+    `<div class="statRow"><span>金钱</span><b>${P.money} 文</b></div>`+
+    `<div class="statRow"><span>生命</span><b>${Math.max(0,P.hp)} / ${P.maxhp}</b></div><div class="bar"><div class="hpbar" style="width:${clamp(P.hp/P.maxhp*100,0,100)}%"></div></div>`+
+    `<div class="statRow"><span>真气</span><b>${Math.max(0,P.mp)} / ${P.maxmp}</b></div><div class="bar"><div class="mpbar" style="width:${clamp(P.mp/P.maxmp*100,0,100)}%"></div></div>`+
     `<div class="statRow"><span>经验</span><b>${P.exp} / ${P.expNext}</b></div><div class="bar"><div class="expbar" style="width:${clamp(P.exp/P.expNext*100,0,100)}%"></div></div>`+
     `<div class="statGrid"><span>攻击 <b>${st.atk}</b></span><span>防御 <b>${st.def}</b></span><span>身法 <b>${st.spd}</b></span><span>灵力 <b>${st.spi}</b></span></div>`+
     `<div style="margin-top:10px;border-top:2px solid #c9b18a;padding-top:8px;font-size:13px;line-height:1.6"><b style="color:var(--accent)">当前目标</b><br>${currentObjective()}</div>`;
@@ -863,10 +943,10 @@ function useItemOutside(id){
     log(`服下回神丹，真气 +${it.healMp}。`);
   } else if(it.type==="permHp"){
     P.maxhp+=30; P.hp+=30; S.inv[id]--;
-    log("🌱 珠仙草下肚：生命上限永久 +30！");
+    log("珠仙草下肚：生命上限永久 +30！");
   } else if(it.type==="permSpd"){
     P.spdBase+=2; S.inv[id]--;
-    log("🦗 金蝉蜕入体：身法永久 +2！");
+    log("金蝉蜕入体：身法永久 +2！");
   }
   updateHUD(); saveGame(true);
 }
@@ -881,7 +961,7 @@ function clearSaveData(){
   localStorage.removeItem(LEGACY_SAVE_KEY);
 }
 function saveGame(silent){
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); if(!silent) log("💾 已存档。"); }
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); if(!silent) log("已存档。"); }
   catch(e){ if(!silent) log("存档失败：浏览器存储不可用。"); }
 }
 function saveManualGame(){
@@ -1607,10 +1687,10 @@ function showDialog(lines, onDone, options, speaker){
 }
 let dlgTimer=null;
 function speakerEmoji(sp){
-  if(!sp) return "📜";
-  const rules=[["云谷","👴"],["真人","👴"],["药婆","👵"],["周婆婆","👵"],["林小月","👧"],["小月","👧"],["王婶","🧑"],["小石头","👦"],["村长","👨"],["当铺","🧔"],["店小二","🧔"],["大婶","👩"],["阿牛","🧑"],["少女","👧"],["路牌","🪧"],["发现","✨"],["掌柜","🧑‍💼"],["客栈","🛏"],["存档","💾"],["读档","📂"],["新游戏","↺"],["顿悟","✨"],["蛇窟","🐲"]];
-  for(const r of rules) if(sp.includes(r[0])) return r[1];
-  return "📜";
+  /* 无立绘时的头像字：取说话人称谓首字 */
+  if(!sp) return "记";
+  const clean = sp.split("·")[0].trim();
+  return clean.charAt(0) || "记";
 }
 function speakerImg(sp){
   if(!sp) return null;
@@ -1827,15 +1907,15 @@ function handleObject(o){
       f.gotTungLong=true; takeItem("tungLong",1,true);
       P.weapon="tungLong"; saveGame(true); sfx("pickup"); burstAtTile(o.x,o.y,["#ffd95e","#fff3cf","#ffb347"],20,75);
       showDialog([
-        "🌱 你拨开西北角的草丛，脚尖踢到一个硬邦邦的物件——一把寒光闪闪的剑！",
+        "你拨开西北角的草丛，脚尖踢到一个硬邦邦的物件——一把寒光闪闪的剑！",
         "【钨龙剑】攻击 +60，已自动装备。村里老人说，这把剑在草地里躺了不知多少年了。",
         "拿着它去见师父吧，顺便……村子里能搜的地方，你都搜过了吗？（墙角、井边、花盆，都是老规矩）",
-      ], ()=>{ updateHUD(); saveGame(true); log("⚔ 得到钨龙剑并装备。"); }, null, "发现！");
+      ], ()=>{ updateHUD(); saveGame(true); log("得到钨龙剑并装备。"); }, null, "发现！");
       break;
     case "pot":
       once(o.id, {first: o.id==="pot1a" ? "花盆底下压着一串铜钱，约 120 文。顺手揣进怀里。" : "另一个花盆里藏着一瓶【青阴君】。",
                   done:"花盆已经空了，泥土味倒是挺好闻。"},
-        ()=>{ if(o.id==="pot1a"){ P.money+=120; log("💰 花盆里找到 120 文。"); } else { takeItem("qingyin",1); } });
+        ()=>{ if(o.id==="pot1a"){ P.money+=120; log("花盆里找到 120 文。"); } else { takeItem("qingyin",1); } });
       break;
     case "pot2": once(o.id,{first:"花盆里躺着一枚【回神丹】。",done:"空花盆。"},()=>takeItem("huitan",1)); break;
     case "well": case "well2":
@@ -1843,9 +1923,9 @@ function handleObject(o){
                   done:"井水清凉，暂时没什么新发现。"},
         ()=>{ o.id==="well" ? takeItem("zhuxian",1) : takeItem("huitan",1); });
       break;
-    case "sign": showDialog("🪧 路牌：往西是伏魔洞（灯兽出没，备好药）；往南是下山的路，去安宁村。",null,null,"路牌"); break;
+    case "sign": showDialog("路牌：往西是伏魔洞（灯兽出没，备好药）；往南是下山的路，去安宁村。",null,null,"路牌"); break;
     case "crystal": once(o.id,{first:"洞壁晶簇旁蜕着一只金蝉！【金蝉蜕】：使用后身法 +2。",done:"水晶簇在黑暗里闪闪发亮。"},()=>takeItem("jincan",1)); break;
-    case "bones": once(o.id,{first:"白骨旁散落着 150 文和半块干粮……你默默替它合上了眼（并收走了钱）。",done:"愿逝者安息。"},()=>{ P.money+=150; log("💰 得到 150 文。"); }); break;
+    case "bones": once(o.id,{first:"白骨旁散落着 150 文和半块干粮……你默默替它合上了眼（并收走了钱）。",done:"愿逝者安息。"},()=>{ P.money+=150; log("得到 150 文。"); }); break;
     case "herbTree": case "herbTreeF":
       once(o.id,{first:"你绕着树干转了一圈，在树洞里摸到了【珠仙草】！（使用后生命上限 +30）",done:"树洞里空空的，只剩松鼠的坚果壳。"},()=>takeItem("zhuxian",1));
       break;
@@ -1859,9 +1939,9 @@ function handleObject(o){
 function restInn(name){
   showDialog([
     `${name}把你领到厢房的木床边：“赶路累了吧？好好睡一觉。床头有热水，枕边有……算账的本子。”`,
-    "💤 你美美地睡了一觉——生命与真气全满了！（免费，图的就是个江湖人情味）",
+    "你美美地睡了一觉——生命与真气全满了！（免费，图的就是个江湖人情味）",
   ], ()=>{ P.hp=P.maxhp; P.mp=P.maxmp; if(hasCompanion()) P.compHp=companionStats().maxhp;
-           updateHUD(); saveGame(true); log("💤 休息完毕，状态全满。"); }, null, name);
+           updateHUD(); saveGame(true); log("休息完毕，状态全满。"); }, null, name);
 }
 function handleNPC(n){
   const f = flags();
@@ -1870,93 +1950,93 @@ function handleNPC(n){
       if(!f.metMaster){
         f.metMaster = true;
         showDialog([
-          "👴 云谷真人捻着胡子打量你：“青云啊，你的木剑可以搁下了。”",
+          "云谷真人捻着胡子打量你：“青云啊，你的木剑可以搁下了。”",
           "“山下云来村西北角的草丛里，躺着一柄【钨龙剑】，攻可断金。英雄的剑，从来都是自己捡的。”（要是还没捡，先去捡！）",
           "“为师先传你一招【降魔符法】（耗真气 20，伤害高且较稳）。往西的伏魔洞里，八盏灯洞如今只剩三盏护灯兽守着——你去把灯吹灭，洞中央的护剑神便镇不住神剑了。”",
           "“记住：西边洞口有路牌。药婆在村西卖【青阴君】，打不过就买药磨，别硬撑。”",
         ], ()=>{
           takeItem("huitan",2);
-          log("✨ 学会【降魔符法】（耗真气20），得到回神丹×2。");
+          log("学会【降魔符法】（耗真气20），得到回神丹×2。");
           updateHUD(); saveGame(true);
         }, null, "云谷真人");
       } else if(f.gotZhenmo && !f.reported){
         f.reported = true; P.money += 400; takeItem("bronze",1);
         showDialog([
-          "👴 真人看着你手中的镇魔剑，又惊又喜：“好！好！护剑神都让你拔了……这剑鞘，我都多少年没见过了。”",
+          "真人看着你手中的镇魔剑，又惊又喜：“好！好！护剑神都让你拔了……这剑鞘，我都多少年没见过了。”",
           "“这是为师年轻时穿的【青铜铠】，防御虽高，却沉——身法 -3，量力而行。另有 400 文盘缠。”",
           "“下山的路在村南。安宁村的周婆婆近日愁容满面，你去瞧瞧。江湖.路远，莫忘林小月那丫头在村长家练剑呢。”",
-        ], ()=>{ log("👴 向师父复命，得到青铜铠与 400 文。"); updateHUD(); saveGame(true); }, null, "云谷真人");
+        ], ()=>{ log("向师父复命，得到青铜铠与 400 文。"); updateHUD(); saveGame(true); }, null, "云谷真人");
       } else if(f.gotZhenmo){
-        showDialog("👴 真人闭目养神：“剑法在招，剑意在心。去吧，江湖在南边等你。”",null,null,"云谷真人");
+        showDialog("真人闭目养神：“剑法在招，剑意在心。去吧，江湖在南边等你。”",null,null,"云谷真人");
       } else {
         showDialog(f.gotTungLong
-          ? "👴 “钨龙剑趁手了？去西边伏魔洞。灯兽三盏，护剑神在中央——剑气不够就多练几头野兽。”"
-          : "👴 “西北角草丛，亮晶晶的那个。快去快回，为师在观里等你。”",null,null,"云谷真人");
+          ? "“钨龙剑趁手了？去西边伏魔洞。灯兽三盏，护剑神在中央——剑气不够就多练几头野兽。”"
+          : "“西北角草丛，亮晶晶的那个。快去快回，为师在观里等你。”",null,null,"云谷真人");
       }
       break; }
     case "medicine":
-      showDialog("👵 药婆推了推老花镜：“青阴君回血、回神丹回气、飞蝗石专治硬骨头。灵芝草嘛……年轻人，你自己掂量。”",
-        null, [{label:"💊 打开药铺", fn:()=>openShop("药婆的药铺","medicine")},
+      showDialog("药婆推了推老花镜：“青阴君回血、回神丹回气、飞蝗石专治硬骨头。灵芝草嘛……年轻人，你自己掂量。”",
+        null, [{label:"打开药铺", fn:()=>openShop("药婆的药铺","medicine")},
                {label:"离开", fn:()=>{}}], "药婆");
       break;
     case "inn1": restInn("店小二"); break;
     case "inn2": restInn("陈大婶"); break;
     case "villager1":
       showDialog(f.gotTungLong
-        ? "🧑 王婶端着水盆：“哎哟青云，你那把钨龙剑一亮，村口的狼都不敢抬头了！”"
-        : "🧑 王婶：“昨儿夜里西北角草丛直闪光，我当是萤火虫，喊你师父看，他只笑。”",null,null,"王婶");
+        ? "王婶端着水盆：“哎哟青云，你那把钨龙剑一亮，村口的狼都不敢抬头了！”"
+        : "王婶：“昨儿夜里西北角草丛直闪光，我当是萤火虫，喊你师父看，他只笑。”",null,null,"王婶");
       break;
     case "child1":
       showDialog(f.gotTungLong
-        ? "👦 小石头：“青云哥哥的剑好亮！我以后也要扛一把更大的！”"
-        : "👦 小石头压低声音：“西北角！亮晶晶的！我亲眼看见的——你可别告诉别人是我说的！”",null,null,"小石头");
+        ? "小石头：“青云哥哥的剑好亮！我以后也要扛一把更大的！”"
+        : "小石头压低声音：“西北角！亮晶晶的！我亲眼看见的——你可别告诉别人是我说的！”",null,null,"小石头");
       break;
     case "grandma": {
       if(f.snakeDead){
-        showDialog("👵 周婆婆拉着你的手老泪纵横：“我的儿啊……都回来了，都回来了。青云，你真是我们安宁村的恩人哪。”",null,null,"周婆婆");
+        showDialog("周婆婆拉着你的手老泪纵横：“我的儿啊……都回来了，都回来了。青云，你真是我们安宁村的恩人哪。”",null,null,"周婆婆");
       } else if(!f.metGrandma){
         f.metGrandma = true;
         showDialog([
-          "👵 周婆婆坐在门槛上抹眼泪：“青云少侠……我女儿被瘴气林蛇窟的蛇妖掳去了，说要拿她……呜呜。”",
+          "周婆婆坐在门槛上抹眼泪：“青云少侠……我女儿被瘴气林蛇窟的蛇妖掳去了，说要拿她……呜呜。”",
           "“村长家的小月丫头，剑练得比我那儿还勤。你若肯带上她……婆婆这把老骨头，给你磕头了。”",
           "（先去村东的村长家找林小月，再往南过瘴气林。记住：<b>身法</b>定了命中与逃跑，别穿太沉的铠）",
-        ], ()=>{ P.money+=200; log("📜 接到任务：救出周婆婆的女儿。得到 200 文酬劳。"); updateHUD(); saveGame(true); }, null, "周婆婆 · 安宁村");
+        ], ()=>{ P.money+=200; log("接到任务：救出周婆婆的女儿。得到 200 文酬劳。"); updateHUD(); saveGame(true); }, null, "周婆婆 · 安宁村");
       } else {
-        showDialog("👵 “小月在村长家东边练剑。蛇窟在林子最深处……少侠多保重。”",null,null,"周婆婆");
+        showDialog("“小月在村长家东边练剑。蛇窟在林子最深处……少侠多保重。”",null,null,"周婆婆");
       }
       break; }
     case "chief": {
       if(!f.xiaoyue){
         showDialog([
-          "👨 林村长坐在院里擦汗：“小月？那丫头整日舞剑，连饭都顾不上吃。”",
+          "林村长坐在院里擦汗：“小月？那丫头整日舞剑，连饭都顾不上吃。”",
           "“她要是愿意跟你去，你可得护好她——我们林家就这一个闺女。”",
-        ], null, [{label:"👧 请林小月同行", fn:joinXiaoyue}, {label:"再想想", fn:()=>{}}], "林村长");
+        ], null, [{label:"请林小月同行", fn:joinXiaoyue}, {label:"再想想", fn:()=>{}}], "林村长");
       } else {
-        showDialog("👨 村长欣慰地看着你们：“合璧双剑，天下无双。去吧，一路平安。”",null,null,"林村长");
+        showDialog("村长欣慰地看着你们：“合璧双剑，天下无双。去吧，一路平安。”",null,null,"林村长");
       }
       break; }
     case "xiaoyue": {
       if(!f.xiaoyue){
-        showDialog("👧 林小月挽了个剑花，剑尖轻点地面：“哼，陆青云，你终于想起我了？蛇窟那条大爬虫，我早就想去会会它！”",
-          null, [{label:"👧 结伴同行（双人合璧解锁）", fn:joinXiaoyue}, {label:"下次再说", fn:()=>{}}], "林小月");
+        showDialog("林小月挽了个剑花，剑尖轻点地面：“哼，陆青云，你终于想起我了？蛇窟那条大爬虫，我早就想去会会它！”",
+          null, [{label:"结伴同行（双人合璧解锁）", fn:joinXiaoyue}, {label:"下次再说", fn:()=>{}}], "林小月");
       }
       break; }
     case "shop2":
-      showDialog("🧑‍💼 掌柜的算盘一响：“青阴君、回神丹、飞蝗石、灵芝草，应有尽有。青铜铠月丝衣都在后柜，瞧好价钱。”",
-        null, [{label:"🛒 打开杂货铺", fn:()=>openShop("安宁村杂货铺","general")}, {label:"离开", fn:()=>{}}], "杂货掌柜");
+      showDialog("掌柜的算盘一响：“青阴君、回神丹、飞蝗石、灵芝草，应有尽有。青铜铠月丝衣都在后柜，瞧好价钱。”",
+        null, [{label:"打开杂货铺", fn:()=>openShop("安宁村杂货铺","general")}, {label:"离开", fn:()=>{}}], "杂货掌柜");
       break;
     case "pawn": {
       const first = !f.pawnHint; f.pawnHint = true;
       showDialog(first
-        ? "🧔 当铺掌柜眯着眼笑：“客官当东西？实话告诉你——柜台上那株【灵芝草】，别处卖四十文，我这里……四百四十四文，童叟无欺！”（这可是传了二十年的「致富经」）"
-        : "🧔 “老规矩，老价钱。灵芝草四百四十四文一株，走过路过不要错过。”",
-        null, [{label:"🧔 当铺交易（高价回收）", fn:()=>openShop("安宁村当铺","pawn")}, {label:"离开", fn:()=>{}}], "当铺掌柜");
+        ? "当铺掌柜眯着眼笑：“客官当东西？实话告诉你——柜台上那株【灵芝草】，别处卖四十文，我这里……四百四十四文，童叟无欺！”（这可是传了二十年的「致富经」）"
+        : "“老规矩，老价钱。灵芝草四百四十四文一株，走过路过不要错过。”",
+        null, [{label:"当铺交易（高价回收）", fn:()=>openShop("安宁村当铺","pawn")}, {label:"离开", fn:()=>{}}], "当铺掌柜");
       break; }
     case "villager2":
-      showDialog("🧑 阿牛挠头：“瘴气林里野兽凶，蛇妖更凶。村里老人说，林子里有棵老树，树洞里能摸到好东西……你懂的。”",null,null,"阿牛");
+      showDialog("阿牛挠头：“瘴气林里野兽凶，蛇妖更凶。村里老人说，林子里有棵老树，树洞里能摸到好东西……你懂的。”",null,null,"阿牛");
       break;
     case "girl": {
-      showDialog("👧 铁栏后的少女拼命拍栏杆：“少侠！蛇妖就在前面，你打倒它就能救我了！小心它的万毒噬心——备好解药……不，备好青阴君！”",null,null,"被困的少女");
+      showDialog("铁栏后的少女拼命拍栏杆：“少侠！蛇妖就在前面，你打倒它就能救我了！小心它的万毒噬心——备好解药……不，备好青阴君！”",null,null,"被困的少女");
       break; }
     default:
       if(n.enemy) startEnemyBattle(n);
@@ -1969,9 +2049,9 @@ function joinXiaoyue(){
   f.xiaoyue = true;
   P.compHp = companionStats().maxhp;
   showDialog([
-    "👧 林小月收剑入鞘，眼睛亮得像星星：“说好了——以后打架，我在前面，你补刀。咱俩的【双人合璧】，连护剑神都得让三分！”",
-    "✨ 林小月加入队伍！战斗中她会自动补刀，真气足够时可发动【双人合璧】。",
-  ], ()=>{ log("👧 林小月加入队伍！"); updateHUD(); draw(); saveGame(true); }, null, "林小月");
+    "林小月收剑入鞘，眼睛亮得像星星：“说好了——以后打架，我在前面，你补刀。咱俩的【双人合璧】，连护剑神都得让三分！”",
+    "林小月加入队伍！战斗中她会自动补刀，真气足够时可发动【双人合璧】。",
+  ], ()=>{ log("林小月加入队伍！"); updateHUD(); draw(); saveGame(true); }, null, "林小月");
 }
 
 /* ---------------- 商店 ---------------- */
@@ -2029,7 +2109,7 @@ function renderShop(){
       const extra = isEquip?equipDeltaHtml(id):"";
       addRow(id, (qty>1?`${total} 文（${price}×${qty}）`:`${price} 文`) + ` · 持×${have}`, owned?"已拥有":(total<=P.money?`买 ×${qty}`:"钱不够"), owned||total>P.money, ()=>{
         P.money -= total; takeItem(id,qty); sfx("coin");
-        if(isEquip && id==="silk") log("🧣 买下月丝衣，可在背包装备。");
+        if(isEquip && id==="silk") log("买下月丝衣，可在背包装备。");
         else if(qty>1) log(`买入【${it.name}】×${qty}。`);
         renderShop(); updateHUD(); saveGame(true);
       }, extra, isEquip?null:id, null);
@@ -2049,7 +2129,7 @@ function renderShop(){
       const v = sellPrice(id);
       const sellN = count=>{
         S.inv[id] -= count; P.money += v*count; sfx("coin");
-        if(id==="lingzhi" && shopCtx.kind==="pawn") log(`🧔 掌柜笑得合不拢嘴：“${v*count} 文，数好咯！”（灵芝草 222 买入、当铺 444 卖出——老味道！）`);
+        if(id==="lingzhi" && shopCtx.kind==="pawn") log(`掌柜笑得合不拢嘴：“${v*count} 文，数好咯！”（灵芝草 222 买入、当铺 444 卖出——老味道！）`);
         else log(`卖出【${ITEMS[id].name}】×${count}，+${v*count} 文。`);
         renderShop(); updateHUD(); saveGame(true);
       };
@@ -2079,13 +2159,13 @@ function gainExp(n){
     P.hp = P.maxhp; P.mp = P.maxmp;
     if(hasCompanion()) P.compHp = companionStats().maxhp;
     sfx("levelup");
-    log(`🎉 升级！现在 Lv.${P.lv}，属性全面提升，生命真气已补满。`);
+    log(`升级！现在 Lv.${P.lv}，属性全面提升，生命真气已补满。`);
   }
 }
 function startEnemyBattle(n){
   const f = flags();
   if(n.id==="guardian" && lightsDone()<3){
-    showDialog("🔥 洞窟中央的阵法嗡嗡作响——三盏护灯兽未灭，护剑神便刀枪不入。先去吹灭灯火！",null,null,"镇魔阵");
+    showDialog("洞窟中央的阵法嗡嗡作响——三盏护灯兽未灭，护剑神便刀枪不入。先去吹灭灯火！",null,null,"镇魔阵");
     return;
   }
   startBattle(n.enemy, { npcId:n.id });
@@ -2108,14 +2188,14 @@ function startBattle(enemyId, opts){
   }
   $("bEnemyName").textContent = `${base.name}（Lv.${base.lv}）`;
   $("bLog").innerHTML = "";
-  blog(`⚔ 遭遇【${base.name}】！（Lv.${base.lv}，生命 ${base.hp}）`);
+  blog(`遭遇【${base.name}】！（Lv.${base.lv}，生命 ${base.hp}）`);
   sfx("encounter");
-  if(base.boss) blog("🔒 对方气机锁定你了，这一战只能打到底。");
+  if(base.boss) blog("对方气机锁定你了，这一战只能打到底。");
   renderBattleHUD(); renderBattleActions();
   // 身法比拼：敌人更快时先偷袭
   const st = getStats();
   if(base.spd > st.spd + 6 && !B.over){
-    blog(`💨 ${base.name}身法极快，抢先出手！`);
+    blog(`${base.name}身法极快，抢先出手！`);
     B.busy = true; renderBattleActions();
     setTimeout(()=>enemyTurn(), 650);
   }
@@ -2135,8 +2215,9 @@ function floatDmg(container,text,color,leftPct,topPct){
 }
 function slashFx(big){
   const s=document.createElement("div"); s.className="slashFx";
-  s.textContent = big ? "💞" : "⚔️";
-  if(big) s.style.fontSize="86px";
+  s.textContent = big ? "合璧" : "斩";
+  s.style.fontWeight = "bold";
+  if(big) s.style.fontSize="54px";
   $("bStage").appendChild(s); setTimeout(()=>s.remove(),430);
 }
 function partyLunge(i){
@@ -2154,12 +2235,12 @@ function renderBattleHUD(){
   $("bEnemyHpBar").style.width = pct+"%";
   $("bEnemyHpText").textContent = `生命 ${Math.max(0,B.ehp)} / ${B.e.hp}`;
   const st = getStats();
-  let html = `<div class="bMember"><img src="${P.weapon==="zhenmo"?"assets/hero-zhenmo.png":"assets/hero-sprite.png"}" alt="" style="height:38px;vertical-align:middle;border-radius:6px;background:#fdf6e3"> <b>🗡 ${P.name}</b> Lv.${P.lv}<div class="bar"><div class="hpbar" style="width:${clamp(P.hp/P.maxhp*100,0,100)}%"></div></div>
+  let html = `<div class="bMember"><img src="${P.weapon==="zhenmo"?"assets/hero-zhenmo.png":"assets/hero-sprite.png"}" alt="" style="height:38px;vertical-align:middle;border-radius:6px;background:#fdf6e3"> <b>${P.name}</b> Lv.${P.lv}<div class="bar"><div class="hpbar" style="width:${clamp(P.hp/P.maxhp*100,0,100)}%"></div></div>
     <div class="bar"><div class="mpbar" style="width:${clamp(P.mp/P.maxmp*100,0,100)}%"></div></div>
     生命 ${Math.max(0,P.hp)}/${P.maxhp} · 真气 ${Math.max(0,P.mp)}/${P.maxmp}<br><small>攻 ${st.atk} 防 ${st.def} 身法 ${st.spd}</small></div>`;
   if(hasCompanion()){
     const c = companionStats();
-    html += `<div class="bMember"><img src="assets/npc-xiaoyue.png" alt="" style="height:38px;vertical-align:middle;border-radius:6px;background:#fdf6e3"> <b>👧 林小月</b> Lv.${c.lv}<div class="bar"><div class="hpbar" style="width:${clamp(P.compHp/c.maxhp*100,0,100)}%"></div></div>
+    html += `<div class="bMember"><img src="assets/npc-xiaoyue.png" alt="" style="height:38px;vertical-align:middle;border-radius:6px;background:#fdf6e3"> <b>林小月</b> Lv.${c.lv}<div class="bar"><div class="hpbar" style="width:${clamp(P.compHp/c.maxhp*100,0,100)}%"></div></div>
       生命 ${Math.max(0,P.compHp)}/${c.maxhp}<br><small>攻 ${c.atk} 身法 ${c.spd}</small></div>`;
   }
   $("bParty").innerHTML = html;
@@ -2180,13 +2261,13 @@ function renderBattleActions(){
     b.onclick = fn; box.appendChild(b);
   };
   add(`<img class="itemIcon" src="assets/icons/${P.weapon}.png" alt=""> 普通攻击`,"剑走偏锋", false, ()=>playerAttack("normal"));
-  if(flags().metMaster) add("✨ 降魔符法",`耗真气 20 · 伤 ≈${60+st.spi*7}`, P.mp<20, ()=>playerAttack("fu"));
-  if(flags().learnedJian) add("⚡ 剑气术",`耗真气 35 · 伤 ≈${120+st.spi*10}`, P.mp<35, ()=>playerAttack("jian"));
-  if(hasCompanion()) add("💞 双人合璧",`耗真气 30 · 小月助战重击`, P.mp<30||P.compHp<=0, ()=>playerAttack("combo"));
+  if(flags().metMaster) add("降魔符法",`耗真气 20 · 伤 ≈${60+st.spi*7}`, P.mp<20, ()=>playerAttack("fu"));
+  if(flags().learnedJian) add("剑气术",`耗真气 35 · 伤 ≈${120+st.spi*10}`, P.mp<35, ()=>playerAttack("jian"));
+  if(hasCompanion()) add("双人合璧",`耗真气 30 · 小月助战重击`, P.mp<30||P.compHp<=0, ()=>playerAttack("combo"));
   if((S.inv.feihuang||0)>0) add(`<img class="itemIcon" src="assets/icons/feihuang.png" alt=""> 投掷飞蝗石 ×${S.inv.feihuang}`,`固定 ${ITEMS.feihuang.dmg}+ 伤害`, false, ()=>playerAttack("throw"));
   if((S.inv.qingyin||0)>0) add(`<img class="itemIcon" src="assets/icons/qingyin.png" alt=""> 青阴君 ×${S.inv.qingyin}`,`回复 ${ITEMS.qingyin.heal} 生命`, false, ()=>playerAttack("heal"));
   if((S.inv.huitan||0)>0) add(`<img class="itemIcon" src="assets/icons/huitan.png" alt=""> 回神丹 ×${S.inv.huitan}`,`回复 ${ITEMS.huitan.healMp} 真气`, false, ()=>playerAttack("mp"));
-  add("🏃 逃跑", B.canFlee?`身法 ${st.spd} vs ${B.e.spd}`:"无路可退", !B.canFlee, tryFlee);
+  add("逃跑", B.canFlee?`身法 ${st.spd} vs ${B.e.spd}`:"无路可退", !B.canFlee, tryFlee);
   renderBattleHUD();
 }
 async function shakeEnemy(){
@@ -2205,10 +2286,10 @@ async function playerAttack(kind){
   if(kind==="heal"){
     S.inv.qingyin--; const before=P.hp; P.hp=Math.min(P.maxhp,P.hp+ITEMS.qingyin.heal);
     sfx("heal"); floatDmg($("bParty"),"+"+(P.hp-before),"#7fd67f",24,4);
-    blog(`❤ 服下青阴君，恢复生命 ${P.hp-before}。`,"good");
+    blog(`服下青阴君，恢复生命 ${P.hp-before}。`,"good");
   } else if(kind==="mp"){
     S.inv.huitan--; const before=P.mp; P.mp=Math.min(P.maxmp,P.mp+ITEMS.huitan.healMp);
-    blog(`💧 服下回神丹，恢复真气 ${P.mp-before}。`,"good");
+    blog(`服下回神丹，恢复真气 ${P.mp-before}。`,"good");
   } else {
     if(kind==="fu"){ P.mp-=20; label="降魔符法"; hit = Math.random()*100 < hitChance(st.spd,e.spd,94);
       dmg = Math.round((60+st.spi*7)*rnd(.9,1.15) - e.def*.3); }
@@ -2223,8 +2304,8 @@ async function playerAttack(kind){
     dmg = Math.max(1, dmg);
     if(hit){ B.ehp -= dmg; shakeEnemy(); slashFx(kind==="combo"); floatDmg($("bStage"),"-"+dmg, kind==="combo"?"#ffb347":"#ffffff");
       if(kind==="combo"){ sfx("combo"); partyLunge(0); partyLunge(1); } else { sfx(kind==="throw"?"throw":"hit"); partyLunge(0); }
-      blog(`💥 【${label}】命中，造成 ${dmg} 点伤害！`); }
-    else blog(`💨 【${label}】被躲开了！`);
+      blog(`【${label}】命中，造成 ${dmg} 点伤害！`); }
+    else blog(`【${label}】被躲开了！`);
   }
   renderBattleHUD();
   if(B.ehp<=0){ await sleep(450); return winBattle(); }
@@ -2235,10 +2316,10 @@ async function playerAttack(kind){
     if(Math.random()<0.8){
       const d = Math.max(1, Math.round(c.atk*rnd(.85,1.2) - e.def*.5));
       B.ehp -= d; shakeEnemy(); sfx("hit"); slashFx(false); floatDmg($("bStage"),"-"+d,"#ffd7e6",38,30); partyLunge(1);
-      blog(`👧 林小月补上一剑，造成 ${d} 点伤害！`);
+      blog(`林小月补上一剑，造成 ${d} 点伤害！`);
       renderBattleHUD();
       if(B.ehp<=0){ await sleep(450); return winBattle(); }
-    } else blog("👧 林小月这剑刺空了。");
+    } else blog("林小月这剑刺空了。");
   }
   await sleep(420);
   if(!B.over) enemyTurn();
@@ -2252,7 +2333,7 @@ async function enemyTurn(){
   const hit = Math.random()*100 < hitChance(e.spd, st.spd, 80);
   let targetCompanion = hasCompanion() && P.compHp>0 && Math.random()<0.3;
   if(!hit){
-    blog(`🌀 ${e.name}的【${skillName}】落空了！`);
+    blog(`${e.name}的【${skillName}】落空了！`);
   } else {
     let raw = heavy ? e.atk*1.55 + e.spi*2 : e.atk;
     if(targetCompanion){
@@ -2260,13 +2341,13 @@ async function enemyTurn(){
       const d = Math.max(1, Math.round(raw*rnd(.9,1.1) - c.def*.6));
       P.compHp -= d;
       sfx("hurt"); partyShake(); floatDmg($("bParty"),"-"+d,"#ff8a75",72,4);
-      blog(`👹 ${e.name}【${skillName}】打向小月，造成 ${d} 点伤害！`,"bad");
-      if(P.compHp<=0){ P.compHp=0; blog("👧 林小月力竭退下，接下来只能靠你了！","bad"); }
+      blog(`${e.name}【${skillName}】打向小月，造成 ${d} 点伤害！`,"bad");
+      if(P.compHp<=0){ P.compHp=0; blog("林小月力竭退下，接下来只能靠你了！","bad"); }
     } else {
       const d = Math.max(1, Math.round(raw*rnd(.9,1.1) - st.def*.75));
       P.hp -= d;
       sfx("hurt"); partyShake(); floatDmg($("bParty"),"-"+d,"#ff8a75",24,4);
-      blog(`👹 ${e.name}【${skillName}】造成 ${d} 点伤害！（你生命 ${Math.max(0,P.hp)}）`,"bad");
+      blog(`${e.name}【${skillName}】造成 ${d} 点伤害！（你生命 ${Math.max(0,P.hp)}）`,"bad");
     }
   }
   renderBattleHUD();
@@ -2280,11 +2361,11 @@ async function tryFlee(){
   const chance = clamp(42 + (st.spd-B.e.spd)*2.2, 10, 90);
   await sleep(350);
   if(Math.random()*100<chance){
-    blog("🏃 你身法如风，成功逃出了战斗！");
+    blog("你身法如风，成功逃出了战斗！");
     await sleep(550); endBattle(false);
-    log("🏃 逃离了战斗。");
+    log("逃离了战斗。");
   } else {
-    blog("🌀 被缠住了，逃不掉！","bad");
+    blog("被缠住了，逃不掉！","bad");
     await sleep(400); enemyTurn();
   }
 }
@@ -2297,9 +2378,9 @@ async function winBattle(){
   if(!B||B.over) return;
   B.over = true; B.busy = true; renderBattleActions();
   const e = B.e, npcId = B.npcId;
-  blog(`🎉 击败【${e.name}】！获得经验 ${e.exp}，金钱 ${e.money} 文。`,"gold");
-  sfx("win"); floatDmg($("bStage"),"🎉 胜利！","#ffd95e",50,30);
-  $("bEnemySprite").style.display="none"; $("bEnemyEmoji").style.display=""; $("bEnemyEmoji").textContent = "💨";
+  blog(`击败【${e.name}】！获得经验 ${e.exp}，金钱 ${e.money} 文。`,"gold");
+  sfx("win"); floatDmg($("bStage"),"胜利！","#ffd95e",50,30);
+  $("bEnemySprite").style.display="none"; $("bEnemyEmoji").style.display=""; $("bEnemyEmoji").textContent = "";
   await sleep(700);
   $("battle").style.display="none";
   P.money += e.money;
@@ -2312,42 +2393,42 @@ async function winBattle(){
   if(npcId && ["light1","light2","light3"].includes(npcId)){
     const done = lightsDone();
     if(done<3){
-      showDialog(`🔥 灯兽倒下了，洞窟里只剩 ${3-done} 盏灯火。继续！`,null,null,"伏魔洞");
+      showDialog(`灯兽倒下了，洞窟里只剩 ${3-done} 盏灯火。继续！`,null,null,"伏魔洞");
     } else if(!f.learnedJian){
       f.learnedJian = true;
       showDialog([
-        "✨ 三灯皆灭的一瞬，洞窟深处剑气冲霄——你福至心灵，悟得了师门绝学【剑气术】（耗真气 35，伤 ≈"+(120+P.spiBase*10)+"）！",
-        "😈 中央阵法上的金光骤然熄灭。护剑神抬起头，死死盯着你手里的钨龙剑。",
+        "三灯皆灭的一瞬，洞窟深处剑气冲霄——你福至心灵，悟得了师门绝学【剑气术】（耗真气 35，伤 ≈"+(120+P.spiBase*10)+"）！",
+        "中央阵法上的金光骤然熄灭。护剑神抬起头，死死盯着你手里的钨龙剑。",
       ], ()=>saveGame(true), null, "顿悟");
-      log("✨ 学会【剑气术】！");
+      log("学会【剑气术】！");
     }
   } else if(npcId==="guardian"){
     f.gotZhenmo = true; takeItem("zhenmo",1); P.weapon="zhenmo";
     showDialog([
-      "⚔ 护剑神轰然倒下，其身后的石台上，一柄古剑缓缓升起，剑身铭文流转着镇魔之光。",
+      "护剑神轰然倒下，其身后的石台上，一柄古剑缓缓升起，剑身铭文流转着镇魔之光。",
       "【镇魔剑】攻击 +120，已自动装备！回清风观向师父复命吧。",
     ], ()=>{ updateHUD(); saveGame(true); }, null, "镇魔剑");
-    log("⚔ 得到镇魔剑并装备！");
+    log("得到镇魔剑并装备！");
   } else if(npcId==="snakeBoss"){
     f.snakeDead = true; f.girlRescued = true;
     showDialog([
-      "🐲 瘴气蛇妖庞大的身躯轰然倒地，林间毒雾开始消散。",
-      "👧 你劈开铁栏，少女扑出来哭道：“我叫周小萱……多谢少侠！娘还在村里等着呢，你快带我回去——不，你先去回禀周婆婆，我自己能走！”",
-      "🎉【第一章 · 伏魔剑】就此完结。谢谢你玩这个小原型！后续的李府救人、石梦城、三清山……都等着我们一起扩写。",
+      "瘴气蛇妖庞大的身躯轰然倒地，林间毒雾开始消散。",
+      "你劈开铁栏，少女扑出来哭道：“我叫周小萱……多谢少侠！娘还在村里等着呢，你快带我回去——不，你先去回禀周婆婆，我自己能走！”",
+      "【第一章 · 伏魔剑】就此完结。谢谢你玩这个小原型！后续的李府救人、石梦城、三清山……都等着我们一起扩写。",
     ], ()=>{
       if(hasCompanion()) P.compHp = companionStats().maxhp;
       updateHUD(); draw(); saveGame(true);
-      log("🎉 第一章通关！安宁村的周婆婆在等你的好消息。");
+      log("第一章通关！安宁村的周婆婆在等你的好消息。");
     }, null, "蛇窟");
   } else {
-    log(`🎉 击败${e.name}，+${e.exp} 经验、+${e.money} 文。`);
+    log(`击败${e.name}，+${e.exp} 经验、+${e.money} 文。`);
   }
   updateHUD(); draw(); saveGame(true);
 }
 async function loseBattle(){
   if(!B||B.over) return;
   B.over=true;
-  blog("💫 你眼前一黑……被路过的村人拖回了客栈。","bad");
+  blog("你眼前一黑……被路过的村人拖回了客栈。","bad");
   sfx("lose");
   await sleep(800);
   $("battle").style.display="none";
@@ -2358,7 +2439,7 @@ async function loseBattle(){
   if(hasCompanion()) P.compHp = companionStats().maxhp;
   P.map="village1"; P.x=9; P.y=11;
   updateHUD(); draw(); saveGame(true);
-  showDialog(`💫 醒来时已在云来村客栈。店小二说：“少侠你伤得不轻，药钱算账上——丢了 ${lost} 文，养好伤再去吧。”（已退回云来村，生命恢复一半）`,null,null,"客栈");
+  showDialog(`醒来时已在云来村客栈。店小二说：“少侠你伤得不轻，药钱算账上——丢了 ${lost} 文，养好伤再去吧。”（已退回云来村，生命恢复一半）`,null,null,"客栈");
 }
 
 /* ---------------- 输入 ---------------- */
@@ -2366,7 +2447,7 @@ document.addEventListener("pointerdown", initAudio, {passive:true});
 document.addEventListener("keydown", initAudio);
 function applySoundBtn(){
   const b=$("btnSound"); if(!b) return;
-  b.innerHTML = muted ? '🔇<span class="lbl">静音</span>' : '🎵<span class="lbl">音乐</span>';
+  b.innerHTML = muted ? '静<span class="lbl">静音</span>' : '音<span class="lbl">音乐</span>';
   b.title = muted ? "音乐：关（点击开启）" : "音乐：开（点击关闭）";
 }
 $("btnSound").onclick = ()=>{
@@ -2435,21 +2516,21 @@ $("btnInteractTouch").addEventListener("click", ()=>{ if(dlg.active) advanceDial
 }
 $("btnBag").onclick = toggleBag;
 $("btnSave").onclick = ()=>{
-  if(saveManualGame()) showDialog("💾 已手动存档。这是单独留下的还原点，之后自动保存最新进度也不会覆盖它。",null,null,"存档");
-  else showDialog("💾 存档失败：浏览器存储不可用。",null,null,"存档");
+  if(saveManualGame()) showDialog("已手动存档。这是单独留下的还原点，之后自动保存最新进度也不会覆盖它。",null,null,"存档");
+  else showDialog("存档失败：浏览器存储不可用。",null,null,"存档");
 };
 $("btnLoad").onclick = ()=>{
   const s = loadManualGameData();
-  if(!s){ showDialog("📂 还没有手动存档。点右上角「存档」可以单独留一个还原点；自动存档只保存最新进度，不能回到旧时刻。",null,null,"读档"); return; }
+  if(!s){ showDialog("还没有手动存档。点右上角「存档」可以单独留一个还原点；自动存档只保存最新进度，不能回到旧时刻。",null,null,"读档"); return; }
   applyState(s); P=S.P; syncView(true); dlg.speaker="";
-  log("📂 已读取手动存档。");
+  log("已读取手动存档。");
   if(hasCompanion() && P.compHp<=0) P.compHp = companionStats().maxhp;
   updateHUD(); draw(); showBanner(MAPS[P.map].name);
-  showDialog("📂 已回到手动存档的那一刻。",null,null,"读档");
+  showDialog("已回到手动存档的那一刻。",null,null,"读档");
 };
 $("btnNew").onclick = ()=>{
-  showDialog("↺ 真要把这本旧词典翻到第一页重来？自动存档和手动存档都会被清空，无法恢复。",null,
-    [{label:"✔ 清空并重开", fn:()=>{ clearSaveData(); applyState(defaultState()); intro(true); }},
+  showDialog("真要把这本旧词典翻到第一页重来？自动存档和手动存档都会被清空，无法恢复。",null,
+    [{label:"清空并重开", fn:()=>{ clearSaveData(); applyState(defaultState()); intro(true); }},
      {label:"手下留情，继续这本", fn:()=>{}}], "新游戏");
 };
 
@@ -2458,12 +2539,15 @@ $("btnNew").onclick = ()=>{
   const into=(id,parentId)=>{ const n=$(id), p=$(parentId); if(n&&p) p.appendChild(n); };
   into("statusPanel","hudStatus"); into("questPanel","hudQuest"); into("logPanelWrap","hudLog");
   into("btnPanel","hudButtons");
+  /* 状态/目标/见闻/按钮搬进顶部标题空白区，地图不再被 HUD 遮挡 */
+  const hdr=$("topBar");
+  ["hudStatus","hudQuest","hudLog","hudButtons"].forEach(id=>{ const n=$(id); if(n&&hdr) hdr.appendChild(n); });
   const dev = $("devPanel"); if(dev) dev.remove();
   const bp2=$("btnPanel");
   if(bp2){
     const rows=bp2.querySelectorAll(".btnRow");
     if(rows.length>1){ rows[0].append(...rows[1].children); rows[1].remove(); }
-    const faces={btnBag:'🎒<span class="lbl">背包</span>',btnSave:'💾<span class="lbl">存档</span>',btnSound:'🎵<span class="lbl">音乐</span>',btnLoad:'📂<span class="lbl">读档</span>',btnNew:'↺<span class="lbl">新开</span>'};
+    const faces={btnBag:'包<span class="lbl">背包</span>',btnSave:'存<span class="lbl">存档</span>',btnSound:'音<span class="lbl">音乐</span>',btnLoad:'读<span class="lbl">读档</span>',btnNew:'新<span class="lbl">新开</span>'};
     const titles={btnBag:"背包 (I)",btnSave:"手动存档（单独还原点，不会被自动存档覆盖）",btnSound:"音乐：开（点击关闭）",btnLoad:"读取手动存档",btnNew:"新游戏（会清空全部存档）"};
     for(const id in faces){ const b=$(id); if(b){ b.innerHTML=faces[id]; b.title=titles[id]; } }
     applySoundBtn();
@@ -2480,12 +2564,12 @@ function intro(restarted){
   if(hasCompanion()===false) P.compHp = 0;
   updateHUD(); draw(); showBanner(MAPS[P.map].name);
   showDialog([
-    "📟 二十年前的某个午后，电子词典的绿屏亮起——一行小字跳出来：",
+    "二十年前的某个午后，电子词典的绿屏亮起——一行小字跳出来：",
     "【拔魔 BAMO】第一章 · 伏魔剑。　你扮演青年剑客<b>陆青云</b>，在云来村长大，师承清风观云谷真人。",
-    "🎮 操作：WASD / 方向键移动，E 对话搜寻，I 开背包。踩到地图边缘的箭头可以去别处；草丛里可能蹦出野兽。",
-    "🌱 第一步：去云来村<b>西北角</b>，找找亮晶晶的东西……（花盆、井边也别放过，老伏魔记的规矩了）",
-  ], ()=>{ log("📖 故事开始。先去西北角！"); saveGame(true); }, null, "拔魔");
-  if(restarted) log("↺ 新游戏开始。");
+    "操作：WASD / 方向键移动，E 对话搜寻，I 开背包。踩到地图边缘的箭头可以去别处；草丛里可能蹦出野兽。",
+    "第一步：去云来村<b>西北角</b>，找找亮晶晶的东西……（花盆、井边也别放过，老伏魔记的规矩了）",
+  ], ()=>{ log("故事开始。先去西北角！"); saveGame(true); }, null, "拔魔");
+  if(restarted) log("新游戏开始。");
 }
 function hideTitle(){ $("titleScreen").style.display="none"; initAudio(); }
 function newGameFromTitle(){
@@ -2499,7 +2583,7 @@ function newGameFromTitle(){
   if(saved && saved.P){
     applyState(saved); P = S.P; hasSave = true;
     if(hasCompanion() && P.compHp<=0) P.compHp = companionStats().maxhp;
-    log("📂 已自动读取上次存档。");
+    log("已自动读取上次存档。");
   }
   syncView(true);
   updateHUD();
@@ -2511,15 +2595,15 @@ function newGameFromTitle(){
     hideTitle();
     if(hasSave){
       showBanner(MAPS[P.map].name);
-      showDialog("📟 旧词典翻到了上次那一页——最新自动存档已读取。想回到某个节点，可用右上角「存档」留还原点，再用「读档」恢复。",
-        ()=>{ log("🚶 继续冒险。"); saveGame(true); }, null, "拔魔");
+      showDialog("旧词典翻到了上次那一页——最新自动存档已读取。想回到某个节点，可用右上角「存档」留还原点，再用「读档」恢复。",
+        ()=>{ log("继续冒险。"); saveGame(true); }, null, "拔魔");
     } else intro(false);
   };
   let titleNewArmed = false, titleNewTimer = null;
   $("btnTitleNew").onclick = ()=>{
     if(!titleNewArmed){
       titleNewArmed = true;
-      $("btnTitleNew").textContent = "⚠ 再点一次：清空全部存档";
+      $("btnTitleNew").textContent = "再点一次：清空全部存档";
       titleNewTimer = setTimeout(()=>{ titleNewArmed=false; $("btnTitleNew").textContent="新的开始"; }, 3500);
       return;
     }
