@@ -144,6 +144,79 @@
     transition:transform .15s,filter .15s}
   .titleBtns button:hover{transform:translateY(-2px);filter:brightness(1.06)}
   .titleHint{font-size:12.5px!important;color:#93a98b!important}
+  /* ===== v3 混合式改版：逸剑 HUD + 太吾双立绘对话 + DQ3 战斗命令窗 + 逸剑三栏背包 ===== */
+  #app{display:block;max-width:1080px}
+  aside{display:none}
+  #cv{image-rendering:pixelated}
+  #screenWrap{line-height:0}
+  #hudLeft{position:absolute;top:10px;left:10px;width:254px;display:flex;flex-direction:column;gap:8px;z-index:5;line-height:1.5;transition:opacity .3s}
+  #hudButtons{position:absolute;top:10px;right:10px;z-index:5;line-height:1.5}
+  #hudStatus .panel,#hudQuest .panel,#hudLog .panel{background:rgba(16,22,16,.82);border:1.5px solid rgba(217,196,143,.55);border-radius:10px;color:#f0e6cf;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  #hudLeft .panel h3{margin:0 0 6px;font-size:13px;letter-spacing:3px;color:#d9c48f;border-bottom:1px solid rgba(217,196,143,.35);padding-bottom:5px}
+  #hudLeft .statRow{font-size:12.5px;color:#e6dcc0}
+  #hudLeft .bar{height:9px;background:rgba(0,0,0,.55);border-color:rgba(217,196,143,.5);margin:2px 0 6px}
+  #hudLeft .statGrid{font-size:12.5px;color:#e6dcc0}
+  #hudLeft #questText{font-size:13px;color:#f0e6cf;line-height:1.6}
+  #hudLeft #logPanel{color:#cfd8bd;font-size:12px;max-height:96px}
+  #hudButtons .panel{background:transparent;border:none;box-shadow:none;padding:0}
+  #hudButtons .btnRow{flex-wrap:nowrap;gap:6px;margin:0!important}
+  #hudButtons .sbtn{flex:none;width:42px;height:42px;padding:0;font-size:19px;border-radius:9px;background:rgba(16,22,16,.82);border:1.5px solid rgba(217,196,143,.55);color:#f0e6cf;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+  #hudButtons .sbtn:hover{filter:none;background:rgba(62,107,79,.92)}
+  #hudButtons #btnNew{background:rgba(157,59,46,.88)}
+  #hudButtons #btnBag{background:rgba(62,107,79,.94)}
+  #devPanel{background:linear-gradient(#f9f0dc,#f0e1bf);color:var(--ink);margin-top:12px}
+  /* 对话：双立绘 + 编号选项 */
+  #dialog{margin-top:12px;background:linear-gradient(#fdf6e3,#f3e7c8);border:2.5px solid #8a6d4b;border-radius:10px;padding:12px 16px;min-height:132px;align-items:stretch}
+  .dlgPortrait{width:104px;flex:none;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;transition:opacity .25s,filter .25s}
+  .dlgPortrait img{height:118px;max-width:104px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 4px rgba(60,40,10,.35))}
+  .dlgPortrait.dlgDim{opacity:.32;filter:grayscale(.7)}
+  #dlgEmojiR{font-size:56px;line-height:1}
+  #dialogSpeaker{font-size:15px;letter-spacing:2px}
+  #dialogText{font-size:16.5px;min-height:56px;padding-top:2px}
+  #dialogOptions button{position:relative;padding-left:36px}
+  .optKey{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:19px;height:19px;line-height:19px;text-align:center;background:var(--accent2);color:#fff;border-radius:4px;font-size:12px}
+  #dialogOptions button:hover .optKey{background:var(--accent)}
+  /* 战斗：DQ3 命令窗布局 */
+  #battleCard{width:min(880px,96vw);background:linear-gradient(#2a2118,#1d1710);border:2.5px solid #a8895a;color:#f0e6cf}
+  #bStage{border-color:#a8895a}
+  #bEnemyName{color:#2b2118}
+  #bEnemyHpText{color:#2b2118}
+  #bBottom{display:flex;gap:12px;margin-top:12px;align-items:stretch}
+  #bLog{flex:.85;background:rgba(253,246,227,.96);height:168px;margin-top:0;color:#2b2118}
+  #bLog div{color:#2b2118}
+  #bActions{flex:1.25;display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start;background:rgba(253,246,227,.08);border:1.5px solid rgba(217,196,143,.5);border-radius:10px;padding:10px;margin-top:0}
+  #bActions button{position:relative;text-align:left;padding:9px 8px 8px 36px;background:linear-gradient(#fdf6e3,#f0dfb8);border:1.5px solid #8a6d4b;border-radius:7px;color:var(--ink)}
+  #bActions button:hover:not(:disabled){background:#e9d5a8}
+  #bActions .actKey{position:absolute;left:7px;top:9px;width:19px;height:19px;line-height:19px;text-align:center;background:var(--accent2);color:#fff;border-radius:4px;font-size:12px}
+  #bActions button:disabled .actKey{background:#9a8a68}
+  #bActions .actLabel{font-size:14.5px}
+  #bActions .cost{margin-top:2px}
+  #bParty{flex:1;display:flex;flex-direction:column;gap:8px;margin-top:0}
+   160|  .bMember{background:rgba(253,246,227,.96);color:var(--ink);border-color:#a8895a}
+  /* 背包：逸剑三栏 */
+  #bagPanel{position:fixed;inset:0;background:rgba(10,14,10,.66);display:none;align-items:center;justify-content:center;z-index:60}
+  #bagCard{display:grid;grid-template-columns:252px 252px 1fr;width:min(920px,95vw);max-height:90vh;border-radius:12px;overflow:hidden;background:linear-gradient(#f9f0dc,#efe0c3);border:2.5px solid #7b5c39;box-shadow:0 16px 50px rgba(0,0,0,.6)}
+  #bagCard h3{color:#8a3527;letter-spacing:2px;margin:0 0 10px;font-size:16px;border-bottom:2px solid #c9b18a;padding-bottom:6px;position:relative}
+  #bagStatsCol{padding:18px;border-right:2px solid #c9ab7d;background:rgba(255,251,240,.55);overflow-y:auto}
+  #bagHeroCol{padding:18px 14px;border-right:2px solid #c9ab7d;display:flex;flex-direction:column;align-items:center;gap:10px;background:radial-gradient(circle at 50% 30%,rgba(255,252,240,.9),rgba(255,251,240,.35))}
+  #bagHeroImg{height:236px;max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 8px rgba(60,40,10,.35))}
+  #bagEquip{display:flex;flex-direction:column;gap:7px;width:100%}
+  .equipRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;background:rgba(255,253,244,.9);border:1.5px solid #c9b18a;border-radius:7px;font-size:13.5px}
+  .equipRow button{background:var(--accent2);color:#fff;border:none;border-radius:5px;padding:3px 12px;cursor:pointer;font-family:inherit}
+  .equipRow button:disabled{background:#b3a284}
+  #bagItemsCol{padding:18px;overflow-y:auto;max-height:90vh}
+  #bagClose{position:absolute;right:0;top:-3px;width:30px;height:30px;border-radius:50%;border:1.5px solid #8a6d4b;background:#fffdf4;cursor:pointer;font-size:14px;line-height:1;color:var(--ink)}
+  #bagStats .bar{margin-bottom:8px}
+  @media (max-width:900px){
+    #hudLeft{width:200px}
+    #hudLog{display:none}
+    #bagCard{grid-template-columns:1fr;overflow-y:auto}
+    #bagHeroImg{height:150px}
+    #bagStatsCol,#bagHeroCol{border-right:none;border-bottom:2px solid #c9ab7d}
+    #bBottom{flex-direction:column}
+    #bLog{height:104px}
+    #bParty{flex-direction:row}
+  }
 </style>
 </head>
 <body>
@@ -158,15 +231,22 @@
       <div id="screenWrap">
         <canvas id="cv" width="800" height="560"></canvas>
         <div id="glass"></div><div id="fade"></div>
+        <div id="hudLeft">
+          <div id="hudStatus"></div>
+          <div id="hudQuest"></div>
+          <div id="hudLog"></div>
+        </div>
+        <div id="hudButtons"></div>
       </div>
       <div id="dialog">
-        <div id="dialogAvatar">📜</div>
+        <div id="dlgPortraitL" class="dlgPortrait"><img id="dlgImgL" alt=""></div>
         <div id="dialogMain">
           <div id="dialogSpeaker"></div>
           <div id="dialogText">正在翻开旧词典……</div>
           <div id="dialogOptions"></div>
-          <div id="dialogHint">▼ 点击 / 按 Enter 继续</div>
+          <div id="dialogHint">▼ 点击 / 按 Enter 继续 · 数字键选择选项</div>
         </div>
+        <div id="dlgPortraitR" class="dlgPortrait"><img id="dlgImgR" alt=""><span id="dlgEmojiR"></span></div>
       </div>
       <div id="dpad">
         <div class="pad">
@@ -179,7 +259,7 @@
   </div>
 
   <aside>
-    <div class="panel">
+    <div class="panel" id="statusPanel">
       <h3 id="pName" style="display:flex;align-items:center;gap:10px"><img id="heroAvatarImg" src="assets/hero-sprite.png" alt="陆青云" style="width:38px;height:38px;object-fit:cover;object-position:top center;border-radius:50%;border:2px solid #8a6d4b;background:#fdf6e3">陆青云</h3>
       <div class="statRow"><span>等级 <b id="pLv">5</b></span><span>💰 <b id="pMoney">0</b> 文</span></div>
       <div class="statRow"><span>❤ 生命</span><span id="pHpText"></span></div>
@@ -192,12 +272,12 @@
       <div id="pCompanion" style="font-size:13px;margin-top:6px;color:var(--accent2)"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="questPanel">
       <h3>当前目标</h3>
       <div id="questText"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="btnPanel">
       <div class="btnRow">
         <button class="sbtn" id="btnBag">🎒 背包 (I)</button>
         <button class="sbtn ghost" id="btnSave">💾 存档</button>
@@ -210,17 +290,29 @@
     </div>
 
     <div class="panel" id="bagPanel">
-      <h3>🎒 背包</h3>
-      <div id="bagList"></div>
-      <p style="font-size:12px;color:#8a7350;margin:8px 0 0">消耗品在战斗里按按钮使用；装备可在此换下。带去当铺的东西另说……</p>
+      <div id="bagCard">
+        <div id="bagStatsCol">
+          <h3>陆青云 · 状态</h3>
+          <div id="bagStats"></div>
+        </div>
+        <div id="bagHeroCol">
+          <img id="bagHeroImg" alt="陆青云">
+          <div id="bagEquip"></div>
+        </div>
+        <div id="bagItemsCol">
+          <h3>🎒 背包 <button id="bagClose" title="关闭 (Esc)">✕</button></h3>
+          <div id="bagList"></div>
+          <p style="font-size:12px;color:#8a7350;margin:8px 0 0">消耗品在战斗里按按钮使用；装备在中间一栏换上。灵芝草别急着吃，带去当铺能卖 444 文……</p>
+        </div>
+      </div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="logPanelWrap">
       <h3>见闻</h3>
       <div id="logPanel"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="devPanel">
       <details class="devNotes">
         <summary>🛠 给开发者：这个原型怎么扩</summary>
         <p>单文件 <code>index.html</code>，无依赖。核心数据都在脚本顶部的常量里：</p>
@@ -262,9 +354,11 @@
       <div class="bHpWrap"><div id="bEnemyHpBar"></div></div>
       <div id="bEnemyHpText" style="font-size:13px"></div>
     </div>
-    <div id="bParty"></div>
-    <div id="bLog"></div>
-    <div id="bActions"></div>
+    <div id="bBottom">
+      <div id="bLog"></div>
+      <div id="bActions"></div>
+      <div id="bParty"></div>
+    </div>
   </div>
 </div>
 
@@ -633,14 +727,26 @@ function updateHUD(){
 /* ---------------- 背包 ---------------- */
 function renderBag(){
   const el = $("bagList"); if(!el) return;
-  let html = "";
-  const addEq = id => {
+  const st = getStats();
+  const bs = $("bagStats");
+  if(bs) bs.innerHTML =
+    `<div class="statRow"><span>等级</span><b>${P.lv}</b></div>`+
+    `<div class="statRow"><span>💰 金钱</span><b>${P.money} 文</b></div>`+
+    `<div class="statRow"><span>❤ 生命</span><b>${Math.max(0,P.hp)} / ${P.maxhp}</b></div><div class="bar"><div class="hpbar" style="width:${clamp(P.hp/P.maxhp*100,0,100)}%"></div></div>`+
+    `<div class="statRow"><span>✦ 真气</span><b>${Math.max(0,P.mp)} / ${P.maxmp}</b></div><div class="bar"><div class="mpbar" style="width:${clamp(P.mp/P.maxmp*100,0,100)}%"></div></div>`+
+    `<div class="statRow"><span>经验</span><b>${P.exp} / ${P.expNext}</b></div><div class="bar"><div class="expbar" style="width:${clamp(P.exp/P.expNext*100,0,100)}%"></div></div>`+
+    `<div class="statGrid"><span>攻击 <b>${st.atk}</b></span><span>防御 <b>${st.def}</b></span><span>身法 <b>${st.spd}</b></span><span>灵力 <b>${st.spi}</b></span></div>`;
+  const hi = $("bagHeroImg"); if(hi) hi.src = P.weapon==="zhenmo" ? "assets/hero-zhenmo.png" : "assets/hero-sprite.png";
+  const eq = $("bagEquip"); let eqHtml = "";
+  S.owned.forEach(id=>{
     const it = ITEMS[id];
     const equipped = (it.type==="weapon" && P.weapon===id) || (it.type==="armor" && P.armor===id);
-    html += `<div class="bagItem"><span>${itemIcon(id)} ${it.name} ${equipped?"<b style='color:var(--accent)'>已装备</b>":""}</span>`+
-            `<button data-eq="${id}" ${equipped?"disabled":""}>装备</button></div>`;
-  };
-  S.owned.forEach(addEq);
+    eqHtml += `<div class="equipRow"><span>${itemIcon(id)} ${it.name} ${equipped?"<b style='color:var(--accent)'>已装备</b>":""}</span>`+
+              `<button data-eq="${id}" ${equipped?"disabled":""}>装备</button></div>`;
+  });
+  if(eq){ eq.innerHTML = eqHtml || "<div style='font-size:13px;color:#8a7350'>暂无装备。</div>";
+    eq.querySelectorAll("[data-eq]").forEach(b=>b.onclick=()=>equip(b.dataset.eq)); }
+  let html = "";
   Object.keys(S.inv).forEach(id=>{
     const n = S.inv[id]; if(!n) return;
     const it = ITEMS[id];
@@ -649,7 +755,6 @@ function renderBag(){
             (usable?`<button data-use="${id}">使用</button>`:"<span></span>")+"</div>";
   });
   el.innerHTML = html || "<div style='font-size:13px;color:#8a7350'>空空如也。</div>";
-  el.querySelectorAll("[data-eq]").forEach(b=>b.onclick=()=>equip(b.dataset.eq));
   el.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>useItemOutside(b.dataset.use));
 }
 function itemIcon(id){
@@ -1268,6 +1373,7 @@ function draw(){
 let lastFrame = performance.now(), footAcc = 0;
 function frame(now){
   const dt = Math.min(.05, ((now-lastFrame)/1000)||0); lastFrame = now;
+  { const _nw = P.x<7 && P.y<6; if(_nw!==view._hudFade){ view._hudFade=_nw; const _hl=$("hudLeft"); if(_hl) _hl.style.opacity=_nw?"0.22":"1"; } }
   if(heldDirs.length && !dlg.active && $("battle").style.display!=="flex" && $("shop").style.display!=="flex" && $("titleScreen").style.display==="none"){
     if(Date.now()>=stepCooldown) tryMove(currentHeldDir());
   }
@@ -1349,16 +1455,28 @@ function renderDialog(){
   const box = $("dialogOptions"); box.innerHTML=""; box.style.display="none";
   stopTyping();
   $("dialogSpeaker").textContent = dlg.speaker||"";
-  const avEl = $("dialogAvatar"), avImg = speakerImg(dlg.speaker);
-  if(avImg) avEl.innerHTML = `<img src="${avImg}" alt="" style="width:46px;height:46px;object-fit:cover;object-position:top center;border-radius:50%">`;
-  else avEl.textContent = speakerEmoji(dlg.speaker);
+  const imgL=$("dlgImgL"), imgR=$("dlgImgR"), boxL=$("dlgPortraitL"), boxR=$("dlgPortraitR"), emR=$("dlgEmojiR");
+  if(imgL) imgL.src = P.weapon==="zhenmo" ? "assets/hero-zhenmo.png" : "assets/hero-sprite.png";
+  const spImg = speakerImg(dlg.speaker);
+  const isHeroSpeaker = !spImg || spImg.includes("hero-sprite") || spImg.includes("hero-zhenmo");
+  if(boxR && imgR && emR){
+    if(isHeroSpeaker){ boxR.style.visibility="hidden"; }
+    else {
+      boxR.style.visibility="visible";
+      if(spImg){ imgR.src=spImg; imgR.style.display=""; emR.textContent=""; }
+      else { imgR.style.display="none"; emR.textContent=speakerEmoji(dlg.speaker); }
+    }
+  }
+  const leftActive = isHeroSpeaker || !dlg.speaker;
+  if(boxL) boxL.classList.toggle("dlgDim", !leftActive);
+  if(boxR && boxR.style.visibility!=="hidden") boxR.classList.toggle("dlgDim", leftActive);
   if(dlg.queue.length){ startTyping(dlg.queue[0]); $("dialogHint").style.visibility="visible"; }
   else if(dlg.options){
     $("dialogText").innerHTML = dlg.lastText||"请选择：";
     $("dialogHint").style.visibility="hidden";
     box.style.display="flex";
-    dlg.options.forEach(op=>{
-      const b=document.createElement("button"); b.textContent=op.label;
+    dlg.options.forEach((op,i)=>{
+      const b=document.createElement("button"); b.innerHTML=`<span class="optKey">${i+1}</span>`+op.label;
       b.onclick=e=>{ e.stopPropagation(); closeDialog(); if(op.fn) op.fn(); };
       box.appendChild(b);
     });
@@ -1379,6 +1497,10 @@ function closeDialog(){
   $("dialogSpeaker").textContent="";
   $("dialogOptions").style.display="none"; $("dialogOptions").innerHTML="";
   $("dialogHint").style.visibility="hidden";
+  const _bL=$("dlgPortraitL"), _bR=$("dlgPortraitR"), _iL=$("dlgImgL");
+  if(_bL){ _bL.classList.add("dlgDim"); _bL.style.visibility=""; }
+  if(_bR){ _bR.classList.remove("dlgDim"); _bR.style.visibility="hidden"; }
+  if(_iL) _iL.src = P.weapon==="zhenmo" ? "assets/hero-zhenmo.png" : "assets/hero-sprite.png";
   if(cb) cb();
 }
 $("dialog").addEventListener("click", ()=>{ if(dlg.active) advanceDialog(); });
@@ -1791,13 +1913,15 @@ function renderBattleActions(){
   const box = $("bActions"); box.innerHTML = "";
   if(!B || B.over) return;
   const st = getStats(); const dis = B.busy;
+  let actIdx = 0;
   const add = (label, sub, disabled, fn) => {
     const b=document.createElement("button");
-    b.innerHTML = label + (sub?`<span class="cost">${sub}</span>`:"");
+    actIdx++;
+    b.innerHTML = `<span class="actKey">${actIdx}</span><span class="actLabel">${label}</span>` + (sub?`<span class="cost">${sub}</span>`:"");
     b.disabled = dis || disabled;
     b.onclick = fn; box.appendChild(b);
   };
-  add("🗡 普通攻击","剑走偏锋", false, ()=>playerAttack("normal"));
+  add(`<img class="itemIcon" src="assets/icons/${P.weapon}.png" alt=""> 普通攻击`,"剑走偏锋", false, ()=>playerAttack("normal"));
   if(flags().metMaster) add("✨ 降魔符法",`耗真气 20 · 伤 ≈${60+st.spi*7}`, P.mp<20, ()=>playerAttack("fu"));
   if(flags().learnedJian) add("⚡ 剑气术",`耗真气 35 · 伤 ≈${120+st.spi*10}`, P.mp<35, ()=>playerAttack("jian"));
   if(hasCompanion()) add("💞 双人合璧",`耗真气 30 · 小月助战重击`, P.mp<30||P.compHp<=0, ()=>playerAttack("combo"));
@@ -1984,24 +2108,36 @@ document.addEventListener("pointerdown", initAudio, {passive:true});
 document.addEventListener("keydown", initAudio);
 $("btnSound").onclick = ()=>{
   initAudio(); muted=!muted;
-  $("btnSound").textContent = muted ? "🔇 音乐关" : "🎵 音乐开";
+  $("btnSound").textContent = muted ? "🔇" : "🎵";
+  $("btnSound").title = muted ? "音乐：关（点击开启）" : "音乐：开（点击关闭）";
   if(!muted) sfx("pickup");
 };
 const KEYDIR = { ArrowUp:"up", KeyW:"up", ArrowDown:"down", KeyS:"down", ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right" };
 document.addEventListener("keydown", e=>{
   if($("titleScreen").style.display!=="none") return;
   if($("shop").style.display==="flex"){ if(e.code==="Escape") closeShop(); return; }
+  if(bagOpen()){ if(e.code==="KeyI"||e.code==="Escape"){ e.preventDefault(); toggleBag(); } return; }
   if(dlg.active && (e.code==="Enter"||e.code==="KeyE"||e.code==="Space")){ e.preventDefault(); advanceDialog(); return; }
+  if(dlg.active && dlg.options && /^Digit[1-9]$/.test(e.code)){
+    const _btns=$("dialogOptions").children, _idx=+e.code.slice(5)-1;
+    if(_btns[_idx]){ e.preventDefault(); _btns[_idx].click(); } return;
+  }
+  if($("battle").style.display==="flex" && /^Digit[1-9]$/.test(e.code)){
+    const _bbtns=$("bActions").querySelectorAll("button"), _bidx=+e.code.slice(5)-1;
+    if(_bbtns[_bidx]){ e.preventDefault(); _bbtns[_bidx].click(); } return;
+  }
   if(e.code==="KeyI"){ toggleBag(); return; }
   if(e.code==="Escape"){ closeBag(); return; }
   if(KEYDIR[e.code]){ e.preventDefault(); pressDir(KEYDIR[e.code]); tryMove(KEYDIR[e.code]); return; }
   if(e.code==="KeyE"||e.code==="Enter"){ e.preventDefault(); interact(); }
 });
 document.addEventListener("keyup", e=>{ if(KEYDIR[e.code]) releaseDir(KEYDIR[e.code]); });
+function bagOpen(){ return $("bagPanel").style.display==="flex"; }
 function toggleBag(){
-  const p=$("bagPanel"); const open = p.style.display!=="block";
-  p.style.display = open?"block":"none";
-  if(open){ renderBag(); $("bagPanel").scrollIntoView({behavior:"smooth",block:"nearest"}); }
+  if(dlg.active || $("battle").style.display==="flex" || $("shop").style.display==="flex") return;
+  const p=$("bagPanel"); const open = !bagOpen();
+  p.style.display = open?"flex":"none";
+  if(open) renderBag();
 }
 function closeBag(){ $("bagPanel").style.display="none"; }
 document.querySelectorAll("#dpad [data-dir]").forEach(b=>{
@@ -2030,6 +2166,23 @@ $("btnNew").onclick = ()=>{
     [{label:"✔ 从头开始", fn:()=>{ clearSaveData(); applyState(defaultState()); intro(true); }},
      {label:"手下留情，继续这本", fn:()=>{}}], "新游戏");
 };
+
+/* ---------------- v3 布局搬家：侧栏面板 -> 画布悬浮 HUD（元素与 id 不变，JS 零改动） ---------------- */
+(function layoutHUD(){
+  const into=(id,parentId)=>{ const n=$(id), p=$(parentId); if(n&&p) p.appendChild(n); };
+  into("statusPanel","hudStatus"); into("questPanel","hudQuest"); into("logPanelWrap","hudLog");
+  into("btnPanel","hudButtons"); into("devPanel","gameCol");
+  const bp2=$("btnPanel");
+  if(bp2){
+    const rows=bp2.querySelectorAll(".btnRow");
+    if(rows.length>1){ rows[0].append(...rows[1].children); rows[1].remove(); }
+    const faces={btnBag:"🎒",btnSave:"💾",btnSound:"🎵",btnLoad:"📂",btnNew:"↺"};
+    const titles={btnBag:"背包 (I)",btnSave:"存档",btnSound:"音乐：开（点击关闭）",btnLoad:"读档",btnNew:"新游戏"};
+    for(const id in faces){ const b=$(id); if(b){ b.textContent=faces[id]; b.title=titles[id]; } }
+  }
+  const bp=$("bagPanel"); if(bp) document.body.appendChild(bp);
+  const bc=$("bagClose"); if(bc) bc.onclick=()=>closeBag();
+})();
 
 /* ---------------- 开局 ---------------- */
 function intro(restarted){

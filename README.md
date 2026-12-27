@@ -43,7 +43,7 @@ assets/             美术素材（AI 生成 + 程序加工：抠图、切分、
   ├─ title-keyart.jpg 标题立绘
   ├─ icons/         12 种物品图标
   └─ tiles/         地表 / 房屋 / 洞窟 / 植物等瓦片与物件图
-references/         风格参考图鉴（gallery.html + 20 张参考截图，仅供美术方向参考）
+references/         参考图鉴：gallery.html 美术风格图鉴（20 张）+ ui-refs/ 同类游戏 UI 图鉴，仅供参考
 ```
 
 ## 技术说明

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>同类游戏 UI 设计图鉴 — 镇魔小传改版参考</title>
+<style>
+  body { margin:0; background:#171512; color:#e8e0cc; font-family:"Microsoft YaHei",sans-serif; }
+  header { padding:28px 36px 8px; }
+  header h1 { margin:0 0 8px; font-size:26px; letter-spacing:2px; }
+  header p { margin:0; color:#a99f83; font-size:14px; line-height:1.7; }
+  h2 { margin:34px 36px 4px; font-size:19px; color:#d9c48f; letter-spacing:1px; }
+  h2 small { color:#8a7f63; font-size:13px; font-weight:normal; margin-left:10px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(430px,1fr)); gap:20px; padding:14px 36px 8px; }
+  .card { background:#221f19; border:1px solid #3a3428; border-radius:10px; overflow:hidden; }
+  .card img { width:100%; display:block; aspect-ratio:16/9; object-fit:cover; background:#000; }
+  .card .body { padding:13px 16px 15px; }
+  .card b { font-size:15px; color:#f0e6cb; }
+  .card p { margin:7px 0 0; font-size:13px; line-height:1.75; color:#bdb096; }
+  .card p em { color:#d9c48f; font-style:normal; }
+  footer { padding:26px 36px 40px; color:#8a7f63; font-size:12px; line-height:1.8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>同类游戏 UI 设计图鉴</h1>
+  <p>为《镇魔小传》界面改版收集：6 款同类游戏的带 UI 实机截图（含我们现在的战斗界面作对照）。<br>
+  选图标准：必须能看到实际界面元素（HUD / 对话框 / 战斗菜单 / 背包面板），纯场景图已剔除。截图来自 Steam 官方页面，由本地下载验图。</p>
+</header>
+
+<h2>现状 <small>我们的游戏 · 战斗界面</small></h2>
+<div class="grid">
+  <div class="card"><img src="00-current-battle.png" alt="现状战斗界面"><div class="body">
+    <b>现在的问题</b>
+    <p>右侧整列米白面板堆满头像、等级、血蓝、攻防、目标、按钮、日志；深色地图外框与面板风格割裂；按钮靠 emoji 撑图标。<em>改版方向：把常驻信息收成地图内悬浮 HUD，面板只在打开背包/商店时出现。</em></p>
+  </div></div>
+</div>
+
+<h2>逸剑风云决 <small>Wandering Sword · 和《伏魔记》最像的现代像素武侠</small></h2>
+<div class="grid">
+  <div class="card"><img src="01-wandering-sword-1.jpg" alt="逸剑战斗"><div class="body">
+    <b>战斗：底部技能卡 + 左下头像条</b>
+    <p>技能做成底部一排扇形卡片（每张带图标和数字快捷键），左下角菱形头像框配 HP/MP 条，左上角小字写胜负条件。<em>可借鉴：我们的战斗按钮可改成图标卡片行，数字/字母键直接选招。</em></p>
+  </div></div>
+  <div class="card"><img src="01-wandering-sword-5.jpg" alt="逸剑探索HUD"><div class="body">
+    <b>探索 HUD：几乎不占屏</b>
+    <p>左上一个菱形头像 + 三条状态细条，右上一组小图标按钮，左侧任务追踪小字。<em>可借鉴：把我们右侧常驻栏拆成这三件，悬浮在画面上，地图完整露出来。</em></p>
+  </div></div>
+  <div class="card"><img src="01-wandering-sword-4.jpg" alt="逸剑背包人物界面"><div class="body">
+    <b>背包/人物：三栏水墨面板</b>
+    <p>左栏属性、中栏全身立绘+装备格、右栏格子背包，全是水墨边框。<em>可借鉴：我们的「I 背包」可改成这种三栏布局，立绘直接用主角精灵放大版。</em></p>
+  </div></div>
+  <div class="card"><img src="01-wandering-sword-3.jpg" alt="逸剑经脉界面"><div class="body">
+    <b>系统面板：整屏水墨</b>
+    <p>经脉图居中、右侧数值列表、左侧队员头像列，边框带笔触感。<em>可借鉴：整屏菜单的水墨基调，和我们的国风美术最搭。</em></p>
+  </div></div>
+  <div class="card"><img src="01-wandering-sword-6.jpg" alt="逸剑大地图HUD"><div class="body">
+    <b>大地图：HUD + 地名牌</b>
+    <p>地名用描边小牌子浮在地点上，不另做列表。<em>可借鉴：村口/洞口的地名提示可做成同款浮动牌。</em></p>
+  </div></div>
+</div>
+
+<h2>鬼谷八荒 <small>Tale of Immortal · 现代国风修仙 UI</small></h2>
+<div class="grid">
+  <div class="card"><img src="02-guigu-3.jpg" alt="鬼谷门派界面"><div class="body">
+    <b>门派图：信息分片悬浮</b>
+    <p>顶部一排队员头像、右侧门派信息小面板、左下主角状态条，各归各位互不遮挡。<em>可借鉴：信息分片的思路——头像归头像、目标归目标，不再堆一列。</em></p>
+  </div></div>
+  <div class="card"><img src="02-guigu-1.jpg" alt="鬼谷突破界面"><div class="body">
+    <b>面板质感：宣纸底</b>
+    <p>突破/境界用宣纸纹理面板配书法竖排字，进度条横贯底部。<em>可借鉴：面板底纹换成纸纹/布纹，比纯色米白更有国风质感；升级结算可仿此做整屏。</em></p>
+  </div></div>
+</div>
+
+<h2>太吾绘卷 <small>The Scroll of Taiwu · 对话界面最强</small></h2>
+<div class="grid">
+  <div class="card"><img src="03-taiwu-2.jpg" alt="太吾对话界面"><div class="body">
+    <b>对话/交互：双立绘 + 选项列表 ★ 最值得抄</b>
+    <p>说话双方全身立绘分立左右，中间是带序号的选项列表（每项带消耗图标），底部一排快捷键提示。<em>可借鉴：我们的对话太空——加双方精灵立绘、选项编号化、每句给快捷键提示，立刻有仪式感。</em></p>
+  </div></div>
+  <div class="card"><img src="03-taiwu-1.jpg" alt="太吾主菜单"><div class="body">
+    <b>标题菜单：立绘 + 红色长条按钮</b>
+    <p>主菜单按钮是整条色块（红/褐/青），文字带副标题小字，右下圆形图标组。<em>可借鉴：标题画面的「继续冒险/新的开始」可仿此做成整条按钮组。</em></p>
+  </div></div>
+</div>
+
+<h2>Sea of Stars <small>现代精修像素 JRPG · 极简战斗菜单</small></h2>
+<div class="grid">
+  <div class="card"><img src="04-sea-of-stars-1.jpg" alt="Sea of Stars战斗"><div class="body">
+    <b>战斗：菜单贴着角色弹 ★</b>
+    <p>命令菜单（攻击/技能/道具…）就浮在当前角色头边，顶部一条效果说明横幅，左下只留两根细血条。<em>可借鉴：战斗时不用大面板，菜单跟着角色走，画面留白最多。</em></p>
+  </div></div>
+  <div class="card"><img src="04-sea-of-stars-3.jpg" alt="Sea of Stars Boss战"><div class="body">
+    <b>Boss 战：只剩左下队友条</b>
+    <p>打 Boss 时界面只剩左下角两个细条和 COMBO 菱形标，Boss 血量甚至不占条（靠特效反馈）。<em>可借鉴：极简到极致的取舍——信息优先级排序。</em></p>
+  </div></div>
+</div>
+
+<h2>勇者斗恶龙III HD-2D <small>经典 JRPG 命令窗的正统</small></h2>
+<div class="grid">
+  <div class="card"><img src="05-dq3-hd2d-5.jpg" alt="DQ3战斗界面"><div class="body">
+    <b>战斗：双列命令窗 + 右侧状态列 ★</b>
+    <p>左下角双列命令窗（攻击/咒文/特技/道具/防御/装备），右侧每名队员一行 HP/MP 条对齐。<em>可借鉴：我们战斗的「按钮墙」改成这种命令窗+右侧状态列，经典、干净、信息全。</em></p>
+  </div></div>
+</div>
+
+<h2>CrossCode <small>16-bit 像素 HUD 规范范本</small></h2>
+<div class="grid">
+  <div class="card"><img src="06-crosscode-3.jpg" alt="CrossCode探索HUD"><div class="body">
+    <b>探索：左上角状态条 + 伤害飘字</b>
+    <p>HP/SP 细条贴左上角，队友头像竖排在条下，打击反馈靠飘字和命中标记。<em>可借鉴：飘字样式与左上角条的比例。</em></p>
+  </div></div>
+  <div class="card"><img src="06-crosscode-2.jpg" alt="CrossCode Boss战"><div class="body">
+    <b>Boss 战：上下两条收边</b>
+    <p>顶部玩家状态细条、底部 Boss 长血条，中间战场完全留白。<em>可借鉴：Boss（护剑神/蛇妖）的血条可做底部长条。</em></p>
+  </div></div>
+  <div class="card"><img src="06-crosscode-1.jpg" alt="CrossCode标题画面"><div class="body">
+    <b>标题：Press to start 极简</b>
+    <p>只留一句提示和设备图标，画面主体交给场景与角色背影。<em>可借鉴：标题画面再克制一点，按钮组下沉。</em></p>
+  </div></div>
+</div>
+
+<footer>
+  截图来源：Steam 商店页面（store.steampowered.com）官方实机截图，版权归各开发商所有，仅作 UI 改版学习参考。<br>
+  下一步：选定方向后，先改「探索 HUD → 对话框 → 战斗界面 → 背包面板」四件套，再谈标题画面。
+</footer>
+</body>
+</html>
