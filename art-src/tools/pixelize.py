@@ -87,6 +87,15 @@ JOBS = {
     "enemy-snakeling": ("small-snake.jpg", "actors/enemy-snakeling.png", 32, 40, None, 2, 18, "dark grass poison wood"),
     "boss-guardian": ("guardian.jpg", "actors/boss-guardian.png", 48, 56, 54, 2, 24, "ink stone gold fire"),
     "boss-snake": ("snake-boss.jpg", "actors/boss-snake.png", 48, 56, None, 2, 26, "ink teal forest poison gold cream"),
+    "battle-bee": ("battle-bee.jpg", "../battle/enemy-bee.png", 96, 96, 72, 2, 24, "ink gold fire cream mist red wood stone"),
+    "battle-wolf": ("battle-wolf.jpg", "../battle/enemy-wolf.png", 96, 96, 60, 2, 24, "ink stone roof cream fire red"),
+    "battle-bandit": ("battle-bandit.jpg", "../battle/enemy-bandit.png", 96, 96, 80, 2, 24, "ink wood skin red stone cream"),
+    "battle-rat": ("cave-rat.jpg", "../battle/enemy-caveRat.png", 96, 96, 62, 2, 24, "ink stone skin red pink cream"),
+    "battle-snakeling": ("small-snake.jpg", "../battle/enemy-smallSnake.png", 96, 96, 80, 2, 24, "dark grass poison wood"),
+    "battle-light": ("light-beast.jpg", "../battle/enemy-lightBeast.png", 96, 96, 82, 2, 24, "ink blue fire cream mist gold"),
+    "battle-guardian": ("guardian.jpg", "../battle/enemy-guardian.png", 128, 128, 120, 2, 32, "ink stone gold fire"),
+    "battle-snake": ("snake-boss.jpg", "../battle/enemy-snake.png", 128, 128, 124, 2, 32, "ink teal forest poison gold cream"),
+    "battle-altar": ("altar.jpg", "../battle/altar.png", 168, 112, None, 1, 16, "cave stone teal mist"),
 }
 
 
