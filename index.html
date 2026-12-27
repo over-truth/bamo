@@ -192,7 +192,7 @@
   #bActions .actLabel{font-size:14.5px}
   #bActions .cost{margin-top:2px}
   #bParty{flex:1;display:flex;flex-direction:column;gap:8px;margin-top:0}
-   160|  .bMember{background:rgba(253,246,227,.96);color:var(--ink);border-color:#a8895a}
+  .bMember{background:rgba(253,246,227,.96);color:var(--ink);border-color:#a8895a}
   /* 背包：逸剑三栏 */
   #bagPanel{position:fixed;inset:0;background:rgba(10,14,10,.66);display:none;align-items:center;justify-content:center;z-index:60}
   #bagCard{display:grid;grid-template-columns:252px 252px 1fr;width:min(920px,95vw);max-height:90vh;border-radius:12px;overflow:hidden;background:linear-gradient(#f9f0dc,#efe0c3);border:2.5px solid #7b5c39;box-shadow:0 16px 50px rgba(0,0,0,.6)}
@@ -217,6 +217,73 @@
     #bLog{height:104px}
     #bParty{flex-direction:row}
   }
+  /* ===== v4 体验修正：一屏布局 / 浮层对话框 / 精简 HUD ===== */
+  html,body{height:100%}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 10px 10px;overflow:hidden}
+  header{flex:none;margin:0 0 6px}
+  header h1{font-size:19px}
+  #app{flex:none;width:min(1080px,98vw,calc((100vh - 132px)*1.42857));width:min(1080px,98vw,calc((100dvh - 132px)*1.42857))}
+  #screenWrap{aspect-ratio:800/560;line-height:normal}
+  #cv{width:100%;height:100%}
+  footer{flex:none;max-width:1080px;margin:6px auto 0;font-size:11.5px;line-height:1.55}
+  #devPanel{display:none!important}
+  /* 桌面顶部迷你状态条：只留名/级/钱与生命、真气，详细属性进背包；目标移到右上角按钮下方 */
+  #hudLeft{width:auto;right:10px}
+  #hudStatus{width:min(318px,48%)}
+  #statusPanel{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;padding:8px 12px;cursor:pointer;pointer-events:auto}
+  #hudLeft #pName{flex:0 0 auto;margin:0;padding:0;border-bottom:none!important;font-size:13px;gap:7px!important}
+  #heroAvatarImg{width:30px!important;height:30px!important}
+  #statusPanel .statRow{flex:1 1 104px;margin:0;font-size:12px}
+  #statusPanel .bar{flex:1 1 104px;margin:0;height:8px}
+  #hudLeft .statGrid,#hudLeft #pCompanion,#expRow,#expBarWrap{display:none}
+  #hudQuest{position:absolute;left:0;top:104px;width:min(300px,44%)}
+  #hudQuest .panel{padding:7px 11px}
+  #hudQuest .panel h3{margin:0 0 3px;font-size:12px}
+  #hudLeft #questText{font-size:12.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #hudLog{position:absolute;left:0;top:196px;width:min(264px,40%)}
+  /* 对话浮层：覆盖在画面底部，只在对话期间出现；点画面任意处继续 */
+  #dialog{position:absolute;left:10px;right:10px;bottom:10px;z-index:8;margin:0;min-height:116px;max-height:44%;overflow:hidden;
+    box-shadow:0 8px 24px rgba(20,15,5,.45)}
+  #dialogOptions button.optSel{background:#e9d5a8;outline:2px solid var(--accent);outline-offset:-1px}
+  #dialogOptions button.optSel .optKey{background:var(--accent)}
+  /* 桌面 HUD 按钮带文字；窄屏只显示图标 */
+  #hudButtons .sbtn{width:auto;min-width:46px;height:36px;padding:0 10px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  #hudButtons #btnNew{background:rgba(16,22,16,.82);border-color:rgba(217,196,143,.55)}
+  #hudButtons #btnNew:hover{background:rgba(157,59,46,.92)}
+  button:focus-visible{outline:2px solid #ffd95e;outline-offset:2px}
+  /* 商店数量控件 */
+  .qtyCtl{display:inline-flex;align-items:center;gap:3px;margin-right:8px}
+  .qtyCtl button{width:24px;height:26px;padding:0!important;font-size:14px;line-height:1}
+  .qtyCtl b{min-width:20px;text-align:center;font-size:13px}
+  .statDelta{font-size:11.5px;font-weight:bold}
+  @media (max-height:820px){ #hudLog{display:none} }
+  @media (max-width:900px){
+    #app{width:98vw}
+    #bParty{order:1;flex-direction:row}
+    #bLog{order:2}
+    #bActions{order:3}
+  }
+  @media (max-width:640px){
+    body{padding:6px 6px 8px}
+    header h1{font-size:16px}
+    #hudLeft{width:152px;right:auto;top:8px;left:8px;gap:6px}
+    #hudStatus{width:152px}
+    #statusPanel{display:block}
+    #statusPanel .bar{margin:3px 0 8px}
+    #hudStatus .panel,#hudQuest .panel{padding:8px 10px}
+    #hudQuest{display:none}
+    #hudLeft .statGrid,#hudLeft #pCompanion,#hudLog,#expRow,#expBarWrap{display:none}
+    #hudButtons{top:8px;right:8px}
+    #hudButtons .sbtn{width:38px;min-width:38px;height:38px;padding:0;font-size:17px}
+    #hudButtons .sbtn .lbl{display:none}
+    #dialog{left:6px;right:6px;bottom:6px;min-height:98px;max-height:62%;padding:8px 10px;gap:8px}
+    #dialogHint{display:none}
+    #dlgPortraitL{display:none}
+    .dlgPortrait{width:52px}
+    .dlgPortrait img{height:64px;max-width:52px}
+    #dialogText{font-size:15px;min-height:44px}
+    footer{display:none}
+  }
 </style>
 </head>
 <body>
@@ -236,16 +303,16 @@
           <div id="hudLog"></div>
         </div>
         <div id="hudButtons"></div>
-      </div>
-      <div id="dialog">
-        <div id="dlgPortraitL" class="dlgPortrait"><img id="dlgImgL" alt=""></div>
-        <div id="dialogMain">
-          <div id="dialogSpeaker"></div>
-          <div id="dialogText">正在翻开旧词典……</div>
-          <div id="dialogOptions"></div>
-          <div id="dialogHint">▼ 点击 / 按 Enter 继续 · 数字键选择选项</div>
+        <div id="dialog" style="display:none">
+          <div id="dlgPortraitL" class="dlgPortrait"><img id="dlgImgL" alt=""></div>
+          <div id="dialogMain">
+            <div id="dialogSpeaker"></div>
+            <div id="dialogText">正在翻开旧词典……</div>
+            <div id="dialogOptions"></div>
+            <div id="dialogHint">▼ 点击画面 / 按 Enter 继续 · 方向键 + Enter 选择选项</div>
+          </div>
+          <div id="dlgPortraitR" class="dlgPortrait"><img id="dlgImgR" alt=""><span id="dlgEmojiR"></span></div>
         </div>
-        <div id="dlgPortraitR" class="dlgPortrait"><img id="dlgImgR" alt=""><span id="dlgEmojiR"></span></div>
       </div>
       <div id="dpad">
         <div class="pad">
@@ -265,8 +332,8 @@
       <div class="bar"><div class="hpbar" id="pHpBar"></div></div>
       <div class="statRow"><span>✦ 真气</span><span id="pMpText"></span></div>
       <div class="bar"><div class="mpbar" id="pMpBar"></div></div>
-      <div class="statRow"><span>经验</span><span id="pExpText"></span></div>
-      <div class="bar"><div class="expbar" id="pExpBar"></div></div>
+      <div class="statRow" id="expRow"><span>经验</span><span id="pExpText"></span></div>
+      <div class="bar" id="expBarWrap"><div class="expbar" id="pExpBar"></div></div>
       <div class="statGrid" id="pStats"></div>
       <div id="pCompanion" style="font-size:13px;margin-top:6px;color:var(--accent2)"></div>
     </div>
@@ -455,8 +522,15 @@ function spawnAmbient(dt){
   }
 }
 /* 合成音频：五声音阶 BGM + 音效，零音频文件 */
-let AC=null, muted=false, bgmTimer=null, bgmIdx=0;
-const VILLAGE_NOTES=[523,659,784,659, 880,784,659,587, 523,587,659,784, 659,587,523,392];
+let AC=null, bgmTimer=null, bgmIdx=0;
+let muted=false;
+try{ muted = localStorage.getItem("bamo_muted")==="1"; }catch(e){}
+/* 标题画面不开 BGM；页面切到后台时暂停整个音频上下文，避免关不掉的声音残留 */
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden){ if(AC && AC.state==="running") AC.suspend(); }
+  else if(AC && !muted && AC.state==="suspended") AC.resume();
+});
+const VILLAGE_NOTES=[523,0,659,784, 0,659,0,587, 523,0,587,659, 0,587,523,0, 392,0,523,659, 0,784,659,587, 523,0,392,0, 330,0,392,0];
 const CAVE_NOTES   =[196,0,220,0, 262,0,220,196, 165,0,196,0, 220,0,165,0];
 const FOREST_NOTES =[440,0,523,659, 0,587,523,440, 392,0,440,523, 0,494,440,392];
 const BATTLE_NOTES =[220,330,262,392, 330,440,392,330, 262,330,294,392, 440,392,330,262];
@@ -464,7 +538,7 @@ function initAudio(){
   try{
     if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
     if(AC.state==="suspended") AC.resume();
-    if(!bgmTimer) bgmTimer = setInterval(bgmTick, 330);
+    if(!bgmTimer) bgmTimer = setInterval(bgmTick, 460);
   }catch(e){}
 }
 function tone(freq,dur,type,vol,delay,slide){
@@ -496,15 +570,17 @@ function sfx(name){
   }
 }
 function bgmTick(){
-  if(!AC||muted) return;
-  let pat=VILLAGE_NOTES, vol=.03;
+  if(!AC||muted||document.hidden) return;
+  const ts=$("titleScreen");
+  if(ts && ts.style.display!=="none") return; // 标题画面不播 BGM
+  let pat=VILLAGE_NOTES, vol=.015;
   try{
-    if(typeof B!=="undefined" && B && !B.over){ pat=BATTLE_NOTES; vol=.042; }
-    else { const th=MAPS[P.map].theme; if(th==="cave"){pat=CAVE_NOTES;vol=.048;} else if(th==="forest") pat=FOREST_NOTES; }
+    if(typeof B!=="undefined" && B && !B.over){ pat=BATTLE_NOTES; vol=.022; }
+    else { const th=MAPS[P.map].theme; if(th==="cave"){pat=CAVE_NOTES;vol=.02;} else if(th==="forest") pat=FOREST_NOTES; }
   }catch(e){}
   const n=pat[bgmIdx%pat.length]; bgmIdx++;
-  if(n) tone(n,.44,"triangle",vol);
-  if(bgmIdx%16===0 && n) tone(n/2,.9,"sine",.016);
+  if(n) tone(n,.72,"triangle",vol);
+  if(bgmIdx%32===0 && n) tone(n/2,1.4,"sine",.008);
 }
 
 /* ---------------- 物品 ---------------- */
@@ -725,6 +801,13 @@ function updateHUD(){
 }
 
 /* ---------------- 背包 ---------------- */
+function equipDeltaHtml(id){
+  const it = ITEMS[id]; if(!it) return "";
+  const fmt = (label,v)=> v?` <span class="statDelta" style="color:${v>0?"#3e6b4f":"#9d3b2e"}">${label}${v>0?"+":""}${v}</span>`:"";
+  if(it.type==="weapon") return fmt("攻",(it.atk||0)-(ITEMS[P.weapon].atk||0));
+  if(it.type==="armor") return fmt("防",(it.def||0)-(ITEMS[P.armor].def||0)) + fmt("身法",(it.spd||0)-(ITEMS[P.armor].spd||0));
+  return "";
+}
 function renderBag(){
   const el = $("bagList"); if(!el) return;
   const st = getStats();
@@ -735,14 +818,15 @@ function renderBag(){
     `<div class="statRow"><span>❤ 生命</span><b>${Math.max(0,P.hp)} / ${P.maxhp}</b></div><div class="bar"><div class="hpbar" style="width:${clamp(P.hp/P.maxhp*100,0,100)}%"></div></div>`+
     `<div class="statRow"><span>✦ 真气</span><b>${Math.max(0,P.mp)} / ${P.maxmp}</b></div><div class="bar"><div class="mpbar" style="width:${clamp(P.mp/P.maxmp*100,0,100)}%"></div></div>`+
     `<div class="statRow"><span>经验</span><b>${P.exp} / ${P.expNext}</b></div><div class="bar"><div class="expbar" style="width:${clamp(P.exp/P.expNext*100,0,100)}%"></div></div>`+
-    `<div class="statGrid"><span>攻击 <b>${st.atk}</b></span><span>防御 <b>${st.def}</b></span><span>身法 <b>${st.spd}</b></span><span>灵力 <b>${st.spi}</b></span></div>`;
+    `<div class="statGrid"><span>攻击 <b>${st.atk}</b></span><span>防御 <b>${st.def}</b></span><span>身法 <b>${st.spd}</b></span><span>灵力 <b>${st.spi}</b></span></div>`+
+    `<div style="margin-top:10px;border-top:2px solid #c9b18a;padding-top:8px;font-size:13px;line-height:1.6"><b style="color:var(--accent)">当前目标</b><br>${currentObjective()}</div>`;
   const hi = $("bagHeroImg"); if(hi) hi.src = P.weapon==="zhenmo" ? "assets/hero-zhenmo.png" : "assets/hero-sprite.png";
   const eq = $("bagEquip"); let eqHtml = "";
   S.owned.forEach(id=>{
     const it = ITEMS[id];
     const equipped = (it.type==="weapon" && P.weapon===id) || (it.type==="armor" && P.armor===id);
-    eqHtml += `<div class="equipRow"><span>${itemIcon(id)} ${it.name} ${equipped?"<b style='color:var(--accent)'>已装备</b>":""}</span>`+
-              `<button data-eq="${id}" ${equipped?"disabled":""}>装备</button></div>`;
+    eqHtml += `<div class="equipRow"><span>${itemIcon(id)} ${it.name}${equipped?" <b style='color:var(--accent)'>已装备</b>":equipDeltaHtml(id)}</span>`+
+              `<button data-eq="${id}" ${equipped?"disabled":""}>${equipped?"已装备":"装备"}</button></div>`;
   });
   if(eq){ eq.innerHTML = eqHtml || "<div style='font-size:13px;color:#8a7350'>暂无装备。</div>";
     eq.querySelectorAll("[data-eq]").forEach(b=>b.onclick=()=>equip(b.dataset.eq)); }
@@ -789,14 +873,24 @@ function useItemOutside(id){
 
 /* ---------------- 存档 ---------------- */
 const SAVE_KEY = "bamo_save_v1";
+const MANUAL_SAVE_KEY = "bamo_save_manual_v1"; // 手动存档（还原点），与自动存最新进度分开保存
 const LEGACY_SAVE_KEY = "zhenmo_save_v1"; // 旧名《镇魔小传》存档键，首次读取时自动迁移到新键
 function clearSaveData(){
   localStorage.removeItem(SAVE_KEY);
+  localStorage.removeItem(MANUAL_SAVE_KEY);
   localStorage.removeItem(LEGACY_SAVE_KEY);
 }
 function saveGame(silent){
   try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); if(!silent) log("💾 已存档。"); }
   catch(e){ if(!silent) log("存档失败：浏览器存储不可用。"); }
+}
+function saveManualGame(){
+  try{ localStorage.setItem(MANUAL_SAVE_KEY, JSON.stringify(S)); return true; }
+  catch(e){ return false; }
+}
+function loadManualGameData(){
+  try{ const raw = localStorage.getItem(MANUAL_SAVE_KEY); return raw?JSON.parse(raw):null; }
+  catch(e){ return null; }
 }
 function loadGameData(){
   try{
@@ -1059,6 +1153,18 @@ function drawObjectArt(o, t){
   }
   ctx.restore();
 }
+function objectiveNpcIds(){
+  const f = flags(); const ids = new Set();
+  if(!f.gotTungLong) return ids;
+  if(!f.metMaster){ ids.add("master"); return ids; }
+  if(lightsDone()<3){ ["light1","light2","light3"].forEach(id=>ids.add(id)); return ids; }
+  if(!f.gotZhenmo){ ids.add("guardian"); return ids; }
+  if(!f.reported){ ids.add("master"); return ids; }
+  if(!f.metGrandma){ ids.add("grandma"); return ids; }
+  if(!f.xiaoyue){ ids.add("chief"); ids.add("xiaoyue"); return ids; }
+  if(!f.snakeDead){ ids.add("snakeBoss"); return ids; }
+  return ids;
+}
 function draw(){
   const m = MAPS[P.map];
   ctx.clearRect(0,0,W*TS,H*TS);
@@ -1066,9 +1172,9 @@ function draw(){
   for(let y=0;y<H;y++) for(let x=0;x<W;x++){
     const c = m.grid[y][x], px=x*TS, py=y*TS;
     const odd = (x+y)%2===0;
-    if(m.theme==="cave") ctx.fillStyle = odd?"#3b3f46":"#34383f";
-    else if(m.theme==="forest") ctx.fillStyle = odd?"#5d7d45":"#54743e";
-    else ctx.fillStyle = odd?"#8ab066":"#82a55f";
+    if(m.theme==="cave") ctx.fillStyle = odd?"#3a3e45":"#363a40";
+    else if(m.theme==="forest") ctx.fillStyle = odd?"#5b7a44":"#577541";
+    else ctx.fillStyle = odd?"#87ab62":"#83a75e";
     ctx.fillRect(px,py,TS,TS);
     if(c==="H" && m.theme==="village" && imgReady(IMG.grass)) ctx.drawImage(IMG.grass,px,py,TS,TS);
     const at=(dx,dy)=>{ const gx=x+dx, gy=y+dy; return (gx>=0&&gx<W&&gy>=0&&gy<H)?m.grid[gy][gx]:"#"; };
@@ -1249,6 +1355,7 @@ function draw(){
   // NPC：近身或面朝时才显示名牌，避免满屏标签
   const def = defeatedSet();
   const ft = facingTile();
+  const objectiveIds = objectiveNpcIds();
   for(const n of m.npcs){
     if(n.enemy && def.has(n.id)) continue;
     if(n.id==="xiaoyue" && flags().xiaoyue) continue;
@@ -1261,8 +1368,15 @@ function draw(){
       if(!drawnE){
         ctx.font="30px serif"; ctx.fillText(n.emoji, cx, n.y*TS+21);
       }
-      ctx.fillStyle="#e2604d"; ctx.font="bold 14px serif";
-      ctx.fillText("!", cx, n.y*TS-4);
+      if(objectiveIds.has(n.id)){
+        const my = n.y*TS-10+Math.sin(tNow/320+n.x)*2.5;
+        ctx.fillStyle="#ffd95e"; ctx.strokeStyle="#8a6d4b"; ctx.lineWidth=1.4;
+        ctx.beginPath(); ctx.arc(cx,my,8,0,7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle="#7c2d12"; ctx.font="bold 13px serif"; ctx.fillText("!",cx,my+1);
+      } else {
+        ctx.fillStyle="#e2604d"; ctx.font="bold 14px serif";
+        ctx.fillText("!", cx, n.y*TS-4);
+      }
       continue;
     }
     const art = NPC_ART[n.id] || {robe:"#8a7360",trim:"#e8c9a0",hair:"cap"};
@@ -1272,7 +1386,8 @@ function draw(){
       drawPerson(cx, baseY, {...art, bob:idleBob});
     const near = Math.abs(n.x-P.x)+Math.abs(n.y-P.y)<=3;
     const faced = (n.x===ft.x && n.y===ft.y);
-    if(near||faced){
+    const isObjective = objectiveIds.has(n.id);
+    if(near||faced||isObjective){
       ctx.font="11px serif";
       const wpx=ctx.measureText(n.name).width+13;
       ctx.fillStyle="rgba(249,240,220,.95)";
@@ -1281,6 +1396,12 @@ function draw(){
       if(ctx.roundRect) ctx.roundRect(cx-wpx/2, n.y*TS-7, wpx, 15, 6); else ctx.rect(cx-wpx/2, n.y*TS-7, wpx, 15);
       ctx.fill(); ctx.stroke();
       ctx.fillStyle="#4c3d2a"; ctx.fillText(n.name, cx, n.y*TS+1);
+      if(isObjective){
+        const mx=cx+wpx/2+2, my=n.y*TS-10+Math.sin(tNow/320+n.x)*2.5;
+        ctx.fillStyle="#ffd95e"; ctx.strokeStyle="#8a6d4b"; ctx.lineWidth=1.4;
+        ctx.beginPath(); ctx.arc(mx,my,8,0,7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle="#7c2d12"; ctx.font="bold 13px serif"; ctx.fillText("!",mx,my+1);
+      }
     }
   }
   // 面向可交互目标时头顶浮现 E 提示泡
@@ -1291,15 +1412,28 @@ function draw(){
       if(tg.x<0||tg.x>=W||tg.y<0||tg.y>=H) continue;
       const nn=m.npcs.find(n=>n.x===tg.x&&n.y===tg.y&&!(n.enemy&&def.has(n.id))&&!(n.id==="xiaoyue"&&flags().xiaoyue)&&!(n.id==="girl"&&flags().girlRescued));
       const oo=m.objects.find(o=>o.x===tg.x&&o.y===tg.y&&!(o.kind==="swordSpot"&&flags().gotTungLong));
-      if(nn||oo){ hot={x:tg.x,y:tg.y}; break; }
+      if(nn) hot={x:tg.x,y:tg.y,label:nn.enemy?"E 挑战":"E 交谈"};
+      else if(oo) hot={x:tg.x,y:tg.y,label:"E 搜寻"};
+      else if(m.grid[tg.y] && m.grid[tg.y][tg.x]==="H") hot={x:tg.x,y:tg.y,label:"E 看门牌"};
+      if(hot) break;
     }
     if(hot){
-      const hx=hot.x*TS+20, hy=hot.y*TS-8+Math.sin(tNow/300)*2;
-      ctx.fillStyle="rgba(255,253,244,.96)"; ctx.strokeStyle="#8a6d4b"; ctx.lineWidth=1.6;
-      ctx.beginPath(); ctx.arc(hx,hy,10,0,7); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(hx-4,hy+8); ctx.lineTo(hx,hy+14); ctx.lineTo(hx+4,hy+8); ctx.closePath();
-      ctx.fillStyle="rgba(255,253,244,.96)"; ctx.fill(); ctx.stroke();
-      ctx.fillStyle="#9d3b2e"; ctx.font="bold 12px sans-serif"; ctx.fillText("E",hx,hy+1);
+      // 高亮目标格，再浮一枚带文字的提示牌（触屏点按同样可交互）
+      const pulseA = .55 + Math.sin(tNow/240)*.3;
+      ctx.save(); ctx.globalAlpha=pulseA; ctx.strokeStyle="#ffd95e"; ctx.lineWidth=3;
+      ctx.strokeRect(hot.x*TS+2, hot.y*TS+2, TS-4, TS-4); ctx.restore();
+      ctx.font="bold 12px sans-serif";
+      const label = hot.label || "E 交互";
+      const pw = ctx.measureText(label).width+18;
+      let hx = clamp(hot.x*TS+20, pw/2+3, W*TS-pw/2-3);
+      let hy = Math.max(14, hot.y*TS-12+Math.sin(tNow/300)*2);
+      ctx.fillStyle="rgba(255,253,244,.97)"; ctx.strokeStyle="#8a6d4b"; ctx.lineWidth=1.6;
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(hx-pw/2, hy-11, pw, 22, 10); else ctx.rect(hx-pw/2, hy-11, pw, 22);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(hx-4,hy+10); ctx.lineTo(hx,hy+16); ctx.lineTo(hx+4,hy+10); ctx.closePath();
+      ctx.fillStyle="rgba(255,253,244,.97)"; ctx.fill(); ctx.stroke();
+      ctx.fillStyle="#9d3b2e"; ctx.fillText(label,hx,hy+1);
     }
   }
   // 同行伙伴（滞后跟随 + 独立步态）
@@ -1356,6 +1490,23 @@ function draw(){
       ctx.stroke(); ctx.restore();
     } else clickMark=null;
   }
+  // 出口去向牌（最后绘制，避免被松树/房屋盖住）
+  ctx.save(); ctx.font="bold 12px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  for(const ex of m.exits){
+    const dest = (MAPS[ex.to].name||"").replace(/\s/g,"");
+    const arrow = ex.x===0?"◀":ex.x===W-1?"▶":ex.y===0?"▲":"▼";
+    const label = `${arrow} ${dest}`;
+    const tw = ctx.measureText(label).width+16;
+    let cx = ex.x*TS+20, cy = ex.y*TS+20;
+    cx = clamp(cx, tw/2+3, W*TS-tw/2-3);
+    if(ex.y===0) cy = 30; else if(ex.y===H-1) cy = H*TS-30;
+    ctx.fillStyle="rgba(20,31,24,.88)"; ctx.strokeStyle="#d9c48f"; ctx.lineWidth=1.4;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(cx-tw/2, cy-11, tw, 22, 10); else ctx.rect(cx-tw/2, cy-11, tw, 22);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle="#f6eeda"; ctx.fillText(label, cx, cy+1);
+  }
+  ctx.restore();
   // 粒子层
   drawParticles();
   // 主题光影（村庄暖光 / 森林幽绿 / 洞窟火把）
@@ -1386,7 +1537,8 @@ function draw(){
 let lastFrame = performance.now(), footAcc = 0;
 function frame(now){
   const dt = Math.min(.05, ((now-lastFrame)/1000)||0); lastFrame = now;
-  { const _nw = P.x<7 && P.y<6; if(_nw!==view._hudFade){ view._hudFade=_nw; const _hl=$("hudLeft"); if(_hl) _hl.style.opacity=_nw?"0.22":"1"; } }
+  { const _nearExit = MAPS[P.map].exits.some(e=>Math.abs(e.x-P.x)+Math.abs(e.y-P.y)<=3);
+    const _nw = _nearExit || (P.x<8 && P.y<=7); if(_nw!==view._hudFade){ view._hudFade=_nw; const _hl=$("hudLeft"); if(_hl) _hl.style.opacity=_nw?"0.35":"1"; } }
   if(heldDirs.length && !dlg.active && $("battle").style.display!=="flex" && $("shop").style.display!=="flex" && $("titleScreen").style.display==="none"){
     if(Date.now()>=stepCooldown) tryMove(currentHeldDir());
   }
@@ -1448,8 +1600,9 @@ function frame(now){
 let dlg = { queue:[], cb:null, options:null, active:false };
 function showDialog(lines, onDone, options, speaker){
   dlg.queue = (Array.isArray(lines)?lines:[lines]).slice();
-  dlg.cb = onDone||null; dlg.options = options||null; dlg.active = true;
+  dlg.cb = onDone||null; dlg.options = options||null; dlg.active = true; dlg.optSel = 0;
   if(speaker!==undefined) dlg.speaker = speaker;
+  $("dialog").style.display = "flex";
   renderDialog();
 }
 let dlgTimer=null;
@@ -1504,8 +1657,11 @@ function renderDialog(){
     $("dialogText").innerHTML = dlg.lastText||"请选择：";
     $("dialogHint").style.visibility="hidden";
     box.style.display="flex";
+    if(dlg.optSel===undefined || dlg.optSel>=dlg.options.length) dlg.optSel = 0;
     dlg.options.forEach((op,i)=>{
       const b=document.createElement("button"); b.innerHTML=`<span class="optKey">${i+1}</span>`+op.label;
+      if(i===dlg.optSel) b.classList.add("optSel");
+      b.onmouseenter=()=>{ dlg.optSel=i; box.querySelectorAll("button").forEach((x,j)=>x.classList.toggle("optSel", j===i)); };
       b.onclick=e=>{ e.stopPropagation(); closeDialog(); if(op.fn) op.fn(); };
       box.appendChild(b);
     });
@@ -1521,7 +1677,8 @@ function advanceDialog(){
 function closeDialog(){
   stopTyping();
   const cb = dlg.cb;
-  dlg.active=false; dlg.queue=[]; dlg.options=null; dlg.cb=null; dlg.speaker="";
+  dlg.active=false; dlg.queue=[]; dlg.options=null; dlg.cb=null; dlg.speaker=""; dlg.optSel=0;
+  $("dialog").style.display = "none";
   $("dialogText").textContent = "（按 E 与人交谈，或在亮晶晶的东西面前搜寻）";
   $("dialogSpeaker").textContent="";
   $("dialogOptions").style.display="none"; $("dialogOptions").innerHTML="";
@@ -1556,7 +1713,8 @@ function bfsPath(sx,sy,tx,ty){
   return null;
 }
 function handleCanvasTap(clientX, clientY){
-  if(dlg.active || $("battle").style.display==="flex" || $("shop").style.display==="flex" || bagOpen() || $("titleScreen").style.display!=="none") return;
+  if(dlg.active){ advanceDialog(); return; }
+  if($("battle").style.display==="flex" || $("shop").style.display==="flex" || bagOpen() || $("titleScreen").style.display!=="none") return;
   const cv=$("cv"), r=cv.getBoundingClientRect();
   const gx=Math.floor((clientX-r.left)/r.width*W), gy=Math.floor((clientY-r.top)/r.height*H);
   if(gx<0||gy<0||gx>=W||gy>=H) return;
@@ -1819,6 +1977,7 @@ function joinXiaoyue(){
 /* ---------------- 商店 ---------------- */
 let shopCtx = { kind:"medicine", mode:"buy" };
 function openShop(title, kind){
+  Object.keys(shopQty).forEach(k=>delete shopQty[k]);
   shopCtx = { kind, mode: kind==="pawn" ? "sell" : "buy" };
   $("shopTitle").textContent = title;
   renderShop();
@@ -1830,6 +1989,7 @@ function sellPrice(id){
   if(shopCtx.kind==="pawn" && it.pawn) return it.pawn;
   return it.sell || 10;
 }
+const shopQty = {};
 function renderShop(){
   const pawn = shopCtx.kind==="pawn";
   $("shopTabBuy").style.display = pawn ? "none" : "";
@@ -1837,26 +1997,42 @@ function renderShop(){
   $("shopTabSell").classList.toggle("on", shopCtx.mode==="sell");
   $("shopMoney").textContent = `你身上的钱：${P.money} 文`;
   const list = $("shopList"); list.innerHTML = "";
-  const addRow = (id, priceLabel, btnLabel, disabled, fn) => {
+  const addRow = (id, priceLabel, btnLabel, disabled, fn, extraHtml, qtyId, alt) => {
     const it = ITEMS[id];
     const row = document.createElement("div"); row.className="shopItem";
-    row.innerHTML = `<span>${itemIcon(id)} ${it.name} <small style="color:#8a7350">— ${it.desc}</small></span>`;
+    row.innerHTML = `<span>${itemIcon(id)} ${it.name} <small style="color:#8a7350">— ${it.desc}${extraHtml||""}</small></span>`;
     const b = document.createElement("button"); b.textContent = btnLabel;
     b.disabled = !!disabled; b.onclick = fn;
     row.appendChild(b);
-    if(priceLabel){ const s=document.createElement("span"); s.style.cssText="font-size:12.5px;color:#8a7350;margin-right:8px"; s.textContent=priceLabel; row.insertBefore(s,b); }
+    if(priceLabel){ const s=document.createElement("span"); s.style.cssText="font-size:12.5px;color:#8a7350;margin-right:8px;white-space:nowrap"; s.textContent=priceLabel; row.insertBefore(s,b); }
+    if(alt){
+      const ab=document.createElement("button"); ab.textContent=alt.label; ab.style.cssText="background:var(--paper2);color:var(--ink);border:1.5px solid #8a6d4b;margin-right:6px";
+      ab.onclick=alt.fn; row.insertBefore(ab,b);
+    }
+    if(qtyId){
+      const q=document.createElement("span"); q.className="qtyCtl";
+      q.innerHTML=`<button data-qd="-1" title="减少">−</button><b>${shopQty[qtyId]||1}</b><button data-qd="1" title="增加">＋</button>`;
+      q.querySelectorAll("button").forEach(x=>x.onclick=()=>{ shopQty[qtyId]=clamp((shopQty[qtyId]||1)+ +x.dataset.qd,1,99); renderShop(); });
+      row.insertBefore(q,b);
+    }
     list.appendChild(row);
+    return row;
   };
   if(shopCtx.mode==="buy"){
     (BUY_LISTS[shopCtx.kind]||BUY_LISTS.general).forEach(id=>{
       const it = ITEMS[id]; const price = it.price||0;
       const isEquip = it.type==="weapon"||it.type==="armor";
       const owned = isEquip && S.owned.includes(id);
-      addRow(id, `${price} 文`, owned?"已拥有":(price<=P.money?"买":"钱不够"), owned||price>P.money, ()=>{
-        P.money -= price; takeItem(id,1); sfx("coin");
+      const qty = isEquip?1:clamp(shopQty[id]||1,1,99); shopQty[id]=qty;
+      const total = price*qty;
+      const have = isEquip?(owned?1:0):(S.inv[id]||0);
+      const extra = isEquip?equipDeltaHtml(id):"";
+      addRow(id, (qty>1?`${total} 文（${price}×${qty}）`:`${price} 文`) + ` · 持×${have}`, owned?"已拥有":(total<=P.money?`买 ×${qty}`:"钱不够"), owned||total>P.money, ()=>{
+        P.money -= total; takeItem(id,qty); sfx("coin");
         if(isEquip && id==="silk") log("🧣 买下月丝衣，可在背包装备。");
+        else if(qty>1) log(`买入【${it.name}】×${qty}。`);
         renderShop(); updateHUD(); saveGame(true);
-      });
+      }, extra, isEquip?null:id, null);
     });
   } else {
     let any = false;
@@ -1864,18 +2040,21 @@ function renderShop(){
       const it=ITEMS[id]; const equipped=(P.weapon===id||P.armor===id);
       any = true;
       addRow(id, `${sellPrice(id)} 文`, equipped?"使用中":"卖出", equipped, ()=>{
-        S.owned = S.owned.filter(x=>x!==id); P.money += sellPrice(id);
-        renderShop(); updateHUD(); saveGame(true); log(`卖出【${it.name}】。`);
-      });
+        S.owned = S.owned.filter(x=>x!==id); P.money += sellPrice(id); sfx("coin");
+        renderShop(); updateHUD(); saveGame(true); log(`卖出【${it.name}】，+${sellPrice(id)} 文。`);
+      }, " · 装备", null, null);
     });
     Object.keys(S.inv).forEach(id=>{
       const n=S.inv[id]; if(!n) return; any=true;
-      addRow(id, `${sellPrice(id)} 文 ×${n}`, "卖出", false, ()=>{
-        const v = sellPrice(id); S.inv[id]--; P.money += v; sfx("coin");
-        if(id==="lingzhi" && shopCtx.kind==="pawn") log("🧔 掌柜笑得合不拢嘴：“四百四十四文，数好咯！”（灵芝草 222 买入、当铺 444 卖出——老味道！）");
-        else log(`卖出【${ITEMS[id].name}】，+${v} 文。`);
+      const v = sellPrice(id);
+      const sellN = count=>{
+        S.inv[id] -= count; P.money += v*count; sfx("coin");
+        if(id==="lingzhi" && shopCtx.kind==="pawn") log(`🧔 掌柜笑得合不拢嘴：“${v*count} 文，数好咯！”（灵芝草 222 买入、当铺 444 卖出——老味道！）`);
+        else log(`卖出【${ITEMS[id].name}】×${count}，+${v*count} 文。`);
         renderShop(); updateHUD(); saveGame(true);
-      });
+      };
+      addRow(id, `${v} 文 ×${n}`, "卖出 ×1", false, ()=>sellN(1), "", null,
+        n>1?{label:`卖全部 ×${n}`, fn:()=>sellN(n)}:null);
     });
     if(!any) list.innerHTML = "<p style='font-size:14px;color:#8a7350'>背包空空，当铺也只能干瞪眼。</p>";
   }
@@ -1883,6 +2062,8 @@ function renderShop(){
 $("shopTabBuy").onclick = ()=>{ shopCtx.mode="buy"; renderShop(); };
 $("shopTabSell").onclick = ()=>{ shopCtx.mode="sell"; renderShop(); };
 $("shopClose").onclick = closeShop;
+$("shop").addEventListener("click", e=>{ if(e.target===$("shop")) closeShop(); });
+$("bagPanel").addEventListener("click", e=>{ if(e.target===$("bagPanel")) closeBag(); });
 
 /* ---------------- 战斗 ---------------- */
 let B = null;
@@ -2183,10 +2364,17 @@ async function loseBattle(){
 /* ---------------- 输入 ---------------- */
 document.addEventListener("pointerdown", initAudio, {passive:true});
 document.addEventListener("keydown", initAudio);
+function applySoundBtn(){
+  const b=$("btnSound"); if(!b) return;
+  b.innerHTML = muted ? '🔇<span class="lbl">静音</span>' : '🎵<span class="lbl">音乐</span>';
+  b.title = muted ? "音乐：关（点击开启）" : "音乐：开（点击关闭）";
+}
 $("btnSound").onclick = ()=>{
   initAudio(); muted=!muted;
-  $("btnSound").textContent = muted ? "🔇" : "🎵";
-  $("btnSound").title = muted ? "音乐：关（点击开启）" : "音乐：开（点击关闭）";
+  try{ localStorage.setItem("bamo_muted", muted?"1":"0"); }catch(e){}
+  applySoundBtn();
+  if(muted){ if(AC && AC.state==="running") AC.suspend(); }
+  else if(AC) AC.resume();
   if(!muted) sfx("pickup");
 };
 const KEYDIR = { ArrowUp:"up", KeyW:"up", ArrowDown:"down", KeyS:"down", ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right" };
@@ -2194,6 +2382,13 @@ document.addEventListener("keydown", e=>{
   if($("titleScreen").style.display!=="none") return;
   if($("shop").style.display==="flex"){ if(e.code==="Escape") closeShop(); return; }
   if(bagOpen()){ if(e.code==="KeyI"||e.code==="Escape"){ e.preventDefault(); toggleBag(); } return; }
+  if(dlg.active && dlg.options){
+    const _n = dlg.options.length;
+    if(e.code==="ArrowDown"||e.code==="ArrowRight"){ e.preventDefault(); dlg.optSel=((dlg.optSel||0)+1)%_n; renderDialog(); return; }
+    if(e.code==="ArrowUp"||e.code==="ArrowLeft"){ e.preventDefault(); dlg.optSel=((dlg.optSel||0)-1+_n)%_n; renderDialog(); return; }
+    if(e.code==="Enter"||e.code==="Space"){ e.preventDefault(); const _b=$("dialogOptions").children[dlg.optSel||0]; if(_b) _b.click(); return; }
+    if(e.code==="Escape"){ e.preventDefault(); dlg.cb=null; closeDialog(); return; }
+  }
   if(dlg.active && (e.code==="Enter"||e.code==="KeyE"||e.code==="Space")){ e.preventDefault(); advanceDialog(); return; }
   if(dlg.active && dlg.options && /^Digit[1-9]$/.test(e.code)){
     const _btns=$("dialogOptions").children, _idx=+e.code.slice(5)-1;
@@ -2239,19 +2434,22 @@ $("btnInteractTouch").addEventListener("click", ()=>{ if(dlg.active) advanceDial
   cv.addEventListener("pointercancel", ()=>{ tapStart=null; });
 }
 $("btnBag").onclick = toggleBag;
-$("btnSave").onclick = ()=>{ saveGame(false); showDialog("💾 已把江湖存进旧词典的存档格里。随时回来，陆青云都站在这儿。",null,null,"存档"); };
+$("btnSave").onclick = ()=>{
+  if(saveManualGame()) showDialog("💾 已手动存档。这是单独留下的还原点，之后自动保存最新进度也不会覆盖它。",null,null,"存档");
+  else showDialog("💾 存档失败：浏览器存储不可用。",null,null,"存档");
+};
 $("btnLoad").onclick = ()=>{
-  const s = loadGameData();
-  if(!s){ showDialog("📂 存档格是空的——先去闯荡一番，再回来读档吧。",null,null,"读档"); return; }
+  const s = loadManualGameData();
+  if(!s){ showDialog("📂 还没有手动存档。点右上角「存档」可以单独留一个还原点；自动存档只保存最新进度，不能回到旧时刻。",null,null,"读档"); return; }
   applyState(s); P=S.P; syncView(true); dlg.speaker="";
-  log("📂 已读取存档。");
+  log("📂 已读取手动存档。");
   if(hasCompanion() && P.compHp<=0) P.compHp = companionStats().maxhp;
   updateHUD(); draw(); showBanner(MAPS[P.map].name);
-  showDialog("📂 读档完成。江湖未远，接着走吧。",null,null,"读档");
+  showDialog("📂 已回到手动存档的那一刻。",null,null,"读档");
 };
 $("btnNew").onclick = ()=>{
-  showDialog("↺ 真要把这本旧词典翻到第一页重来？现在的进度会被覆盖（记得先存档备份哦）。",null,
-    [{label:"✔ 从头开始", fn:()=>{ clearSaveData(); applyState(defaultState()); intro(true); }},
+  showDialog("↺ 真要把这本旧词典翻到第一页重来？自动存档和手动存档都会被清空，无法恢复。",null,
+    [{label:"✔ 清空并重开", fn:()=>{ clearSaveData(); applyState(defaultState()); intro(true); }},
      {label:"手下留情，继续这本", fn:()=>{}}], "新游戏");
 };
 
@@ -2259,17 +2457,21 @@ $("btnNew").onclick = ()=>{
 (function layoutHUD(){
   const into=(id,parentId)=>{ const n=$(id), p=$(parentId); if(n&&p) p.appendChild(n); };
   into("statusPanel","hudStatus"); into("questPanel","hudQuest"); into("logPanelWrap","hudLog");
-  into("btnPanel","hudButtons"); into("devPanel","gameCol");
+  into("btnPanel","hudButtons");
+  const dev = $("devPanel"); if(dev) dev.remove();
   const bp2=$("btnPanel");
   if(bp2){
     const rows=bp2.querySelectorAll(".btnRow");
     if(rows.length>1){ rows[0].append(...rows[1].children); rows[1].remove(); }
-    const faces={btnBag:"🎒",btnSave:"💾",btnSound:"🎵",btnLoad:"📂",btnNew:"↺"};
-    const titles={btnBag:"背包 (I)",btnSave:"存档",btnSound:"音乐：开（点击关闭）",btnLoad:"读档",btnNew:"新游戏"};
-    for(const id in faces){ const b=$(id); if(b){ b.textContent=faces[id]; b.title=titles[id]; } }
+    const faces={btnBag:'🎒<span class="lbl">背包</span>',btnSave:'💾<span class="lbl">存档</span>',btnSound:'🎵<span class="lbl">音乐</span>',btnLoad:'📂<span class="lbl">读档</span>',btnNew:'↺<span class="lbl">新开</span>'};
+    const titles={btnBag:"背包 (I)",btnSave:"手动存档（单独还原点，不会被自动存档覆盖）",btnSound:"音乐：开（点击关闭）",btnLoad:"读取手动存档",btnNew:"新游戏（会清空全部存档）"};
+    for(const id in faces){ const b=$(id); if(b){ b.innerHTML=faces[id]; b.title=titles[id]; } }
+    applySoundBtn();
   }
   const bp=$("bagPanel"); if(bp) document.body.appendChild(bp);
   const bc=$("bagClose"); if(bc) bc.onclick=()=>closeBag();
+  const sp=$("statusPanel");
+  if(sp){ sp.title="点击打开背包查看详细状态"; sp.onclick=()=>{ if(!bagOpen()) toggleBag(); }; }
 })();
 
 /* ---------------- 开局 ---------------- */
@@ -2302,18 +2504,28 @@ function newGameFromTitle(){
   syncView(true);
   updateHUD();
   if(hasSave){
-    $("btnTitleMain").textContent = "继续冒险";
+    $("btnTitleMain").textContent = "继续最新进度";
     $("btnTitleNew").style.display = "";
   }
   $("btnTitleMain").onclick = ()=>{
     hideTitle();
     if(hasSave){
       showBanner(MAPS[P.map].name);
-      showDialog("📟 旧词典翻到了上次那一页——存档已读取。想从头来，可点右上角「新游戏」；想接着闯荡，直接走吧！",
+      showDialog("📟 旧词典翻到了上次那一页——最新自动存档已读取。想回到某个节点，可用右上角「存档」留还原点，再用「读档」恢复。",
         ()=>{ log("🚶 继续冒险。"); saveGame(true); }, null, "拔魔");
     } else intro(false);
   };
-  $("btnTitleNew").onclick = newGameFromTitle;
+  let titleNewArmed = false, titleNewTimer = null;
+  $("btnTitleNew").onclick = ()=>{
+    if(!titleNewArmed){
+      titleNewArmed = true;
+      $("btnTitleNew").textContent = "⚠ 再点一次：清空全部存档";
+      titleNewTimer = setTimeout(()=>{ titleNewArmed=false; $("btnTitleNew").textContent="新的开始"; }, 3500);
+      return;
+    }
+    clearTimeout(titleNewTimer);
+    newGameFromTitle();
+  };
   requestAnimationFrame(frame);
 })();
 </script>
