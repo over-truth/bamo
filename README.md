@@ -22,6 +22,7 @@
 | I | 背包（装备、消耗品） |
 | Enter / 点击 | 推进对话；战斗中跳过正在播放的动作 |
 | 1～4 / 方向键 + Enter | 战斗指令；打开「招式」「物品」后数字键选第二栏 |
+| 方向键 + Enter | 背包、商店里选格子，再装备、使用或买卖 |
 | Esc | 关闭背包 / 商店；战斗中从第二栏返回 |
 
 移动端有虚拟方向键。建议开声音：BGM 与音效全部由 WebAudio 实时合成，无外部音频文件。
@@ -39,11 +40,10 @@
 index.html          游戏本体（页面、样式、全部逻辑与数据都在这一个文件中）
 assets/             美术素材（AI 生成 + 程序加工：抠图、切分、缩放）
   ├─ world/         地图像素素材：tiles 地面、buildings 房屋、objects 物件、actors 人物与敌人（24×24 瓦片规格）
-  ├─ hero-*.png     主角对话与背包用图（木剑 / 镇魔剑）
-  ├─ npc-*.png      NPC 对话用图
+  ├─ portraits/     16 张水墨立绘与头像，用于对话、背包、商店和战斗
+  ├─ items/         12 种水墨物品图标
   ├─ battle/        战斗素材：三张背景、主角与小月图条、8 种敌人
-  ├─ title-keyart.jpg 标题立绘
-  ├─ icons/         12 种物品图标
+  ├─ title/         标题主视觉与网站图标
   └─ fonts/         随游戏打包的字体（思源宋体、马善政楷体，SIL OFL）
 art-src/            美术源图、样张与制作脚本，不参与运行
 docs/art-spec.md    美术规范与素材清单
@@ -58,6 +58,6 @@ references/         参考图鉴：gallery.html 美术风格图鉴（20 张）+ 
 
 ## 素材说明
 
-`assets/` 内精灵与瓦片由 AI 图像生成后经程序处理（背景抠除、行走帧表切分、统一尺寸）接入游戏；重新生成地图素材：依次运行 `art-src/tools/` 下的 `pixelize.py`、`make_tiles.py`、`make_actors.py`、`make_battle.py`（需要 Python、Pillow、NumPy）。
+`assets/` 内精灵与瓦片由 AI 图像生成后经程序处理（背景抠除、行走帧表切分、统一尺寸）接入游戏；重新生成地图素材：依次运行 `art-src/tools/` 下的 `pixelize.py`、`make_tiles.py`、`make_actors.py`、`make_battle.py`；立绘、物品图标和标题图用 `make_ink.py`（需要 Python、Pillow、NumPy）。
 
 `references/` 中的截图版权归各原游戏开发商，仅作学习参考。

@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="assets/title/icon-32.png">
+<link rel="apple-touch-icon" href="assets/title/icon-180.png">
 <title>拔魔 BAMO · 第一章 — 致敬伏魔记的原创小 RPG</title>
 <style>
   /* 颜色、字号与面板规则见 docs/art-spec.md。样式里不直接写色值，统一用变量。 */
@@ -52,14 +54,14 @@
     box-shadow:inset 0 0 0 4px var(--paper-100),inset 0 0 0 5px var(--line-paper),inset 0 0 44px rgba(125,90,28,.13),var(--shadow)}
 
   /* ---------- 按钮 ---------- */
-  .optBtn,#dialogOptions button,.bagItem button,.equipRow button,.shopItem button,#shopTabs button,.titleBtns button,#bActions button{
+  .optBtn,.actBtn,.qtyCtl button,#dialogOptions button,#shopTabs button,.titleBtns button,#bActions button{
     border:1px solid var(--ink-text-2);border-radius:3px;background:var(--paper-200);color:var(--ink-text);transition:background .12s,transform .12s}
-  .optBtn:hover,#dialogOptions button:hover,.bagItem button:hover,#shopTabs button:hover,#bActions button:hover:not(:disabled){background:var(--paper-100);border-color:var(--cinnabar)}
+  .optBtn:hover,.qtyCtl button:hover,#dialogOptions button:hover,#shopTabs button:hover,#bActions button:hover:not(:disabled){background:var(--paper-100);border-color:var(--cinnabar)}
   button:active:not(:disabled){transform:translateY(1px)}
-  .equipRow button:not(:disabled),.shopItem>button:not(:disabled):not(.alt),#shopTabs button.on,.titleBtns button:first-child{
+  .actBtn:not(:disabled),#shopTabs button.on,.titleBtns button:first-child{
     background:var(--jade);border-color:var(--jade);color:var(--paper-100)}
-  .equipRow button:hover:not(:disabled),.shopItem>button:hover:not(:disabled):not(.alt),.titleBtns button:first-child:hover{filter:brightness(1.14)}
-  .bagItem button:disabled,.equipRow button:disabled,.shopItem button:disabled{background:transparent;border-color:var(--line-paper);color:var(--ink-text-2)}
+  .actBtn:hover:not(:disabled),.titleBtns button:first-child:hover{filter:brightness(1.14)}
+  .actBtn:disabled{background:transparent;border-color:var(--line-paper);color:var(--ink-text-2)}
   .optKey,.actKey{position:absolute;left:8px;width:20px;height:20px;line-height:20px;text-align:center;border-radius:2px;
     background:var(--jade);color:var(--paper-100);font-size:13px}
 
@@ -71,6 +73,7 @@
   #statusPanel .bar,.bMember .bar,.bHpWrap{background:rgba(0,0,0,.5);border-color:var(--line-gold)}
   .statRow{display:flex;justify-content:space-between;margin:2px 0}
   .statGrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin-top:6px}
+  .statGrid span{display:flex;align-items:center;gap:5px}
 
   /* ---------- 顶栏：状态（左）/ 标题（中）/ 按钮（右），目标与见闻在第二行 ---------- */
   #topBar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:min(1080px,98vw);margin:0 0 8px;color:var(--paper-100)}
@@ -129,10 +132,13 @@
   #dialogOptions button.optSel{background:var(--paper-100);border-color:var(--cinnabar);box-shadow:inset 3px 0 0 var(--cinnabar)}
   .optKey{top:50%;margin-top:-10px}
   .optSel .optKey{background:var(--cinnabar)}
-  .dlgPortrait{width:104px;flex:none;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;transition:filter .25s}
-  .dlgPortrait img{height:118px;max-width:104px;object-fit:contain;image-rendering:pixelated}
-  .dlgPortrait.dlgDim{filter:brightness(.55)}
-  #dlgEmojiR{font-family:var(--brush);font-size:56px;line-height:1.2;color:var(--ink-text-2)}
+  /* 立绘站在对话框后面，下半身被对话框挡住；没在说话的一方压暗 */
+  #dlgStage{position:absolute;inset:0;z-index:7;display:none;overflow:hidden;pointer-events:none;background:linear-gradient(transparent 30%,var(--veil))}
+  .dlgPortrait{position:absolute;bottom:0;height:86%;aspect-ratio:3/4;transition:filter .25s,transform .25s}
+  .dlgPortrait img{display:block;width:100%;height:100%}
+  #dlgPortraitL{left:0} #dlgPortraitR{right:0}
+  .dlgPortrait.dlgDim{filter:brightness(.55);transform:translateY(2%)}
+  .dlgPortrait.flip img{transform:scaleX(-1)}
 
   /* ---------- 战斗：上面是舞台，下面是指令栏 ---------- */
   #battle,#shop,#bagPanel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:var(--veil)}
@@ -186,6 +192,15 @@
   #bTitle.foe{color:var(--cinnabar-light)}
   #bTitle.win{color:var(--gold);animation:brushIn 1.2s ease-out both}
   #bTitle.bossName{top:30%;padding:10px 0;color:var(--gold);background:linear-gradient(90deg,transparent,var(--ink-panel) 25%,var(--ink-panel) 75%,transparent);animation:brushIn 1.3s ease-out both}
+  #bBoss{position:absolute;right:3%;bottom:0;z-index:3;height:96%;opacity:0;pointer-events:none}
+  #bBoss.on{animation:bossIn 1.3s ease-out both}
+  #bCut{position:absolute;inset:0;z-index:3;display:none;overflow:hidden;pointer-events:none}
+  #bCut.on{display:block}
+  #bCut div{position:absolute;left:-4%;right:-4%;height:31%;overflow:hidden;background:var(--ink-panel);border:solid var(--gold);border-width:2px 0;animation:cutL .64s ease-out both}
+  #bCut div:first-child{top:10%;transform-origin:left;background:linear-gradient(90deg,var(--jade),var(--ink-panel) 70%)}
+  #bCut div:last-child{top:47%;background:linear-gradient(270deg,var(--cinnabar),var(--ink-panel) 70%);animation-name:cutR}
+  #bCut img{position:absolute;top:-22%;height:370%}
+  #bCut div:first-child img{left:4%} #bCut div:last-child img{right:4%;transform:scaleX(-1)}
   .dmgFloat{position:absolute;z-index:6;opacity:0;pointer-events:none;font-weight:700;font-size:30px;color:var(--paper-100);
     text-shadow:0 0 3px var(--ink-900),0 2px 0 var(--ink-900),0 0 8px var(--ink-900);animation:dmgUp .95s ease-out forwards}
   .dmgFloat.big{font-size:42px;color:var(--gold)}
@@ -198,44 +213,60 @@
   #bagCard h3,#shopCard h3{position:relative;margin:0 0 10px;padding-bottom:4px;font-size:22px;line-height:1.3;color:var(--cinnabar);border-bottom:1px solid var(--line-paper)}
   #bagStatsCol,#bagHeroCol{padding:20px 18px;border-right:1px solid var(--line-paper);overflow-y:auto}
   #bagHeroCol{display:flex;flex-direction:column;align-items:center;gap:10px}
-  #bagHeroImg{height:236px;max-width:100%;object-fit:contain;image-rendering:pixelated}
-  #bagEquip{display:flex;flex-direction:column;gap:7px;width:100%}
-  .equipRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line-paper);border-radius:3px;background:rgba(224,211,184,.5);font-size:14px}
-  .equipRow button{flex:none;min-height:32px;padding:3px 12px;white-space:nowrap}
-  .equipRow span{min-width:0}
-  .equipRow b{color:var(--cinnabar);white-space:nowrap}
-  #bagItemsCol{padding:20px 18px;overflow-y:auto;max-height:90vh}
-  .bagItem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line-paper)}
-  .bagItem button{flex:none;min-height:34px;padding:3px 14px}
-  .bagItem small{font-size:13px;color:var(--ink-text-2)}
+  #bagHeroImg{flex:1;min-height:0;height:260px;max-width:100%;object-fit:contain}
+  #bagEquip{display:flex;flex-direction:column;gap:8px;width:100%}
+  .equipRow{display:flex;align-items:center;gap:10px;line-height:1.35}
+  .equipRow .cell{flex:none;width:60px}
+  .equipRow b{color:var(--cinnabar)}
+  .equipRow small,.itemInfo small{font-size:13px;color:var(--ink-text-2)}
+  #bagItemsCol{display:flex;flex-direction:column;padding:20px 18px;overflow-y:auto;max-height:90vh}
+
+  /* ---------- 物品格与说明栏，背包和商店共用 ---------- */
+  .slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-content:start}
+  .slot{position:relative;display:block;min-width:0;padding:0;border:0;background:none;text-align:center;line-height:1.3}
+  .slot small{display:block;margin-top:3px;font-size:13px;color:var(--gold-dark)}
+  .cell{position:relative;display:grid;place-items:center;aspect-ratio:1;border:1px solid var(--line-paper);border-radius:3px;background:var(--paper-200);box-shadow:inset 0 0 12px rgba(125,90,28,.16)}
+  .cell .itemIcon{width:80%;height:80%;margin:0;vertical-align:0}
+  .slot .cell i{position:absolute;right:4px;bottom:1px;font-style:normal;font-weight:700;font-size:14px;color:var(--ink-text);text-shadow:0 0 2px var(--paper-100),0 0 3px var(--paper-100),0 0 4px var(--paper-100)}
+  .slot .cell em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:12px;line-height:17px;background:var(--jade);color:var(--paper-100)}
+  button.slot:hover .cell{background:var(--paper-100);border-color:var(--cinnabar)}
+  .slot.sel .cell{border-color:var(--cinnabar);box-shadow:0 0 0 1px var(--cinnabar),inset 0 0 12px rgba(125,90,28,.16)}
+  .slotSeal{position:absolute;top:-6px;right:-6px;z-index:1;padding:1px 5px;background:var(--cinnabar);color:var(--paper-100);border-radius:2px;font-size:12px;transform:rotate(6deg)}
+  .itemInfo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:84px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-paper)}
+  .itemInfo>.itemIcon{flex:none;width:56px;height:56px;margin:0}
+  .itemInfo>div:not(.deal){flex:1 1 160px;min-width:0}
+  .itemInfo>div:not(.deal)>b:first-child{font-size:17px;color:var(--cinnabar)}
+  .actBtn{flex:none;min-width:96px;min-height:44px;padding:5px 16px}
   #bagClose{position:absolute;right:0;top:-6px;width:34px;height:34px;padding:0;border:1px solid var(--ink-text-2);border-radius:3px;background:var(--paper-200);font-family:var(--serif);font-size:15px;line-height:1;color:var(--ink-text)}
+  #bagClose::after{content:"";position:absolute;inset:-6px}
   #bagGoal{margin-top:12px;padding-top:8px;border-top:1px solid var(--line-paper);font-size:14px;line-height:1.6}
   #bagGoal>b:first-child{color:var(--cinnabar)}
 
   /* ---------- 商店 / 当铺 ---------- */
-  #shopCard{width:min(640px,94vw);max-height:90vh;overflow-y:auto;padding:20px 24px;animation:panelIn .22s ease-out}
-  #shopMoney{margin-bottom:8px;font-size:14px;color:var(--gold-dark);font-weight:700}
-  #shopTabs{display:flex;gap:8px;margin-bottom:8px}
-  #shopTabs button{flex:1;min-height:38px}
-  .shopItem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line-paper)}
-  .shopItem>span:first-child{flex:1;min-width:0}
-  .shopItem small{font-size:13px;color:var(--ink-text-2)}
-  .shopItem>button{flex:none;min-height:34px;padding:4px 14px;white-space:nowrap}
-  .shopPrice{font-size:13px;color:var(--gold-dark);white-space:nowrap}
-  .shopFoot{margin-top:14px;text-align:right}
-  .optBtn{min-height:36px;padding:5px 16px}
-  .qtyCtl{display:inline-flex;align-items:center;gap:3px}
-  .qtyCtl button{width:32px;height:32px;padding:0;line-height:1}
-  .qtyCtl b{min-width:22px;text-align:center}
+  #shopCard{position:relative;display:grid;grid-template-columns:280px minmax(0,1fr);width:min(860px,95vw);max-height:92vh;overflow:hidden;animation:panelIn .22s ease-out}
+  #shopKeeper{position:relative;overflow:hidden;border-right:1px solid var(--line-paper);background:linear-gradient(transparent 40%,var(--paper-200))}
+  #shopImg{position:absolute;left:50%;bottom:0;height:min(100%,430px);transform:translateX(-50%)}
+  #shopMain{min-width:0;padding:20px 24px;overflow-y:auto}
+  #shopMoney{margin-bottom:10px;font-size:15px;color:var(--gold-dark);font-weight:700}
+  #shopTabs{display:flex;gap:8px;margin-bottom:12px}
+  #shopTabs button{flex:1;min-height:44px}
+  #shopList{min-height:190px}
+  #shopInfo .deal{display:flex;flex:1 1 100%;align-items:center;justify-content:flex-end;gap:12px}
+  .shopPrice{font-size:15px;color:var(--gold-dark);white-space:nowrap}
+  .shopFoot{margin-top:12px;text-align:right}
+  .optBtn{min-height:44px;padding:5px 16px}
+  .qtyCtl{display:inline-flex;align-items:center;gap:4px;margin-right:auto}
+  .qtyCtl button{width:44px;height:44px;padding:0;line-height:1;font-size:17px}
+  .qtyCtl .wide{width:auto;padding:0 12px;font-size:14px}
+  .qtyCtl b{min-width:30px;text-align:center}
 
   /* ---------- 标题：左侧墨色留白放字，右侧主视觉 ---------- */
   #titleScreen{position:fixed;inset:0;z-index:80;display:flex;align-items:center;background:var(--backdrop)}
-  #titleScreen::before{content:"";position:absolute;inset:0 0 0 36%;background:url("assets/title-keyart.jpg") center 16%/cover no-repeat;
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 42%);mask-image:linear-gradient(90deg,transparent,#000 42%)}
+  #titleScreen::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--veil),transparent 60%),radial-gradient(ellipse 34% 60% at 24% 46%,var(--veil),transparent),url("assets/title/keyart.webp") 80% center/cover no-repeat}
   .titleCard{position:relative;display:grid;grid-template-columns:auto auto;align-items:center;gap:6px 34px;margin-left:clamp(20px,9vw,150px);background:none;animation:titleIn .55s ease-out}
   .titleCard h2{grid-row:1/6;margin:0;writing-mode:vertical-rl;font-size:clamp(92px,21vh,176px);line-height:1;letter-spacing:.04em}
   .titleSeal{justify-self:start;padding:4px 12px;font-size:14px;letter-spacing:2px}
-  .titleCard p{margin:0;max-width:19em;font-size:14px;color:var(--mist)}
+  .titleCard p{margin:0;font-size:14px;color:var(--paper-200)}
   .titleBtns{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:14px 0 10px}
   .titleBtns button{min-width:210px;min-height:48px;padding:8px 26px;font-size:18px;letter-spacing:2px}
   .titleBtns button:not(:first-child){background:transparent;border-color:var(--line-gold);color:var(--paper-100)}
@@ -246,12 +277,15 @@
   @keyframes dmgUp{0%{transform:translate(-50%,0) scale(.6);opacity:0}18%{opacity:1;transform:translate(-50%,-10px) scale(1.18)}100%{transform:translate(-50%,-56px) scale(1);opacity:0}}
   @keyframes cutIn{from{clip-path:polygon(0 0,0 0,-30% 100%,-30% 100%)}to{clip-path:polygon(0 0,130% 0,100% 100%,0 100%)}}
   @keyframes cutEdge{0%{transform:translateX(-15vw) skewX(-16deg)}99%{opacity:1}100%{opacity:0;transform:translateX(115vw) skewX(-16deg)}}
+  @keyframes bossIn{0%{opacity:0;transform:translateX(12%)}22%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateX(-3%)}}
+  @keyframes cutL{0%{transform:skewY(-3deg) translateX(-100%)}28%,78%{transform:skewY(-3deg)}100%{transform:skewY(-3deg) translateX(100%)}}
+  @keyframes cutR{0%{transform:skewY(-3deg) translateX(100%)}28%,78%{transform:skewY(-3deg)}100%{transform:skewY(-3deg) translateX(-100%)}}
   @keyframes brushIn{0%{opacity:0;transform:translateX(-26px)}18%{opacity:1;transform:none}72%{opacity:1}100%{opacity:0;transform:translateX(14px)}}
   @keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   @keyframes titleIn{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-    .dmgFloat,#bTitle{animation-duration:.95s!important} #battle::after{display:none}
+    .dmgFloat,#bTitle{animation-duration:.95s!important} #battle::after,#bCut.on{display:none} #bBoss.on{animation-duration:.95s!important}
   }
 
   /* ---------- 适配 ---------- */
@@ -266,7 +300,10 @@
     #hudLog{display:none}
     #bagCard{grid-template-columns:1fr;overflow-y:auto}
     #bagStatsCol,#bagHeroCol{border-right:none;border-bottom:1px solid var(--line-paper)}
-    #bagHeroImg{height:150px}
+    #bagHeroImg{flex:none;height:190px}
+    #bagEquip{flex-direction:row}
+    .equipRow{flex:1}
+    #bagItemsCol{max-height:none;overflow:visible}
     #bBottom{grid-template-columns:1fr;gap:10px;padding:10px 10px 12px}
   }
   @media (max-height:560px){ body{overflow-y:auto;justify-content:flex-start} }
@@ -279,11 +316,17 @@
     #hudQuest{flex:1 1 100%}
     #questText{white-space:normal}
     #dialog{left:6px;right:6px;bottom:6px;min-height:98px;max-height:62%;padding:8px 10px;gap:8px}
-    #dialogHint,#dlgPortraitL{display:none}
-    .dlgPortrait{width:52px}
-    .dlgPortrait img{height:64px;max-width:52px}
+    #dialogHint{display:none}
+    .dlgPortrait{height:96%}
+    #shopCard{grid-template-columns:1fr}
+    #shopKeeper{display:none}
+    #shopMain{padding:16px 14px}
+    .slots{grid-template-columns:repeat(5,minmax(0,1fr))}
     #dialogText{font-size:15px;min-height:44px}
-    #titleScreen::before{left:0;opacity:.45}
+    #titleScreen{align-items:flex-end}
+    #titleScreen::before{background:linear-gradient(transparent 25%,var(--backdrop) 82%),url("assets/title/keyart.webp") 79% top/auto 78% no-repeat}
+    .titleCard{margin:0 0 5vh 20px;gap:4px 20px}
+    .titleCard h2{font-size:84px}
     #bEnemyInfo{top:10px;right:10px}
     .bMember{padding:6px 10px}
     .bStat{gap:5px}
@@ -292,6 +335,19 @@
     #bMain .actKey,#bSub .actKey{display:none}
     #bSub button{padding:5px 6px;font-size:14px;text-align:center}
     #bSub .itemIcon{width:18px;height:18px;vertical-align:-4px}
+  }
+  /* 手机竖屏：对话占满屏幕下方，立绘放大；背包先看物品 */
+  @media (max-width:640px) and (orientation:portrait){
+    #dialog{position:fixed;left:8px;right:8px;bottom:8px;z-index:9;min-height:176px;max-height:48dvh;padding:12px 14px}
+    #dlgStage{position:fixed;background:linear-gradient(transparent 20%,var(--veil) 65%)}
+    .dlgPortrait{width:58vw;height:auto;bottom:160px}
+    #dlgPortraitL{left:-6vw} #dlgPortraitR{right:-6vw}
+    #dialogText{font-size:16px}
+    #bagItemsCol{order:-1;border-bottom:1px solid var(--line-paper)}
+    #bagList .slot:nth-child(n+16):not([data-id]){display:none}
+    #shopInfo .deal{flex-wrap:wrap;gap:10px}
+    .qtyCtl .wide{white-space:nowrap}
+    #shopInfo .actBtn{min-width:84px;padding:5px 10px}
   }
   /* 手机横屏：左侧窄功能栏，画面按高度撑满；点按地图寻路，不显示虚拟方向键 */
   @media (orientation:landscape) and (max-height:520px){
@@ -310,20 +366,33 @@
     #app{width:auto}
     #screenWrap{width:calc((100dvh - 28px)*1.42857);max-width:calc(100vw - 206px)}
     #dialog{min-height:104px;max-height:62%;padding:8px 14px}
-    .dlgPortrait{width:64px}
-    .dlgPortrait img{height:78px;max-width:64px}
+    .dlgPortrait{height:94%}
     #dialogSpeaker{font-size:16px}
     #dialogText{font-size:15px;line-height:1.55;min-height:44px}
-    #dlgEmojiR{font-size:34px}
     #bagCard{grid-template-columns:198px 190px 1fr;width:min(900px,96vw);height:calc(100dvh - 16px);max-height:none;overflow:hidden}
     #bagStatsCol,#bagHeroCol{padding:12px;border-bottom:none;border-right:1px solid var(--line-paper)}
     #bagStatsCol,.equipRow{font-size:13px}
     #bagStats .statRow{margin:1px 0}
     #bagStats .bar{height:8px;margin:2px 0 5px}
-    #bagHeroImg{height:112px}
-    .equipRow{padding:4px 6px}
-    .equipRow button{padding:2px 8px}
-    #bagItemsCol{padding:12px 16px;max-height:none}
+    #bagHeroImg{flex:1;height:auto}
+    #bagEquip{flex-direction:column;gap:6px}
+    .equipRow{flex:none}
+    .equipRow .cell{width:44px}
+    #bagItemsCol{padding:12px 16px;overflow-y:auto}
+    .slots{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+    #bagList .slot:nth-child(n+13):not([data-id]){display:none}
+    .itemInfo{min-height:64px;margin-top:8px;padding-top:8px}
+    .itemInfo>.itemIcon{width:44px;height:44px}
+    #shopCard{grid-template-columns:190px minmax(0,1fr);width:min(820px,96vw);height:calc(100dvh - 16px);max-height:none}
+    #shopKeeper{display:block}
+    #shopMain{display:flex;flex-direction:column;padding:10px 16px}
+    #shopMain h3{margin-bottom:6px;font-size:19px}
+    #shopMoney{position:absolute;right:20px;top:14px;margin:0}
+    #shopTabs{margin-bottom:8px}
+    #shopList{grid-template-columns:repeat(8,minmax(0,1fr));flex:1;min-height:0;overflow-y:auto;padding:6px 6px 0 0}
+    #shopList .cell .itemIcon{width:70%;height:70%}
+    #shopInfo .deal{flex:0 0 auto}
+    .shopFoot{position:absolute;left:14px;bottom:14px;margin:0}
     #battle{flex-direction:row}
     #bBottom{display:flex;flex-direction:column;gap:5px;width:276px;margin:0;padding:6px 8px;overflow-y:auto}
     #bParty{flex-direction:column;gap:5px}
@@ -363,15 +432,17 @@
           <div id="hudLog"></div>
         </div>
         <div id="hudButtons"></div>
+        <div id="dlgStage">
+          <div id="dlgPortraitL" class="dlgPortrait"><img src="assets/portraits/hero.webp" alt=""></div>
+          <div id="dlgPortraitR" class="dlgPortrait"><img id="dlgImgR" alt=""></div>
+        </div>
         <div id="dialog" style="display:none">
-          <div id="dlgPortraitL" class="dlgPortrait"><img id="dlgImgL" alt=""></div>
           <div id="dialogMain">
             <div id="dialogSpeaker"></div>
             <div id="dialogText">正在翻开旧词典……</div>
             <div id="dialogOptions"></div>
             <div id="dialogHint">▼ 点击画面 / 按 Enter 继续 · 方向键 + Enter 选择选项</div>
           </div>
-          <div id="dlgPortraitR" class="dlgPortrait"><img id="dlgImgR" alt=""><span id="dlgEmojiR"></span></div>
         </div>
       </div>
       <div id="dpad">
@@ -386,7 +457,7 @@
 
   <aside>
     <div id="statusPanel">
-      <h3 id="pName"><img id="heroAvatarImg" src="assets/hero-sprite.png" alt="">陆青云</h3>
+      <h3 id="pName"><img id="heroAvatarImg" src="assets/portraits/hero-face.webp" alt="">陆青云</h3>
       <div class="statRow" id="lvMoneyRow"><span>等级 <b id="pLv">5</b></span><span><b id="pMoney">0</b> 文</span></div>
       <div class="statRow"><span>生命</span><span id="pHpText"></span></div>
       <div class="bar"><div class="hpbar" id="pHpBar"></div></div>
@@ -420,13 +491,13 @@
           <div id="bagStats"></div>
         </div>
         <div id="bagHeroCol">
-          <img id="bagHeroImg" alt="陆青云">
+          <img id="bagHeroImg" src="assets/portraits/hero.webp" alt="陆青云">
           <div id="bagEquip"></div>
         </div>
         <div id="bagItemsCol">
           <h3>背包 <button id="bagClose" title="关闭 (Esc)">✕</button></h3>
-          <div id="bagList"></div>
-          <p class="note">消耗品在战斗里按按钮使用；装备在中间一栏换上。灵芝草别急着吃，带去当铺能卖 444 文……</p>
+          <div id="bagList" class="slots"></div>
+          <div id="bagInfo" class="itemInfo"></div>
         </div>
       </div>
     </div>
@@ -450,12 +521,12 @@
   <div class="titleCard">
     <div class="titleSeal">第一章 · 伏魔剑</div>
     <h2>拔魔</h2>
-    <p>BAMO · 致敬步步高《伏魔记》 · 原创仙侠小 RPG</p>
+    <p>致敬步步高《伏魔记》<br>原创仙侠小 RPG</p>
     <div class="titleBtns">
       <button id="btnTitleMain">开始冒险</button>
       <button id="btnTitleNew" style="display:none">新的开始</button>
     </div>
-    <p class="titleHint">WASD 移动 · E 交谈搜寻 · I 背包　|　建议开声音 </p>
+    <p class="titleHint">WASD 移动 · E 交谈搜寻 · I 背包<br>建议开声音</p>
   </div>
 </div>
 
@@ -467,6 +538,8 @@
       <div id="bEnemyName"></div><div id="bEnemyLv"></div><div id="bEnemyHpText"></div>
       <div class="bHpWrap"><div id="bEnemyHpBar"></div></div>
     </div>
+    <img id="bBoss" alt="">
+    <div id="bCut"><div><img src="assets/portraits/hero.webp" alt=""></div><div><img src="assets/portraits/xiaoyue.webp" alt=""></div></div>
     <div id="bTitle"></div>
     <button id="bLogWrap" title="展开或收起战斗记录"><div id="bLog"></div><span id="bLogMore">见闻</span></button>
   </div>
@@ -479,14 +552,18 @@
 <!-- 商店 / 当铺 -->
 <div id="shop">
   <div id="shopCard">
-    <h3 id="shopTitle">商店</h3>
-    <div id="shopMoney"></div>
-    <div id="shopTabs">
-      <button id="shopTabBuy">买入</button>
-      <button id="shopTabSell">卖出</button>
+    <div id="shopKeeper"><img id="shopImg" alt=""></div>
+    <div id="shopMain">
+      <h3 id="shopTitle">商店</h3>
+      <div id="shopMoney"></div>
+      <div id="shopTabs">
+        <button id="shopTabBuy">买入</button>
+        <button id="shopTabSell">卖出</button>
+      </div>
+      <div id="shopList" class="slots"></div>
+      <div id="shopInfo" class="itemInfo"></div>
+      <div class="shopFoot"><button class="optBtn" id="shopClose">离开 (Esc)</button></div>
     </div>
-    <div id="shopList"></div>
-    <div class="shopFoot"><button class="optBtn" id="shopClose">离开 (Esc)</button></div>
   </div>
 </div>
 
@@ -835,7 +912,6 @@ function updateHUD(){
     const c = companionStats();
     $("pCompanion").textContent = `林小月 Lv.${c.lv}（生命 ${Math.max(0,P.compHp)}/${c.maxhp}）— 双人合璧已就绪`;
   } else $("pCompanion").textContent = "";
-  const avImg = $("heroAvatarImg"); if(avImg) avImg.src = P.weapon==="zhenmo" ? "assets/hero-zhenmo.png" : "assets/hero-sprite.png";
   $("questText").innerHTML = currentObjective();
   renderBag();
 }
@@ -843,48 +919,68 @@ function updateHUD(){
 /* ---------------- 背包 ---------------- */
 function equipDeltaHtml(id){
   const it = ITEMS[id]; if(!it) return "";
-  const fmt = (label,v)=> v?` <span class="statDelta ${v>0?"up":"down"}">${label}${v>0?"+":""}${v}</span>`:"";
+  const fmt = (label,v)=> v?` <span class="statDelta ${v>0?"up":"down"}">${label} ${v>0?"+":""}${v}</span>`:"";
   if(it.type==="weapon") return fmt("攻",(it.atk||0)-(ITEMS[P.weapon].atk||0));
   if(it.type==="armor") return fmt("防",(it.def||0)-(ITEMS[P.armor].def||0)) + fmt("身法",(it.spd||0)-(ITEMS[P.armor].spd||0));
   return "";
 }
+const isGear = id => ITEMS[id].type==="weapon" || ITEMS[id].type==="armor";
+const isWorn = id => P.weapon===id || P.armor===id;
+const heldIds = () => [...S.owned, ...Object.keys(S.inv).filter(id=>S.inv[id]>0)];
+const itemIcon = id => `<img class="itemIcon" src="assets/items/${id}.webp" alt="">`;
+/* 物品格，背包和商店共用。o: n 数量、sel 选中、worn 已装备、foot 格子下方的字、seal 朱砂印 */
+function slotHtml(id, o){
+  return `<button class="slot${o.sel?" sel":""}${o.worn?" worn":""}" data-id="${id}" data-f="s-${id}" title="${ITEMS[id].name}" aria-label="${ITEMS[id].name}">`+
+    `<span class="cell">${itemIcon(id)}${o.n>1?`<i>${o.n}</i>`:""}${o.worn?"<em>已装备</em>":""}</span>${o.foot?`<small>${o.foot}</small>`:""}${o.seal?`<span class="slotSeal">${o.seal}</span>`:""}</button>`;
+}
+/* 重画面板时留住键盘焦点；原来的按钮没了就落到选中的格子上 */
+function keepFocus(root, render){
+  const a=document.activeElement, f=root.contains(a)?a.dataset.f:null;
+  render();
+  if(!f) return;
+  const b=root.querySelector(`[data-f="${f}"]`);
+  (b&&!b.disabled?b:root.querySelector(".slot.sel"))?.focus();
+}
+/* 方向键在格子间移动，回车执行主按钮 */
+function gridKey(e, root){
+  if(KEYDIR[e.code]){
+    const cells=[...root.querySelectorAll(".slot[data-id]")]; if(!cells.length) return;
+    e.preventDefault();
+    const i=Math.max(0,cells.findIndex(c=>c.classList.contains("sel"))), cols=Math.max(1,cells.filter(c=>c.offsetTop===cells[0].offsetTop).length);
+    const to=i+{left:-1,right:1,up:-cols,down:cols}[KEYDIR[e.code]];
+    if(cells[to]){ cells[to].focus(); cells[to].click(); }
+  } else if(e.code==="Enter" && (!root.contains(document.activeElement) || document.activeElement.classList.contains("slot"))){
+    e.preventDefault(); const b=root.querySelector('[data-f="act"]'); if(b&&!e.repeat) b.click();
+  }
+}
+let bagSel = null;
 function renderBag(){
-  const el = $("bagList"); if(!el) return;
-  const st = getStats();
-  const bs = $("bagStats");
-  if(bs) bs.innerHTML =
-    `<div class="statRow"><span>等级</span><b>${P.lv}</b></div>`+
-    `<div class="statRow"><span>金钱</span><b>${P.money} 文</b></div>`+
-    `<div class="statRow"><span>生命</span><b>${Math.max(0,P.hp)} / ${P.maxhp}</b></div><div class="bar"><div class="hpbar" style="width:${clamp(P.hp/P.maxhp*100,0,100)}%"></div></div>`+
-    `<div class="statRow"><span>真气</span><b>${Math.max(0,P.mp)} / ${P.maxmp}</b></div><div class="bar"><div class="mpbar" style="width:${clamp(P.mp/P.maxmp*100,0,100)}%"></div></div>`+
-    `<div class="statRow"><span>经验</span><b>${P.exp} / ${P.expNext}</b></div><div class="bar"><div class="expbar" style="width:${clamp(P.exp/P.expNext*100,0,100)}%"></div></div>`+
-    `<div class="statGrid"><span>攻击 <b>${st.atk}</b></span><span>防御 <b>${st.def}</b></span><span>身法 <b>${st.spd}</b></span><span>灵力 <b>${st.spi}</b></span></div>`+
+  const st = getStats(), pct=(v,m)=>clamp(v/m*100,0,100);
+  const row=(label,cls,v,m)=>`<div class="statRow"><span>${label}</span><b>${Math.max(0,v)} / ${m}</b></div><div class="bar"><div class="${cls}" style="width:${pct(v,m)}%"></div></div>`;
+  $("bagStats").innerHTML =
+    `<div class="statRow"><span>等级</span><b>${P.lv}</b></div><div class="statRow"><span>金钱</span><b>${P.money} 文</b></div>`+
+    row("生命","hpbar",P.hp,P.maxhp)+row("真气","mpbar",P.mp,P.maxmp)+row("经验","expbar",P.exp,P.expNext)+
+    `<div class="statGrid">${[["atk","攻击"],["def","防御"],["spd","身法"],["spi","灵力"]].map(([k,n])=>`<span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${n} <b>${st[k]}</b></span>`).join("")}</div>`+
     `<div id="bagGoal"><b>当前目标</b><br>${currentObjective()}</div>`;
-  const hi = $("bagHeroImg"); if(hi) hi.src = P.weapon==="zhenmo" ? "assets/hero-zhenmo.png" : "assets/hero-sprite.png";
-  const eq = $("bagEquip"); let eqHtml = "";
-  S.owned.forEach(id=>{
-    const it = ITEMS[id];
-    const equipped = (it.type==="weapon" && P.weapon===id) || (it.type==="armor" && P.armor===id);
-    eqHtml += `<div class="equipRow"><span>${itemIcon(id)} ${it.name}${equipped?" <b>已装备</b>":equipDeltaHtml(id)}</span>`+
-              `<button data-eq="${id}" ${equipped?"disabled":""}>${equipped?"已装备":"装备"}</button></div>`;
+  $("bagEquip").innerHTML = [["武器",P.weapon,`攻 +${ITEMS[P.weapon].atk}`],["防具",P.armor,`防 +${ITEMS[P.armor].def}${ITEMS[P.armor].spd?` · 身法 ${ITEMS[P.armor].spd>0?"+":""}${ITEMS[P.armor].spd}`:""}`]]
+    .map(([n,id,v])=>`<div class="equipRow"><span class="cell">${itemIcon(id)}</span><span><small>${n}</small><br><b>${ITEMS[id].name}</b><br><small>${v}</small></span></div>`).join("");
+  const ids = heldIds(); if(!ids.includes(bagSel)) bagSel = ids[0]||null;
+  keepFocus($("bagItemsCol"), ()=>{
+    $("bagList").innerHTML = ids.map(id=>slotHtml(id,{n:S.inv[id]||0, sel:id===bagSel, worn:isGear(id)&&isWorn(id)})).join("")
+      + `<span class="slot"><span class="cell"></span></span>`.repeat(Math.max(0,18-ids.length));
+    $("bagList").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{ bagSel=b.dataset.id; renderBag(); });
+    const info=$("bagInfo"); if(!bagSel){ info.innerHTML="<p class='note'>空空如也。</p>"; return; }
+    const it=ITEMS[bagSel]; let act=null, tip="";
+    if(isGear(bagSel)) act = isWorn(bagSel) ? ["已装备",null] : ["装备",()=>equip(bagSel)];
+    else if(it.type==="heal") act = P.hp>=P.maxhp ? ["生命已满",null] : ["使用",()=>useItemOutside(bagSel)];
+    else if(it.type==="healMp") act = P.mp>=P.maxmp ? ["真气已满",null] : ["使用",()=>useItemOutside(bagSel)];
+    else if(it.type==="permHp"||it.type==="permSpd") act = ["使用",()=>useItemOutside(bagSel)];
+    else tip = it.type==="throw" ? "战斗中使用" : "别急着吃，带去当铺看看";
+    info.innerHTML = `${itemIcon(bagSel)}<div><b>${it.name}</b>${S.inv[bagSel]>0?` ×${S.inv[bagSel]}`:""}${isGear(bagSel)&&!isWorn(bagSel)?equipDeltaHtml(bagSel):""}<br><small>${it.desc}</small></div>`+
+      (act?`<button class="actBtn" data-f="act" ${act[1]?"":"disabled"}>${act[0]}</button>`:`<small>${tip}</small>`);
+    if(act&&act[1]) info.querySelector("button").onclick=act[1];
   });
-  if(eq){ eq.innerHTML = eqHtml || "<div class='note'>暂无装备。</div>";
-    eq.querySelectorAll("[data-eq]").forEach(b=>b.onclick=()=>equip(b.dataset.eq)); }
-  let html = "";
-  Object.keys(S.inv).forEach(id=>{
-    const n = S.inv[id]; if(!n) return;
-    const it = ITEMS[id];
-    const usable = ["heal","healMp","permHp","permSpd"].includes(it.type);
-    html += `<div class="bagItem"><span>${itemIcon(id)} ${it.name} ×${n}<br><small>${it.desc}</small></span>`+
-            (usable?`<button data-use="${id}">使用</button>`:"<span></span>")+"</div>";
-  });
-  el.innerHTML = html || "<div class='note'>空空如也。</div>";
-  el.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>useItemOutside(b.dataset.use));
 }
-function itemIcon(id){
-  return `<img class="itemIcon" src="assets/icons/${id}.png" alt="" onerror="this.remove()">`;
-}
-const iconsFor = itemIcon;
 function equip(id){
   const it = ITEMS[id]; if(!it) return;
   if(it.type==="weapon") P.weapon = id;
@@ -1345,18 +1441,11 @@ function showDialog(lines, onDone, options, speaker){
   renderDialog();
 }
 let dlgTimer=null;
-function speakerEmoji(sp){
-  /* 无立绘时的头像字：取说话人称谓首字 */
-  if(!sp) return "记";
-  const clean = sp.split("·")[0].trim();
-  return clean.charAt(0) || "记";
-}
-function speakerImg(sp){
-  if(!sp) return null;
-  const rules=[["云谷真人","assets/npc-master.png"],["林小月","assets/npc-xiaoyue.png"],["药婆","assets/npc-elder.png"],["周婆婆","assets/npc-elder.png"],["王婶","assets/npc-wangshen.png"],["陈大婶","assets/npc-auntie.png"],["店小二","assets/npc-waiter.png"],["阿牛","assets/npc-farmer.png"],["当铺","assets/npc-pawn.png"],["杂货掌柜","assets/npc-merchant.png"],["掌柜","assets/npc-merchant.png"],["村长","assets/npc-man.png"],["小石头","assets/npc-boy.png"],["少女","assets/npc-xiaoyue.png"],["路牌","assets/world/objects/sign.png"],["门牌","assets/world/objects/sign.png"],["客栈","assets/npc-man.png"],["发现","assets/hero-sprite.png"],["顿悟","assets/hero-sprite.png"],["拔魔","assets/hero-sprite.png"],["伏魔洞","assets/battle/enemy-lightBeast.png"],["蛇窟","assets/battle/enemy-snake.png"],["镇魔阵","assets/world/objects/crystal.png"]];
-  for(const r of rules) if(sp.includes(r[0])) return r[1];
-  return null;
-}
+/* 说话人对应的立绘。旁白、发现物品和系统提示没有立绘 */
+const PORTRAITS = [["云谷真人","master"],["林小月","xiaoyue"],["药婆","medicine"],["周婆婆","grandma"],["王婶","wangshen"],["陈大婶","auntie"],["店小二","waiter"],["客栈","waiter"],
+  ["阿牛","farmer"],["当铺","pawn"],["掌柜","merchant"],["村长","chief"],["小石头","child"],["少女","girl"],["镇魔阵","guardian"]];
+const portraitOf = sp => (PORTRAITS.find(r=>(sp||"").includes(r[0]))||[])[1];
+window.addEventListener("load", ()=>{ for(const [,k] of [...PORTRAITS,["","snake"]]) new Image().src=`assets/portraits/${k}.webp`; });
 function stopTyping(full){
   if(dlgTimer){ clearInterval(dlgTimer); dlgTimer=null; }
   if(full!==undefined) $("dialogText").innerHTML=full;
@@ -1376,21 +1465,14 @@ function renderDialog(){
   const box = $("dialogOptions"); box.innerHTML=""; box.style.display="none";
   stopTyping();
   $("dialogSpeaker").textContent = dlg.speaker||"";
-  const imgL=$("dlgImgL"), imgR=$("dlgImgR"), boxL=$("dlgPortraitL"), boxR=$("dlgPortraitR"), emR=$("dlgEmojiR");
-  if(imgL) imgL.src = P.weapon==="zhenmo" ? "assets/hero-zhenmo.png" : "assets/hero-sprite.png";
-  const spImg = speakerImg(dlg.speaker);
-  const isHeroSpeaker = !spImg || spImg.includes("hero-sprite") || spImg.includes("hero-zhenmo");
-  if(boxR && imgR && emR){
-    if(isHeroSpeaker){ boxR.style.visibility="hidden"; }
-    else {
-      boxR.style.visibility="visible";
-      if(spImg){ imgR.src=spImg; imgR.style.display=""; emR.textContent=""; }
-      else { imgR.style.display="none"; emR.textContent=speakerEmoji(dlg.speaker); }
-    }
+  const who=portraitOf(dlg.speaker), choosing=!dlg.queue.length&&!!dlg.options;
+  $("dlgStage").style.display = who?"block":"none";
+  if(who){
+    const src=`assets/portraits/${who}.webp`; if($("dlgImgR").getAttribute("src")!==src) $("dlgImgR").src=src;
+    $("dlgPortraitR").classList.toggle("flip", who==="xiaoyue");   // 小月的立绘朝右，站到右边要转过来
+    $("dlgPortraitL").classList.toggle("dlgDim", !choosing);       // 轮到选择时，亮的是主角
+    $("dlgPortraitR").classList.toggle("dlgDim", choosing);
   }
-  const leftActive = isHeroSpeaker || !dlg.speaker;
-  if(boxL) boxL.classList.toggle("dlgDim", !leftActive);
-  if(boxR && boxR.style.visibility!=="hidden") boxR.classList.toggle("dlgDim", leftActive);
   if(dlg.queue.length){ startTyping(dlg.queue[0]); $("dialogHint").style.visibility="visible"; }
   else if(dlg.options){
     $("dialogText").innerHTML = dlg.lastText||"请选择：";
@@ -1422,10 +1504,7 @@ function closeDialog(){
   $("dialogSpeaker").textContent="";
   $("dialogOptions").style.display="none"; $("dialogOptions").innerHTML="";
   $("dialogHint").style.visibility="hidden";
-  const _bL=$("dlgPortraitL"), _bR=$("dlgPortraitR"), _iL=$("dlgImgL");
-  if(_bL){ _bL.classList.add("dlgDim"); _bL.style.visibility=""; }
-  if(_bR){ _bR.classList.remove("dlgDim"); _bR.style.visibility="hidden"; }
-  if(_iL) _iL.src = P.weapon==="zhenmo" ? "assets/hero-zhenmo.png" : "assets/hero-sprite.png";
+  $("dlgStage").style.display="none";
   if(cb) cb();
 }
 $("dialog").addEventListener("click", ()=>{ if(dlg.active) advanceDialog(); });
@@ -1622,7 +1701,7 @@ function handleNPC(n){
         showDialog([
           "真人看着你手中的镇魔剑，又惊又喜：“好！好！护剑神都让你拔了……这剑鞘，我都多少年没见过了。”",
           "“这是为师年轻时穿的【青铜铠】，防御虽高，却沉——身法 -3，量力而行。另有 400 文盘缠。”",
-          "“下山的路在村南。安宁村的周婆婆近日愁容满面，你去瞧瞧。江湖.路远，莫忘林小月那丫头在村长家练剑呢。”",
+          "“下山的路在村南。安宁村的周婆婆近日愁容满面，你去瞧瞧。江湖路远，莫忘林小月那丫头在村长家练剑呢。”",
         ], ()=>{ log("向师父复命，得到青铜铠与 400 文。"); updateHUD(); saveGame(true); }, null, "云谷真人");
       } else if(f.gotZhenmo){
         showDialog("真人闭目养神：“剑法在招，剑意在心。去吧，江湖在南边等你。”",null,null,"云谷真人");
@@ -1713,11 +1792,13 @@ function joinXiaoyue(){
 }
 
 /* ---------------- 商店 ---------------- */
-let shopCtx = { kind:"medicine", mode:"buy" };
+let shopCtx = { kind:"medicine", mode:"buy", sel:null };
+const shopQty = {};
 function openShop(title, kind){
   Object.keys(shopQty).forEach(k=>delete shopQty[k]);
-  shopCtx = { kind, mode: kind==="pawn" ? "sell" : "buy" };
+  shopCtx = { kind, mode: kind==="pawn" ? "sell" : "buy", sel: kind==="pawn"&&S.inv.lingzhi>0 ? "lingzhi" : null };
   $("shopTitle").textContent = title;
+  $("shopImg").src = `assets/portraits/${kind==="general"?"merchant":kind}.webp`;
   renderShop();
   $("shop").style.display = "flex";
 }
@@ -1727,78 +1808,50 @@ function sellPrice(id){
   if(shopCtx.kind==="pawn" && it.pawn) return it.pawn;
   return it.sell || 10;
 }
-const shopQty = {};
-function renderShop(){
-  const pawn = shopCtx.kind==="pawn";
-  $("shopTabBuy").style.display = pawn ? "none" : "";
-  $("shopTabBuy").classList.toggle("on", shopCtx.mode==="buy");
-  $("shopTabSell").classList.toggle("on", shopCtx.mode==="sell");
-  $("shopMoney").textContent = `你身上的钱：${P.money} 文`;
-  const list = $("shopList"); list.innerHTML = "";
-  const addRow = (id, priceLabel, btnLabel, disabled, fn, extraHtml, qtyId, alt) => {
-    const it = ITEMS[id];
-    const row = document.createElement("div"); row.className="shopItem";
-    row.innerHTML = `<span>${itemIcon(id)} ${it.name} <small>— ${it.desc}${extraHtml||""}</small></span>`;
-    const b = document.createElement("button"); b.textContent = btnLabel;
-    b.disabled = !!disabled; b.onclick = fn;
-    row.appendChild(b);
-    if(priceLabel){ const s=document.createElement("span"); s.className="shopPrice"; s.textContent=priceLabel; row.insertBefore(s,b); }
-    if(alt){
-      const ab=document.createElement("button"); ab.textContent=alt.label; ab.className="alt";
-      ab.onclick=alt.fn; row.insertBefore(ab,b);
-    }
-    if(qtyId){
-      const q=document.createElement("span"); q.className="qtyCtl";
-      q.innerHTML=`<button data-qd="-1" title="减少">−</button><b>${shopQty[qtyId]||1}</b><button data-qd="1" title="增加">＋</button>`;
-      q.querySelectorAll("button").forEach(x=>x.onclick=()=>{ shopQty[qtyId]=clamp((shopQty[qtyId]||1)+ +x.dataset.qd,1,99); renderShop(); });
-      row.insertBefore(q,b);
-    }
-    list.appendChild(row);
-    return row;
-  };
-  if(shopCtx.mode==="buy"){
-    (BUY_LISTS[shopCtx.kind]||BUY_LISTS.general).forEach(id=>{
-      const it = ITEMS[id]; const price = it.price||0;
-      const isEquip = it.type==="weapon"||it.type==="armor";
-      const owned = isEquip && S.owned.includes(id);
-      const qty = isEquip?1:clamp(shopQty[id]||1,1,99); shopQty[id]=qty;
-      const total = price*qty;
-      const have = isEquip?(owned?1:0):(S.inv[id]||0);
-      const extra = isEquip?equipDeltaHtml(id):"";
-      addRow(id, (qty>1?`${total} 文（${price}×${qty}）`:`${price} 文`) + ` · 持×${have}`, owned?"已拥有":(total<=P.money?`买 ×${qty}`:"钱不够"), owned||total>P.money, ()=>{
-        P.money -= total; takeItem(id,qty); sfx("coin");
-        if(isEquip && id==="silk") log("买下月丝衣，可在背包装备。");
-        else if(qty>1) log(`买入【${it.name}】×${qty}。`);
-        renderShop(); updateHUD(); saveGame(true);
-      }, extra, isEquip?null:id, null);
-    });
-  } else {
-    let any = false;
-    S.owned.forEach(id=>{
-      const it=ITEMS[id]; const equipped=(P.weapon===id||P.armor===id);
-      any = true;
-      addRow(id, `${sellPrice(id)} 文`, equipped?"使用中":"卖出", equipped, ()=>{
-        S.owned = S.owned.filter(x=>x!==id); P.money += sellPrice(id); sfx("coin");
-        renderShop(); updateHUD(); saveGame(true); log(`卖出【${it.name}】，+${sellPrice(id)} 文。`);
-      }, " · 装备", null, null);
-    });
-    Object.keys(S.inv).forEach(id=>{
-      const n=S.inv[id]; if(!n) return; any=true;
-      const v = sellPrice(id);
-      const sellN = count=>{
-        S.inv[id] -= count; P.money += v*count; sfx("coin");
-        if(id==="lingzhi" && shopCtx.kind==="pawn") log(`掌柜笑得合不拢嘴：“${v*count} 文，数好咯！”（灵芝草 222 买入、当铺 444 卖出——老味道！）`);
-        else log(`卖出【${ITEMS[id].name}】×${count}，+${v*count} 文。`);
-        renderShop(); updateHUD(); saveGame(true);
-      };
-      addRow(id, `${v} 文 ×${n}`, "卖出 ×1", false, ()=>sellN(1), "", null,
-        n>1?{label:`卖全部 ×${n}`, fn:()=>sellN(n)}:null);
-    });
-    if(!any) list.innerHTML = "<p style='font-size:14px;color:#8a7350'>背包空空，当铺也只能干瞪眼。</p>";
-  }
+function buyItem(id, qty){
+  const it=ITEMS[id], total=(it.price||0)*qty; if(total>P.money) return;
+  P.money -= total; takeItem(id,qty); sfx("coin");
+  if(isGear(id)) log(`买下${it.name}，可在背包装备。`); else log(`买入【${it.name}】×${qty}。`);
+  renderShop(); updateHUD(); saveGame(true);
 }
-$("shopTabBuy").onclick = ()=>{ shopCtx.mode="buy"; renderShop(); };
-$("shopTabSell").onclick = ()=>{ shopCtx.mode="sell"; renderShop(); };
+function sellItem(id, qty){
+  const v=sellPrice(id), gain=v*qty;
+  if(isGear(id)) S.owned = S.owned.filter(x=>x!==id); else S.inv[id] -= qty;
+  P.money += gain; sfx("coin"); delete shopQty[id];
+  if(id==="lingzhi" && shopCtx.kind==="pawn") log(`掌柜笑得合不拢嘴：“${gain} 文，数好咯！”（灵芝草 222 买入、当铺 444 卖出——老味道！）`);
+  else log(`卖出【${ITEMS[id].name}】${isGear(id)?"":`×${qty}`}，+${gain} 文。`);
+  renderShop(); updateHUD(); saveGame(true);
+}
+function renderShop(){
+  const pawn=shopCtx.kind==="pawn", buy=shopCtx.mode==="buy";
+  $("shopTabs").style.display = pawn ? "none" : "";
+  $("shopTabBuy").classList.toggle("on", buy);
+  $("shopTabSell").classList.toggle("on", !buy);
+  $("shopMoney").textContent = `你身上的钱：${P.money} 文`;
+  const ids = buy ? (BUY_LISTS[shopCtx.kind]||BUY_LISTS.general) : heldIds();
+  if(!ids.includes(shopCtx.sel)) shopCtx.sel = ids[0]||null;
+  const sel = shopCtx.sel;
+  keepFocus($("shopMain"), ()=>{
+    $("shopList").innerHTML = ids.map(id=>slotHtml(id,{ sel:id===sel, n:buy?0:S.inv[id]||0, worn:isGear(id)&&isWorn(id),
+      foot:`${buy?ITEMS[id].price||0:sellPrice(id)} 文`, seal:pawn&&ITEMS[id].pawn?"高价收":"" })).join("");
+    $("shopList").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{ shopCtx.sel=b.dataset.id; renderShop(); });
+    const info=$("shopInfo"); if(!sel){ info.innerHTML="<p class='note'>背包空空，当铺也只能干瞪眼。</p>"; return; }
+    const it=ITEMS[sel], gear=isGear(sel), have=gear?(S.owned.includes(sel)?1:0):(S.inv[sel]||0);
+    const qty = gear ? 1 : shopQty[sel] = clamp(shopQty[sel]||1, 1, buy?99:have);
+    const total=(buy?it.price||0:sellPrice(sel))*qty;
+    const off = buy ? (gear&&have?"已拥有":total>P.money?"钱不够":"") : gear&&isWorn(sel)?"使用中":"";
+    info.innerHTML = `${itemIcon(sel)}<div><b>${it.name}</b>${buy&&gear&&!have?equipDeltaHtml(sel):""} <small>持有 ${have}</small><br><small>${it.desc}</small></div>`+
+      `<div class="deal">${gear?"":`<span class="qtyCtl"><button data-f="q-" title="减少">−</button><b>${qty}</b><button data-f="q+" title="增加">＋</button>${!buy&&have>1?`<button data-f="qa" class="wide">全部</button>`:""}</span>`}`+
+      `<b class="shopPrice">${buy?"花":"得"} ${total} 文</b><button class="actBtn" data-f="act" ${off?"disabled":""}>${off||(buy?"买入":"卖出")}</button></div>`;
+    const on=(f,fn)=>{ const b=info.querySelector(`[data-f="${f}"]`); if(b) b.onclick=fn; };
+    const setQty=n=>()=>{ shopQty[sel]=n; renderShop(); };
+    on("q-",setQty(Math.max(1,qty-1))); on("q+",setQty(qty+1)); on("qa",setQty(have));
+    on("act",()=>buy?buyItem(sel,qty):sellItem(sel,qty));
+  });
+}
+function shopMode(mode){ Object.keys(shopQty).forEach(k=>delete shopQty[k]); shopCtx.mode=mode; shopCtx.sel=null; renderShop(); }
+$("shopTabBuy").onclick = ()=>shopMode("buy");
+$("shopTabSell").onclick = ()=>shopMode("sell");
 $("shopClose").onclick = closeShop;
 $("shop").addEventListener("click", e=>{ if(e.target===$("shop")) closeShop(); });
 $("bagPanel").addEventListener("click", e=>{ if(e.target===$("bagPanel")) closeBag(); });
@@ -2002,7 +2055,7 @@ const MOVES = {
   },
   async combo(land){
     const {hero,moon,foe}=V; brushTitle("双人合璧"); V.dimTo=.66; hero.pose=2;
-    gather(moon, MOON_BLADE, 440); await gather(hero, ["#ffffff","#7fd8c0","#2f8a78"], 440);
+    $("bCut").className="on"; gather(moon, MOON_BLADE, 620); await gather(hero, ["#ffffff","#7fd8c0","#2f8a78"], 620); $("bCut").className="";
     hero.pose=1; moon.pose=1;
     const past=a=>Math.min(V.vw-26, footOf(foe).x+foe.half+18)-homeX(a);
     slide(moon, past(moon)-14, 230, 12, true); await slide(hero, past(hero), 200, 0, true);
@@ -2091,7 +2144,7 @@ function drawBattle(now){
   if(V.boss&&V.map==="forest"){ bx.fillStyle="rgba(96,58,128,.16)"; bx.fillRect(-4,-4,vw+8,vh+8); }
   if(V.dim>.01){ bx.fillStyle=`rgba(12,15,18,${V.dim.toFixed(3)})`; bx.fillRect(-4,-4,vw+8,vh+8); }
   if(V.paper>.01){ bx.fillStyle=`rgba(232,221,196,${V.paper.toFixed(3)})`; bx.fillRect(-4,-4,vw+8,vh+8); }
-  const list=[V.foe,V.hero]; if(hasCompanion()) list.push(V.moon);
+  const list=$("bBoss").className&&now-V.bossAt>120&&now-V.bossAt<1080?[V.hero]:[V.foe,V.hero]; if(hasCompanion()) list.push(V.moon);   // 首领立绘在场时，像素首领先让开
   list.sort((a,b)=>b.lift-a.lift||Math.abs(a.dx)-Math.abs(b.dx));
   for(const a of list) drawFighter(a,t);
   for(const [j,k] of top) j.step(k);
@@ -2145,7 +2198,7 @@ async function startBattle(enemyId, opts){
   if(hasCompanion() && P.compHp<=0) P.compHp = Math.floor(companionStats().maxhp*0.4);
   const box=$("battle"); box.className=base.boss?"boss":""; box.style.display="flex";
   $("bEnemyName").textContent = base.name; $("bEnemyLv").textContent = `Lv.${base.lv}`;
-  $("bLog").innerHTML = ""; $("bLogWrap").classList.remove("open"); $("bTitle").className="";
+  $("bLog").innerHTML = ""; $("bLogWrap").classList.remove("open"); $("bTitle").className=$("bBoss").className=$("bCut").className="";
   document.querySelectorAll("#bStage .dmgFloat").forEach(s=>s.remove());
   newStage(enemyId, !!base.boss);
   blog(`遭遇【${base.name}】！（Lv.${base.lv}，生命 ${base.hp}）`);
@@ -2153,7 +2206,8 @@ async function startBattle(enemyId, opts){
   renderBattleHUD(); renderBattleActions();
   V.foe.goal=V.foe.dx=70; slide(V.foe, 0, 520);
   await pause(520);
-  if(base.boss){ blog("对方气机锁定你了，这一战只能打到底。"); quake(3); brushTitle(base.name,"bossName"); await pause(1300); }
+  if(base.boss){ blog("对方气机锁定你了，这一战只能打到底。"); quake(3); V.dimTo=.5; brushTitle(base.name,"bossName");
+    const im=$("bBoss"); im.src=`assets/portraits/${enemyId}.webp`; im.className="on"; V.bossAt=performance.now(); await pause(1300); im.className=""; if(V) V.dimTo=0; }
   if(B!==me) return;
   // 身法比拼：敌人更快时先偷袭
   if(base.spd > getStats().spd + 6){
@@ -2192,7 +2246,7 @@ function renderBattleActions(){
   if(flags().metMaster) skills.push(["降魔符法",`真气 20 · 伤 ≈${60+st.spi*7}`, P.mp<20, "fu"]);
   if(flags().learnedJian) skills.push(["剑气术",`真气 35 · 伤 ≈${120+st.spi*10}`, P.mp<35, "jian"]);
   if(hasCompanion()) skills.push(["双人合璧","真气 30 · 小月助战", P.mp<30||P.compHp<=0, "combo"]);
-  const icon=id=>`<img class="itemIcon" src="assets/icons/${id}.png" alt="">`;
+  const icon=id=>`<img class="itemIcon" src="assets/items/${id}.webp" alt="">`;
   if((inv.qingyin||0)>0) items.push([`${icon("qingyin")} 青阴君 ×${inv.qingyin}`,`回复 ${ITEMS.qingyin.heal} 生命`, false, "heal"]);
   if((inv.huitan||0)>0) items.push([`${icon("huitan")} 回神丹 ×${inv.huitan}`,`回复 ${ITEMS.huitan.healMp} 真气`, false, "mp"]);
   if((inv.feihuang||0)>0) items.push([`${icon("feihuang")} 飞蝗石 ×${inv.feihuang}`,`固定 ${ITEMS.feihuang.dmg}+ 伤害`, false, "throw"]);
@@ -2370,7 +2424,7 @@ async function winBattle(){
     showDialog([
       "瘴气蛇妖庞大的身躯轰然倒地，林间毒雾开始消散。",
       "你劈开铁栏，少女扑出来哭道：“我叫周小萱……多谢少侠！娘还在村里等着呢，你快带我回去——不，你先去回禀周婆婆，我自己能走！”",
-      "【第一章 · 伏魔剑】就此完结。谢谢你玩这个小原型！后续的李府救人、石梦城、三清山……都等着我们一起扩写。",
+      "【第一章 · 伏魔剑】就此完结。谢谢你一路走到这里！后面还有李府救人、石梦城、三清山……江湖路远，来日再会。",
     ], ()=>{
       if(hasCompanion()) P.compHp = companionStats().maxhp;
       updateHUD(); draw(); saveGame(true);
@@ -2407,6 +2461,10 @@ const ICONS = {
   load:'<path d="M12 6c-2-1.6-5-2-9-2v14c4 0 7 .4 9 2 2-1.6 5-2 9-2V4c-4 0-7 .4-9 2z"/><path d="M12 6v14"/>',
   sound:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   mute:'<path d="M9 18V9M9 5l11-2v13"/><circle cx="6" cy="18" r="3"/><path d="M3 3l18 18"/>',
+  atk:'<path d="M19 4l-9 9M19 4h-4M19 4v4M7 11l6 6M9 15l-5 5"/>',
+  def:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
+  spd:'<path d="M4 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M5 16h6a2 2 0 1 1-2 2"/>',
+  spi:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
   fresh:'<path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 3v5h-5"/>',
 };
 function setBtn(id, icon, label){
@@ -2429,15 +2487,15 @@ $("btnSound").onclick = ()=>{
 const KEYDIR = { ArrowUp:"up", KeyW:"up", ArrowDown:"down", KeyS:"down", ArrowLeft:"left", KeyA:"left", ArrowRight:"right", KeyD:"right" };
 document.addEventListener("keydown", e=>{
   if($("titleScreen").style.display!=="none") return;
-  if($("shop").style.display==="flex"){ if(e.code==="Escape") closeShop(); return; }
-  if(bagOpen()){ if(e.code==="KeyI"||e.code==="Escape"){ e.preventDefault(); toggleBag(); } return; }
-  if(dlg.active && dlg.options){
+  if($("shop").style.display==="flex"){ if(e.code==="Escape") closeShop(); else gridKey(e,$("shopMain")); return; }
+  if(bagOpen()){ if(e.code==="KeyI"||e.code==="Escape"){ e.preventDefault(); toggleBag(); } else gridKey(e,$("bagItemsCol")); return; }
+  if(dlg.active && dlg.options && !dlg.queue.length){
     const _n = dlg.options.length;
     if(e.code==="ArrowDown"||e.code==="ArrowRight"){ e.preventDefault(); dlg.optSel=((dlg.optSel||0)+1)%_n; renderDialog(); return; }
     if(e.code==="ArrowUp"||e.code==="ArrowLeft"){ e.preventDefault(); dlg.optSel=((dlg.optSel||0)-1+_n)%_n; renderDialog(); return; }
     if(e.code==="Enter"||e.code==="Space"){ e.preventDefault(); const _b=$("dialogOptions").children[dlg.optSel||0]; if(_b) _b.click(); return; }
-    if(e.code==="Escape"){ e.preventDefault(); dlg.cb=null; closeDialog(); return; }
   }
+  if(dlg.active && dlg.options && e.code==="Escape"){ e.preventDefault(); dlg.cb=null; closeDialog(); return; }
   if(dlg.active && (e.code==="Enter"||e.code==="KeyE"||e.code==="Space")){ e.preventDefault(); advanceDialog(); return; }
   if(dlg.active && dlg.options && /^Digit[1-9]$/.test(e.code)){
     const _btns=$("dialogOptions").children, _idx=+e.code.slice(5)-1;
